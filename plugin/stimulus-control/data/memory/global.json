@@ -1,0 +1,44 @@
+{
+ "entries": [
+  {
+   "id": "mem-global-key",
+   "text": "API key 只保存在 Host 内存或用户本机，绝不写入 project、manifest、memory 或提交包。",
+   "kind": "constraint",
+   "source": "product",
+   "created": "2026-12-04T00:00:00Z",
+   "pinned": true
+  },
+  {
+   "id": "mem-global-provenance",
+   "text": "每张图保留 prompt/model/hash/decision；无法核对的图不冒充已完成。",
+   "kind": "constraint",
+   "source": "product",
+   "created": "2026-12-04T00:00:00Z",
+   "pinned": true
+  },
+  {
+   "id": "mem-global-sameface",
+   "text": "同名同脸视为同一资产；同名重复是设计，不是缺陷。",
+   "kind": "constraint",
+   "source": "product",
+   "created": "2026-12-04T00:00:00Z",
+   "pinned": true
+  },
+  {
+   "id": "mem-global-audit",
+   "text": "优先做本地确定性审计（灰度、对比度、白底、底部、bbox、重复、模范图距离），再进入人工判断；审计不消耗 LLM token。",
+   "kind": "preference",
+   "source": "product",
+   "created": "2026-12-04T00:00:00Z",
+   "pinned": false
+  },
+  {
+   "id": "mem-global-goal",
+   "text": "用户目标说明是必填；Excel 和变量表都是可选的，不要先入为主地要求某个实验格式。",
+   "kind": "constraint",
+   "source": "product",
+   "created": "2026-12-04T00:00:00Z",
+   "pinned": false
+  }
+ ]
+}

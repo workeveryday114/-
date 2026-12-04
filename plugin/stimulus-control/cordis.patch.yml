@@ -1,0 +1,4 @@
+- insert:
+    - id: dsh-stimulus-control
+      name: 'dsh-stimulus-control'
+      config: {}

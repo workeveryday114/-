@@ -1,0 +1,3403 @@
+{
+ "project": "VWP final 192",
+ "source": "stimuli_1-48_final_v3_2026-12-04.zip",
+ "count": 192,
+ "accepted_by_author": true,
+ "qc": {
+  "accept": 190,
+  "review": 2,
+  "reject": 0
+ },
+ "provenance": {
+  "source_zip": "stimuli_1-48_final_v3_2026-12-04.zip",
+  "model": "Doubao-Seedream-5.0-Pro",
+  "api": "Bohrium model gateway /images/generations",
+  "date": "2026-12-04"
+ },
+ "images": [
+  {
+   "id": "G1-1",
+   "item": 1,
+   "role": "person",
+   "name": "约翰",
+   "foreign": true,
+   "desc": "a young Caucasian man with Western facial features, deep-set eyes and a prominent nose bridge, short neat brown hair, wearing a collared dress shirt",
+   "tags": [
+    "person",
+    "约翰",
+    "foreign"
+   ],
+   "sha256": "0389aba655d01f2bc54e0fd8bd1618b219cd76ec8a7175746ace93d2336a88ad",
+   "qc_status": "accept",
+   "qc_reasons": "",
+   "author_decision": "accepted",
+   "note": "author accepted v3 final 192; QC advisory; v3 is gamma2.0"
+  },
+  {
+   "id": "G1-2",
+   "item": 1,
+   "role": "person",
+   "name": "玛丽",
+   "foreign": true,
+   "desc": "a young Caucasian woman with Western facial features, deep-set eyes and a high nose bridge, wavy light brown hair, wearing a simple round-collar top",
+   "tags": [
+    "person",
+    "玛丽",
+    "foreign"
+   ],
+   "sha256": "2fd0d78bce9652ce5d712033176df2c6cbb20bdd96d8c0ec8433f2ca6a5bc3e2",
+   "qc_status": "review",
+   "qc_reasons": "body fades before bottom",
+   "author_decision": "accepted",
+   "note": "author accepted v3 final 192; QC advisory; v3 is gamma2.0"
+  },
+  {
+   "id": "G1-3",
+   "item": 1,
+   "role": "scene",
+   "name": "scene1",
+   "foreign": null,
+   "desc": "a Japanese Kyoto street scene with a torii gate and old wooden machiya houses",
+   "tags": [
+    "scene",
+    "IC"
+   ],
+   "sha256": "ca8584656b254ee518b4309bf5aa8e7ac05f11128b2cd7a376a97bd174974f24",
+   "qc_status": "accept",
+   "qc_reasons": "",
+   "author_decision": "accepted",
+   "note": "author accepted v3 final 192; QC advisory; v3 is gamma2.0"
+  },
+  {
+   "id": "G1-4",
+   "item": 1,
+   "role": "object",
+   "name": "distractor1",
+   "foreign": null,
+   "desc": "cherry blossom branches in bloom",
+   "tags": [
+    "object",
+    "distractor",
+    "IC"
+   ],
+   "sha256": "cd980b739d51714084b2d66175e44c79cef17fb12196a2b60cb63691b17bd527",
+   "qc_status": "accept",
+   "qc_reasons": "",
+   "author_decision": "accepted",
+   "note": "author accepted v3 final 192; QC advisory; v3 is gamma2.0"
+  },
+  {
+   "id": "G2-1",
+   "item": 2,
+   "role": "person",
+   "name": "小刚",
+   "foreign": false,
+   "desc": "a young Chinese man with a square face, buzz cut, no glasses, wearing a crew-neck t-shirt, small stud earring",
+   "tags": [
+    "person",
+    "小刚",
+    "chinese"
+   ],
+   "sha256": "60b537d64384f7a9b94f302987db4cd8a8c1b40ba5012bab5fc921fc5d4989bc",
+   "qc_status": "accept",
+   "qc_reasons": "",
+   "author_decision": "accepted",
+   "note": "author accepted v3 final 192; QC advisory; v3 is gamma2.0"
+  },
+  {
+   "id": "G2-2",
+   "item": 2,
+   "role": "person",
+   "name": "小红",
+   "foreign": false,
+   "desc": "a young Chinese woman with a round face, shoulder-length straight hair with bangs, thin rectangular glasses, wearing a collared blouse, a hair clip",
+   "tags": [
+    "person",
+    "小红",
+    "chinese"
+   ],
+   "sha256": "4165c35cf20396dd94633377955086a5c046606e9181c145f1da867dcf114cec",
+   "qc_status": "accept",
+   "qc_reasons": "",
+   "author_decision": "accepted",
+   "note": "author accepted v3 final 192; QC advisory; v3 is gamma2.0"
+  },
+  {
+   "id": "G2-3",
+   "item": 2,
+   "role": "scene",
+   "name": "scene2",
+   "foreign": null,
+   "desc": "a Paris street scene with the Eiffel Tower above Haussmann buildings",
+   "tags": [
+    "scene",
+    "IC"
+   ],
+   "sha256": "ce85b8c5038aded20f81e1c68cc0ad71823b9179370b24a37f80068410757f29",
+   "qc_status": "accept",
+   "qc_reasons": "",
+   "author_decision": "accepted",
+   "note": "author accepted v3 final 192; QC advisory; v3 is gamma2.0"
+  },
+  {
+   "id": "G2-4",
+   "item": 2,
+   "role": "object",
+   "name": "distractor2",
+   "foreign": null,
+   "desc": "a travel suitcase standing upright",
+   "tags": [
+    "object",
+    "distractor",
+    "IC"
+   ],
+   "sha256": "f89fbfb244436832502d75981094a22cee7123e3b0d8068b943fdc2b312db987",
+   "qc_status": "accept",
+   "qc_reasons": "",
+   "author_decision": "accepted",
+   "note": "author accepted v3 final 192; QC advisory; v3 is gamma2.0"
+  },
+  {
+   "id": "G3-1",
+   "item": 3,
+   "role": "person",
+   "name": "张伟",
+   "foreign": false,
+   "desc": "a young Chinese man with a square jaw, very short cropped hair, no glasses, wearing a zip-up jacket over a t-shirt, thin necklace",
+   "tags": [
+    "person",
+    "张伟",
+    "chinese"
+   ],
+   "sha256": "61ba5ae2ff34158ec688bde281e0da727bfc9023ca9bd6997951dfa198b3b1ad",
+   "qc_status": "accept",
+   "qc_reasons": "",
+   "author_decision": "accepted",
+   "note": "author accepted v3 final 192; QC advisory; v3 is gamma2.0"
+  },
+  {
+   "id": "G3-2",
+   "item": 3,
+   "role": "person",
+   "name": "小丽",
+   "foreign": false,
+   "desc": "a young Chinese woman with a round face, shoulder-length hair with a middle part, thin rectangular glasses, wearing a collared shirt under a sweater vest, a hairpin",
+   "tags": [
+    "person",
+    "小丽",
+    "chinese"
+   ],
+   "sha256": "c094b284389005d887350d613251f89456c271ad502db8594865694f167a7c59",
+   "qc_status": "accept",
+   "qc_reasons": "",
+   "author_decision": "accepted",
+   "note": "author accepted v3 final 192; QC advisory; v3 is gamma2.0"
+  },
+  {
+   "id": "G3-3",
+   "item": 3,
+   "role": "scene",
+   "name": "scene3",
+   "foreign": null,
+   "desc": "an open novel book with its pages spread",
+   "tags": [
+    "scene",
+    "IC"
+   ],
+   "sha256": "a8a3ec1199e82c08176bbbb19e3893b588574eddf9508a668f26d96f0d6e22e3",
+   "qc_status": "accept",
+   "qc_reasons": "",
+   "author_decision": "accepted",
+   "note": "author accepted v3 final 192; QC advisory; v3 is gamma2.0"
+  },
+  {
+   "id": "G3-4",
+   "item": 3,
+   "role": "object",
+   "name": "distractor3",
+   "foreign": null,
+   "desc": "a bookmark ribbon",
+   "tags": [
+    "object",
+    "distractor",
+    "IC"
+   ],
+   "sha256": "f82550fa0c5dfb237ddbd2d01a5bd60a8865dfb23342fc9bd0e0fb246997e403",
+   "qc_status": "accept",
+   "qc_reasons": "",
+   "author_decision": "accepted",
+   "note": "author accepted v3 final 192; QC advisory; v3 is gamma2.0"
+  },
+  {
+   "id": "G4-1",
+   "item": 4,
+   "role": "person",
+   "name": "麦克",
+   "foreign": true,
+   "desc": "a young Caucasian man with Western facial features, a strong square jaw, short blond hair, thick-rimmed square glasses, wearing a crew-neck sweater",
+   "tags": [
+    "person",
+    "麦克",
+    "foreign"
+   ],
+   "sha256": "b218a75c2d9149cc44ba4497f1423ce38b87107cc1a73fee5c66a7011f1793cb",
+   "qc_status": "accept",
+   "qc_reasons": "",
+   "author_decision": "accepted",
+   "note": "author accepted v3 final 192; QC advisory; v3 is gamma2.0"
+  },
+  {
+   "id": "G4-2",
+   "item": 4,
+   "role": "person",
+   "name": "珍妮",
+   "foreign": true,
+   "desc": "a young Caucasian woman with Western facial features, an oval face, long straight dark-blond hair, small round earrings, wearing a cardigan",
+   "tags": [
+    "person",
+    "珍妮",
+    "foreign"
+   ],
+   "sha256": "83eb9e51c6aedcc2ddf55e79eb55ed30c68cc4f41dc94441d2460c797acb87d8",
+   "qc_status": "accept",
+   "qc_reasons": "",
+   "author_decision": "accepted",
+   "note": "author accepted v3 final 192; QC advisory; v3 is gamma2.0"
+  },
+  {
+   "id": "G4-3",
+   "item": 4,
+   "role": "scene",
+   "name": "scene4",
+   "foreign": null,
+   "desc": "a flower bed in a park with blooming flowers",
+   "tags": [
+    "scene",
+    "IC"
+   ],
+   "sha256": "abc535960a496e5e81d8d7df56a3ee7d8f234d6cbbb9c2be75fffa36ba35e92f",
+   "qc_status": "accept",
+   "qc_reasons": "",
+   "author_decision": "accepted",
+   "note": "author accepted v3 final 192; QC advisory; v3 is gamma2.0"
+  },
+  {
+   "id": "G4-4",
+   "item": 4,
+   "role": "object",
+   "name": "distractor4",
+   "foreign": null,
+   "desc": "a butterfly",
+   "tags": [
+    "object",
+    "distractor",
+    "IC"
+   ],
+   "sha256": "17e0096122097a5bdb39332ffdc92459a6007e5c86c495412de7a089ddc56cc5",
+   "qc_status": "accept",
+   "qc_reasons": "",
+   "author_decision": "accepted",
+   "note": "author accepted v3 final 192; QC advisory; v3 is gamma2.0"
+  },
+  {
+   "id": "G5-1",
+   "item": 5,
+   "role": "person",
+   "name": "王军",
+   "foreign": false,
+   "desc": "a young Chinese man with a long face, side-parted short hair, rectangular glasses, wearing a casual collared shirt",
+   "tags": [
+    "person",
+    "王军",
+    "chinese"
+   ],
+   "sha256": "8ea70c3ac4f2864f41f4bc8b0076d1963328f8970d1478173247aa326ca1064a",
+   "qc_status": "accept",
+   "qc_reasons": "",
+   "author_decision": "accepted",
+   "note": "author accepted v3 final 192; QC advisory; v3 is gamma2.0"
+  },
+  {
+   "id": "G5-2",
+   "item": 5,
+   "role": "person",
+   "name": "小莉",
+   "foreign": false,
+   "desc": "a young Chinese woman with an oval face, a low ponytail, no glasses, wearing a V-neck knit sweater, small round earrings",
+   "tags": [
+    "person",
+    "小莉",
+    "chinese"
+   ],
+   "sha256": "1b6d7484c571e77fd082c13b9bd71baa01014a014c04675d255f46f2ee11a998",
+   "qc_status": "accept",
+   "qc_reasons": "",
+   "author_decision": "accepted",
+   "note": "author accepted v3 final 192; QC advisory; v3 is gamma2.0"
+  },
+  {
+   "id": "G5-3",
+   "item": 5,
+   "role": "scene",
+   "name": "scene5",
+   "foreign": null,
+   "desc": "a large movie screen in a cinema",
+   "tags": [
+    "scene",
+    "IC"
+   ],
+   "sha256": "1b37231eb3bb1e9845879b3b9197bd766f7f3722699c3429aa04c3169fb04e47",
+   "qc_status": "accept",
+   "qc_reasons": "",
+   "author_decision": "accepted",
+   "note": "author accepted v3 final 192; QC advisory; v3 is gamma2.0"
+  },
+  {
+   "id": "G5-4",
+   "item": 5,
+   "role": "object",
+   "name": "distractor5",
+   "foreign": null,
+   "desc": "a popcorn bucket",
+   "tags": [
+    "object",
+    "distractor",
+    "IC"
+   ],
+   "sha256": "5332f4bd2a42bcb09a69ec53d2ca933342868236d0e3f6dd0f88e20acd2867ed",
+   "qc_status": "accept",
+   "qc_reasons": "",
+   "author_decision": "accepted",
+   "note": "author accepted v3 final 192; QC advisory; v3 is gamma2.0"
+  },
+  {
+   "id": "G6-1",
+   "item": 6,
+   "role": "person",
+   "name": "李明",
+   "foreign": false,
+   "desc": "a young Chinese man with an oval face, short hair with a middle part, no glasses, wearing a denim jacket over a t-shirt",
+   "tags": [
+    "person",
+    "李明",
+    "chinese"
+   ],
+   "sha256": "1fb472df4237e8856d4270e3acd5f37620e4b545fedd5e241a7d6dba108c74fd",
+   "qc_status": "accept",
+   "qc_reasons": "",
+   "author_decision": "accepted",
+   "note": "author accepted v3 final 192; QC advisory; v3 is gamma2.0"
+  },
+  {
+   "id": "G6-2",
+   "item": 6,
+   "role": "person",
+   "name": "小美",
+   "foreign": false,
+   "desc": "a young Chinese woman with a heart-shaped face, a bob haircut, round glasses, wearing a sailor-collar top, a hairpin",
+   "tags": [
+    "person",
+    "小美",
+    "chinese"
+   ],
+   "sha256": "9107d878030dc39bf8064e9249072bc093200847ba4863c584e8ea1b77cabe84",
+   "qc_status": "accept",
+   "qc_reasons": "",
+   "author_decision": "accepted",
+   "note": "author accepted v3 final 192; QC advisory; v3 is gamma2.0"
+  },
+  {
+   "id": "G6-3",
+   "item": 6,
+   "role": "scene",
+   "name": "scene6",
+   "foreign": null,
+   "desc": "a pot of noodles cooking on a stove",
+   "tags": [
+    "scene",
+    "IC"
+   ],
+   "sha256": "b85d93cf41a1140c5720e45ac0096e53816d2259273d78dc18c5668d1cb124d7",
+   "qc_status": "accept",
+   "qc_reasons": "",
+   "author_decision": "accepted",
+   "note": "author accepted v3 final 192; QC advisory; v3 is gamma2.0"
+  },
+  {
+   "id": "G6-4",
+   "item": 6,
+   "role": "object",
+   "name": "distractor6",
+   "foreign": null,
+   "desc": "a pair of chopsticks",
+   "tags": [
+    "object",
+    "distractor",
+    "IC"
+   ],
+   "sha256": "4051e7c913a7bb82ffac0fd566373d2ba7d6256228f7fb70d84e5f0bc952421a",
+   "qc_status": "accept",
+   "qc_reasons": "",
+   "author_decision": "accepted",
+   "note": "author accepted v3 final 192; QC advisory; v3 is gamma2.0"
+  },
+  {
+   "id": "G7-1",
+   "item": 7,
+   "role": "person",
+   "name": "小刚",
+   "foreign": false,
+   "desc": "a young Chinese man with a square face, buzz cut, no glasses, wearing a crew-neck t-shirt, small stud earring",
+   "tags": [
+    "person",
+    "小刚",
+    "chinese"
+   ],
+   "sha256": "60b537d64384f7a9b94f302987db4cd8a8c1b40ba5012bab5fc921fc5d4989bc",
+   "qc_status": "accept",
+   "qc_reasons": "",
+   "author_decision": "accepted",
+   "note": "author accepted v3 final 192; QC advisory; v3 is gamma2.0"
+  },
+  {
+   "id": "G7-2",
+   "item": 7,
+   "role": "person",
+   "name": "姐姐",
+   "foreign": false,
+   "desc": "a young Chinese woman in her mid-twenties with an oval face, long straight hair, thin oval glasses, wearing a soft blouse, a pendant necklace",
+   "tags": [
+    "person",
+    "姐姐",
+    "chinese"
+   ],
+   "sha256": "1b33a705be31e2d777d3ba78c8e11232da638514607172a7f1fe42ac182b998d",
+   "qc_status": "accept",
+   "qc_reasons": "",
+   "author_decision": "accepted",
+   "note": "author accepted v3 final 192; QC advisory; v3 is gamma2.0"
+  },
+  {
+   "id": "G7-3",
+   "item": 7,
+   "role": "scene",
+   "name": "scene7",
+   "foreign": null,
+   "desc": "a grand piano",
+   "tags": [
+    "scene",
+    "IC"
+   ],
+   "sha256": "58e8e0cdffe4c4f4a1dbf3eb0a866e62460768dfa6ab0d9ff092efe017bcb8ac",
+   "qc_status": "accept",
+   "qc_reasons": "",
+   "author_decision": "accepted",
+   "note": "author accepted v3 final 192; QC advisory; v3 is gamma2.0"
+  },
+  {
+   "id": "G7-4",
+   "item": 7,
+   "role": "object",
+   "name": "distractor7",
+   "foreign": null,
+   "desc": "sheet music on a music stand",
+   "tags": [
+    "object",
+    "distractor",
+    "IC"
+   ],
+   "sha256": "18febb88e9147e60b5aaa83cf7d779c99f7d606b48fe16565e7d420597b74bb7",
+   "qc_status": "accept",
+   "qc_reasons": "",
+   "author_decision": "accepted",
+   "note": "author accepted v3 final 192; QC advisory; v3 is gamma2.0"
+  },
+  {
+   "id": "G8-1",
+   "item": 8,
+   "role": "person",
+   "name": "周杰",
+   "foreign": false,
+   "desc": "a young Chinese man with a round face, short wavy hair, no glasses, wearing a plaid flannel shirt",
+   "tags": [
+    "person",
+    "周杰",
+    "chinese"
+   ],
+   "sha256": "47bd03c8a516ccd7742aa7ef2c01d8b691c7d069fe662b9c1bdb74d6395176c2",
+   "qc_status": "accept",
+   "qc_reasons": "",
+   "author_decision": "accepted",
+   "note": "author accepted v3 final 192; QC advisory; v3 is gamma2.0"
+  },
+  {
+   "id": "G8-2",
+   "item": 8,
+   "role": "person",
+   "name": "小雪",
+   "foreign": false,
+   "desc": "a young Chinese woman with an oval face, long straight hair with a side part, round glasses, wearing a turtleneck sweater",
+   "tags": [
+    "person",
+    "小雪",
+    "chinese"
+   ],
+   "sha256": "a4f20e324e8807b9cc17cc4bee19ebb594910f4b8258198d2f9e35822c3e9cc7",
+   "qc_status": "accept",
+   "qc_reasons": "",
+   "author_decision": "accepted",
+   "note": "author accepted v3 final 192; QC advisory; v3 is gamma2.0"
+  },
+  {
+   "id": "G8-3",
+   "item": 8,
+   "role": "scene",
+   "name": "scene8",
+   "foreign": null,
+   "desc": "a travel suitcase",
+   "tags": [
+    "scene",
+    "IC"
+   ],
+   "sha256": "3b59ffab3bacd00e161d54a349ece0f436483689e511e845c58a40d81e416baf",
+   "qc_status": "accept",
+   "qc_reasons": "",
+   "author_decision": "accepted",
+   "note": "author accepted v3 final 192; QC advisory; v3 is gamma2.0"
+  },
+  {
+   "id": "G8-4",
+   "item": 8,
+   "role": "object",
+   "name": "distractor8",
+   "foreign": null,
+   "desc": "a passport next to a plane ticket",
+   "tags": [
+    "object",
+    "distractor",
+    "IC"
+   ],
+   "sha256": "04f2fbe0f57fd81baed5a926bd2c21c36b165b47102a3cec5049e595f915f7ce",
+   "qc_status": "accept",
+   "qc_reasons": "",
+   "author_decision": "accepted",
+   "note": "author accepted v3 final 192; QC advisory; v3 is gamma2.0"
+  },
+  {
+   "id": "G9-1",
+   "item": 9,
+   "role": "person",
+   "name": "林峰",
+   "foreign": false,
+   "desc": "a young Chinese man with a long face, short side-swept hair, thin rectangular glasses, wearing a hooded zip jacket",
+   "tags": [
+    "person",
+    "林峰",
+    "chinese"
+   ],
+   "sha256": "b61258d3c23c2da667df875c4510a98513164d0ad8139b7ad84ff7c4be3ed0af",
+   "qc_status": "accept",
+   "qc_reasons": "",
+   "author_decision": "accepted",
+   "note": "author accepted v3 final 192; QC advisory; v3 is gamma2.0"
+  },
+  {
+   "id": "G9-2",
+   "item": 9,
+   "role": "person",
+   "name": "安妮",
+   "foreign": true,
+   "desc": "a young Caucasian woman with Western facial features, a round face with light freckles, hair in a high ponytail, no glasses, wearing a V-neck shirt",
+   "tags": [
+    "person",
+    "安妮",
+    "foreign"
+   ],
+   "sha256": "c69e9ebfe2b338bb05fbbe97a7ecce6eedce9eeae76e345a693c244470ec690b",
+   "qc_status": "accept",
+   "qc_reasons": "",
+   "author_decision": "accepted",
+   "note": "author accepted v3 final 192; QC advisory; v3 is gamma2.0"
+  },
+  {
+   "id": "G9-3",
+   "item": 9,
+   "role": "scene",
+   "name": "scene9",
+   "foreign": null,
+   "desc": "a museum exhibition hall with display cases",
+   "tags": [
+    "scene",
+    "IC"
+   ],
+   "sha256": "671303adeb0d56a1b03c8aa9d95f0a623e83fd66ee34cd2aaa7a47d6f7227ae8",
+   "qc_status": "accept",
+   "qc_reasons": "",
+   "author_decision": "accepted",
+   "note": "author accepted v3 final 192; QC advisory; v3 is gamma2.0"
+  },
+  {
+   "id": "G9-4",
+   "item": 9,
+   "role": "object",
+   "name": "distractor9",
+   "foreign": null,
+   "desc": "an ancient pottery vase",
+   "tags": [
+    "object",
+    "distractor",
+    "IC"
+   ],
+   "sha256": "b4a4c67b86eda09694fcf2dc2fb2dbda26775c88f669c569f8ee53570e00813c",
+   "qc_status": "accept",
+   "qc_reasons": "",
+   "author_decision": "accepted",
+   "note": "author accepted v3 final 192; QC advisory; v3 is gamma2.0"
+  },
+  {
+   "id": "G10-1",
+   "item": 10,
+   "role": "person",
+   "name": "王亮",
+   "foreign": false,
+   "desc": "a young Chinese man with short black hair with bangs, wearing a hooded sweatshirt",
+   "tags": [
+    "person",
+    "王亮",
+    "chinese"
+   ],
+   "sha256": "30eb86402a2912e6677c28a5ef040ba020b0b0491af119bb81acce4c7f7cc76b",
+   "qc_status": "accept",
+   "qc_reasons": "",
+   "author_decision": "accepted",
+   "note": "author accepted v3 final 192; QC advisory; v3 is gamma2.0"
+  },
+  {
+   "id": "G10-2",
+   "item": 10,
+   "role": "person",
+   "name": "小雨",
+   "foreign": false,
+   "desc": "a young Chinese woman with an oval face, long hair in a high ponytail, thin rectangular glasses, wearing a V-neck knit sweater, small round earrings",
+   "tags": [
+    "person",
+    "小雨",
+    "chinese"
+   ],
+   "sha256": "e43fcca07e52587595cc18e251a561a4575260031eb86d2847ba5a11ff66a7f2",
+   "qc_status": "accept",
+   "qc_reasons": "",
+   "author_decision": "accepted",
+   "note": "author accepted v3 final 192; QC advisory; v3 is gamma2.0"
+  },
+  {
+   "id": "G10-3",
+   "item": 10,
+   "role": "scene",
+   "name": "scene10",
+   "foreign": null,
+   "desc": "a train at a station platform",
+   "tags": [
+    "scene",
+    "IC"
+   ],
+   "sha256": "84053721bf28dbf2ffd5b3c2a10a835b14596147f5b2d715a302d56b35fbc3bf",
+   "qc_status": "accept",
+   "qc_reasons": "",
+   "author_decision": "accepted",
+   "note": "author accepted v3 final 192; QC advisory; v3 is gamma2.0"
+  },
+  {
+   "id": "G10-4",
+   "item": 10,
+   "role": "object",
+   "name": "distractor10",
+   "foreign": null,
+   "desc": "a blank railway station sign board",
+   "tags": [
+    "object",
+    "distractor",
+    "IC"
+   ],
+   "sha256": "da22e204fa858081dfae951326f5ae7bca03e582c7707588ad34d5fa466f9ff6",
+   "qc_status": "accept",
+   "qc_reasons": "",
+   "author_decision": "accepted",
+   "note": "author accepted v3 final 192; QC advisory; v3 is gamma2.0"
+  },
+  {
+   "id": "G11-1",
+   "item": 11,
+   "role": "person",
+   "name": "大卫",
+   "foreign": true,
+   "desc": "a young Caucasian man with Western facial features, a broad face with light stubble, short dark curly hair, round glasses, wearing a plaid shirt",
+   "tags": [
+    "person",
+    "大卫",
+    "foreign"
+   ],
+   "sha256": "6a89e42f7e98f9fd9e0b524b769d8b74fc1eb8f738414dc6fb2d03017318fe4f",
+   "qc_status": "accept",
+   "qc_reasons": "",
+   "author_decision": "accepted",
+   "note": "author accepted v3 final 192; QC advisory; v3 is gamma2.0"
+  },
+  {
+   "id": "G11-2",
+   "item": 11,
+   "role": "person",
+   "name": "丽莎",
+   "foreign": true,
+   "desc": "a young Caucasian woman with Western facial features, an oval face, shoulder-length straight hair with bangs, hoop earrings, wearing a blouse with a bow collar",
+   "tags": [
+    "person",
+    "丽莎",
+    "foreign"
+   ],
+   "sha256": "230fc89c8f2af4efda23060be052495184e4596bc2a0406f26942d5024e386cd",
+   "qc_status": "accept",
+   "qc_reasons": "",
+   "author_decision": "accepted",
+   "note": "author accepted v3 final 192; QC advisory; v3 is gamma2.0"
+  },
+  {
+   "id": "G11-3",
+   "item": 11,
+   "role": "scene",
+   "name": "scene11",
+   "foreign": null,
+   "desc": "a paintbrush",
+   "tags": [
+    "scene",
+    "IC"
+   ],
+   "sha256": "b4505f8afd39c9d95383d6f89c638b7fcccbc4d79eefbd3b07211feda90d4f12",
+   "qc_status": "accept",
+   "qc_reasons": "",
+   "author_decision": "accepted",
+   "note": "author accepted v3 final 192; QC advisory; v3 is gamma2.0"
+  },
+  {
+   "id": "G11-4",
+   "item": 11,
+   "role": "object",
+   "name": "distractor11",
+   "foreign": null,
+   "desc": "a paint palette with paint dabs",
+   "tags": [
+    "object",
+    "distractor",
+    "IC"
+   ],
+   "sha256": "c2f5219315c49c747cbe585736e83d48116c3b104e03a9b1fc32f1cc28a521a2",
+   "qc_status": "accept",
+   "qc_reasons": "",
+   "author_decision": "accepted",
+   "note": "author accepted v3 final 192; QC advisory; v3 is gamma2.0"
+  },
+  {
+   "id": "G12-1",
+   "item": 12,
+   "role": "person",
+   "name": "李俊",
+   "foreign": false,
+   "desc": "a young Chinese man with a square face, short neat hair with bangs, no glasses, wearing a casual blazer over a t-shirt",
+   "tags": [
+    "person",
+    "李俊",
+    "chinese"
+   ],
+   "sha256": "72b83059e3f12eb2ecfce97fade0884fd11d2e53206baf03f67050f123c8543d",
+   "qc_status": "accept",
+   "qc_reasons": "",
+   "author_decision": "accepted",
+   "note": "author accepted v3 final 192; QC advisory; v3 is gamma2.0"
+  },
+  {
+   "id": "G12-2",
+   "item": 12,
+   "role": "person",
+   "name": "玉洁",
+   "foreign": false,
+   "desc": "a young Chinese woman with an oval face, a long braid, delicate thin-framed glasses, wearing a mandarin-collar top, small jade earrings",
+   "tags": [
+    "person",
+    "玉洁",
+    "chinese"
+   ],
+   "sha256": "acdd6a6a5bde9befa78becc6429ba2c35fcfcee9e0afac295ab99408139d9bc2",
+   "qc_status": "accept",
+   "qc_reasons": "",
+   "author_decision": "accepted",
+   "note": "author accepted v3 final 192; QC advisory; v3 is gamma2.0"
+  },
+  {
+   "id": "G12-3",
+   "item": 12,
+   "role": "scene",
+   "name": "scene12",
+   "foreign": null,
+   "desc": "a greenhouse full of flowers",
+   "tags": [
+    "scene",
+    "IC"
+   ],
+   "sha256": "8510f28b09ff2db6e2fd208cc9f8748c544a1f6edb72470ab782963fecf79ff2",
+   "qc_status": "accept",
+   "qc_reasons": "",
+   "author_decision": "accepted",
+   "note": "author accepted v3 final 192; QC advisory; v3 is gamma2.0"
+  },
+  {
+   "id": "G12-4",
+   "item": 12,
+   "role": "object",
+   "name": "distractor12",
+   "foreign": null,
+   "desc": "a watering can",
+   "tags": [
+    "object",
+    "distractor",
+    "IC"
+   ],
+   "sha256": "ca28ab22b68a40e04721401284d82acac1150791a29a7ddbf47da1328088974a",
+   "qc_status": "accept",
+   "qc_reasons": "",
+   "author_decision": "accepted",
+   "note": "author accepted v3 final 192; QC advisory; v3 is gamma2.0"
+  },
+  {
+   "id": "G13-1",
+   "item": 13,
+   "role": "person",
+   "name": "玛丽",
+   "foreign": true,
+   "desc": "a young Caucasian woman with Western facial features, deep-set eyes and a high nose bridge, wavy light brown hair, wearing a simple round-collar top",
+   "tags": [
+    "person",
+    "玛丽",
+    "foreign"
+   ],
+   "sha256": "2fd0d78bce9652ce5d712033176df2c6cbb20bdd96d8c0ec8433f2ca6a5bc3e2",
+   "qc_status": "review",
+   "qc_reasons": "body fades before bottom",
+   "author_decision": "accepted",
+   "note": "author accepted v3 final 192; QC advisory; v3 is gamma2.0"
+  },
+  {
+   "id": "G13-2",
+   "item": 13,
+   "role": "person",
+   "name": "约翰",
+   "foreign": true,
+   "desc": "a young Caucasian man with Western facial features, deep-set eyes and a prominent nose bridge, short neat brown hair, wearing a collared dress shirt",
+   "tags": [
+    "person",
+    "约翰",
+    "foreign"
+   ],
+   "sha256": "0389aba655d01f2bc54e0fd8bd1618b219cd76ec8a7175746ace93d2336a88ad",
+   "qc_status": "accept",
+   "qc_reasons": "",
+   "author_decision": "accepted",
+   "note": "author accepted v3 final 192; QC advisory; v3 is gamma2.0"
+  },
+  {
+   "id": "G13-3",
+   "item": 13,
+   "role": "scene",
+   "name": "scene13",
+   "foreign": null,
+   "desc": "a camping tent",
+   "tags": [
+    "scene",
+    "IC"
+   ],
+   "sha256": "0dc1bdf8c42fa8ebf093695d83c96da0297681185bdfacf46c5a79272ad3bb91",
+   "qc_status": "accept",
+   "qc_reasons": "",
+   "author_decision": "accepted",
+   "note": "author accepted v3 final 192; QC advisory; v3 is gamma2.0"
+  },
+  {
+   "id": "G13-4",
+   "item": 13,
+   "role": "object",
+   "name": "distractor13",
+   "foreign": null,
+   "desc": "a sleeping bag",
+   "tags": [
+    "object",
+    "distractor",
+    "IC"
+   ],
+   "sha256": "e2688265b8a8d72d1e239ed0efc7920fb4c354d7012fd003da4421606f65ba55",
+   "qc_status": "accept",
+   "qc_reasons": "",
+   "author_decision": "accepted",
+   "note": "author accepted v3 final 192; QC advisory; v3 is gamma2.0"
+  },
+  {
+   "id": "G14-1",
+   "item": 14,
+   "role": "person",
+   "name": "小红",
+   "foreign": false,
+   "desc": "a young Chinese woman with a round face, shoulder-length straight hair with bangs, thin rectangular glasses, wearing a collared blouse, a hair clip",
+   "tags": [
+    "person",
+    "小红",
+    "chinese"
+   ],
+   "sha256": "4165c35cf20396dd94633377955086a5c046606e9181c145f1da867dcf114cec",
+   "qc_status": "accept",
+   "qc_reasons": "",
+   "author_decision": "accepted",
+   "note": "author accepted v3 final 192; QC advisory; v3 is gamma2.0"
+  },
+  {
+   "id": "G14-2",
+   "item": 14,
+   "role": "person",
+   "name": "小刚",
+   "foreign": false,
+   "desc": "a young Chinese man with a square face, buzz cut, no glasses, wearing a crew-neck t-shirt, small stud earring",
+   "tags": [
+    "person",
+    "小刚",
+    "chinese"
+   ],
+   "sha256": "60b537d64384f7a9b94f302987db4cd8a8c1b40ba5012bab5fc921fc5d4989bc",
+   "qc_status": "accept",
+   "qc_reasons": "",
+   "author_decision": "accepted",
+   "note": "author accepted v3 final 192; QC advisory; v3 is gamma2.0"
+  },
+  {
+   "id": "G14-3",
+   "item": 14,
+   "role": "scene",
+   "name": "scene14",
+   "foreign": null,
+   "desc": "an office desk workspace",
+   "tags": [
+    "scene",
+    "IC"
+   ],
+   "sha256": "5412b01e410b755b6d167a4f5e6268a4008490752d361b3648f4a7b181724243",
+   "qc_status": "accept",
+   "qc_reasons": "",
+   "author_decision": "accepted",
+   "note": "author accepted v3 final 192; QC advisory; v3 is gamma2.0"
+  },
+  {
+   "id": "G14-4",
+   "item": 14,
+   "role": "object",
+   "name": "distractor14",
+   "foreign": null,
+   "desc": "a desktop computer",
+   "tags": [
+    "object",
+    "distractor",
+    "IC"
+   ],
+   "sha256": "bf25e88efd62835376a7d667a65565d702ce82d87156967908f562cf57efe98e",
+   "qc_status": "accept",
+   "qc_reasons": "",
+   "author_decision": "accepted",
+   "note": "author accepted v3 final 192; QC advisory; v3 is gamma2.0"
+  },
+  {
+   "id": "G15-1",
+   "item": 15,
+   "role": "person",
+   "name": "小丽",
+   "foreign": false,
+   "desc": "a young Chinese woman with a round face, shoulder-length hair with a middle part, thin rectangular glasses, wearing a collared shirt under a sweater vest, a hairpin",
+   "tags": [
+    "person",
+    "小丽",
+    "chinese"
+   ],
+   "sha256": "c094b284389005d887350d613251f89456c271ad502db8594865694f167a7c59",
+   "qc_status": "accept",
+   "qc_reasons": "",
+   "author_decision": "accepted",
+   "note": "author accepted v3 final 192; QC advisory; v3 is gamma2.0"
+  },
+  {
+   "id": "G15-2",
+   "item": 15,
+   "role": "person",
+   "name": "张伟",
+   "foreign": false,
+   "desc": "a young Chinese man with a square jaw, very short cropped hair, no glasses, wearing a zip-up jacket over a t-shirt, thin necklace",
+   "tags": [
+    "person",
+    "张伟",
+    "chinese"
+   ],
+   "sha256": "61ba5ae2ff34158ec688bde281e0da727bfc9023ca9bd6997951dfa198b3b1ad",
+   "qc_status": "accept",
+   "qc_reasons": "",
+   "author_decision": "accepted",
+   "note": "author accepted v3 final 192; QC advisory; v3 is gamma2.0"
+  },
+  {
+   "id": "G15-3",
+   "item": 15,
+   "role": "scene",
+   "name": "scene15",
+   "foreign": null,
+   "desc": "a book under a desk lamp",
+   "tags": [
+    "scene",
+    "IC"
+   ],
+   "sha256": "d035d22b26eff752285762ef085f40c5cad359fd19c47338f8fa04c7914af8c1",
+   "qc_status": "accept",
+   "qc_reasons": "",
+   "author_decision": "accepted",
+   "note": "author accepted v3 final 192; QC advisory; v3 is gamma2.0"
+  },
+  {
+   "id": "G15-4",
+   "item": 15,
+   "role": "object",
+   "name": "distractor15",
+   "foreign": null,
+   "desc": "a teacup with steam",
+   "tags": [
+    "object",
+    "distractor",
+    "IC"
+   ],
+   "sha256": "a69c1027c498d2412045818d89526bb80cbea839319304d3c445f0e9e88afa7c",
+   "qc_status": "accept",
+   "qc_reasons": "",
+   "author_decision": "accepted",
+   "note": "author accepted v3 final 192; QC advisory; v3 is gamma2.0"
+  },
+  {
+   "id": "G16-1",
+   "item": 16,
+   "role": "person",
+   "name": "珍妮",
+   "foreign": true,
+   "desc": "a young Caucasian woman with Western facial features, an oval face, long straight dark-blond hair, small round earrings, wearing a cardigan",
+   "tags": [
+    "person",
+    "珍妮",
+    "foreign"
+   ],
+   "sha256": "83eb9e51c6aedcc2ddf55e79eb55ed30c68cc4f41dc94441d2460c797acb87d8",
+   "qc_status": "accept",
+   "qc_reasons": "",
+   "author_decision": "accepted",
+   "note": "author accepted v3 final 192; QC advisory; v3 is gamma2.0"
+  },
+  {
+   "id": "G16-2",
+   "item": 16,
+   "role": "person",
+   "name": "麦克",
+   "foreign": true,
+   "desc": "a young Caucasian man with Western facial features, a strong square jaw, short blond hair, thick-rimmed square glasses, wearing a crew-neck sweater",
+   "tags": [
+    "person",
+    "麦克",
+    "foreign"
+   ],
+   "sha256": "b218a75c2d9149cc44ba4497f1423ce38b87107cc1a73fee5c66a7011f1793cb",
+   "qc_status": "accept",
+   "qc_reasons": "",
+   "author_decision": "accepted",
+   "note": "author accepted v3 final 192; QC advisory; v3 is gamma2.0"
+  },
+  {
+   "id": "G16-3",
+   "item": 16,
+   "role": "scene",
+   "name": "scene16",
+   "foreign": null,
+   "desc": "an envelope with letter paper",
+   "tags": [
+    "scene",
+    "IC"
+   ],
+   "sha256": "0681d395296ebe2099a4ad6150e0e59aa6bab6734335408dba2c7bdebb366b39",
+   "qc_status": "accept",
+   "qc_reasons": "",
+   "author_decision": "accepted",
+   "note": "author accepted v3 final 192; QC advisory; v3 is gamma2.0"
+  },
+  {
+   "id": "G16-4",
+   "item": 16,
+   "role": "object",
+   "name": "distractor16",
+   "foreign": null,
+   "desc": "a fountain pen",
+   "tags": [
+    "object",
+    "distractor",
+    "IC"
+   ],
+   "sha256": "320547e4e46f61d7b72b22d678ec9da7f0f2550525f550a57c8ceeadeac87fe2",
+   "qc_status": "accept",
+   "qc_reasons": "",
+   "author_decision": "accepted",
+   "note": "author accepted v3 final 192; QC advisory; v3 is gamma2.0"
+  },
+  {
+   "id": "G17-1",
+   "item": 17,
+   "role": "person",
+   "name": "小莉",
+   "foreign": false,
+   "desc": "a young Chinese woman with an oval face, a low ponytail, no glasses, wearing a V-neck knit sweater, small round earrings",
+   "tags": [
+    "person",
+    "小莉",
+    "chinese"
+   ],
+   "sha256": "1b6d7484c571e77fd082c13b9bd71baa01014a014c04675d255f46f2ee11a998",
+   "qc_status": "accept",
+   "qc_reasons": "",
+   "author_decision": "accepted",
+   "note": "author accepted v3 final 192; QC advisory; v3 is gamma2.0"
+  },
+  {
+   "id": "G17-2",
+   "item": 17,
+   "role": "person",
+   "name": "王军",
+   "foreign": false,
+   "desc": "a young Chinese man with a long face, side-parted short hair, rectangular glasses, wearing a casual collared shirt",
+   "tags": [
+    "person",
+    "王军",
+    "chinese"
+   ],
+   "sha256": "8ea70c3ac4f2864f41f4bc8b0076d1963328f8970d1478173247aa326ca1064a",
+   "qc_status": "accept",
+   "qc_reasons": "",
+   "author_decision": "accepted",
+   "note": "author accepted v3 final 192; QC advisory; v3 is gamma2.0"
+  },
+  {
+   "id": "G17-3",
+   "item": 17,
+   "role": "scene",
+   "name": "scene17",
+   "foreign": null,
+   "desc": "a smartphone showing a chat interface with blank message bubbles",
+   "tags": [
+    "scene",
+    "IC"
+   ],
+   "sha256": "5b3f15c7b1ebe546cb7fde29b941e05210230384bad8200fa9da6e783561c442",
+   "qc_status": "accept",
+   "qc_reasons": "",
+   "author_decision": "accepted",
+   "note": "author accepted v3 final 192; QC advisory; v3 is gamma2.0"
+  },
+  {
+   "id": "G17-4",
+   "item": 17,
+   "role": "object",
+   "name": "distractor17",
+   "foreign": null,
+   "desc": "a pair of headphones",
+   "tags": [
+    "object",
+    "distractor",
+    "IC"
+   ],
+   "sha256": "bdb9a352f26395a3b1def53c66a93c0e09d370b45e8f5ddad2bb626bed6954bf",
+   "qc_status": "accept",
+   "qc_reasons": "",
+   "author_decision": "accepted",
+   "note": "author accepted v3 final 192; QC advisory; v3 is gamma2.0"
+  },
+  {
+   "id": "G18-1",
+   "item": 18,
+   "role": "person",
+   "name": "小美",
+   "foreign": false,
+   "desc": "a young Chinese woman with a heart-shaped face, a bob haircut, round glasses, wearing a sailor-collar top, a hairpin",
+   "tags": [
+    "person",
+    "小美",
+    "chinese"
+   ],
+   "sha256": "9107d878030dc39bf8064e9249072bc093200847ba4863c584e8ea1b77cabe84",
+   "qc_status": "accept",
+   "qc_reasons": "",
+   "author_decision": "accepted",
+   "note": "author accepted v3 final 192; QC advisory; v3 is gamma2.0"
+  },
+  {
+   "id": "G18-2",
+   "item": 18,
+   "role": "person",
+   "name": "李明",
+   "foreign": false,
+   "desc": "a young Chinese man with an oval face, short hair with a middle part, no glasses, wearing a denim jacket over a t-shirt",
+   "tags": [
+    "person",
+    "李明",
+    "chinese"
+   ],
+   "sha256": "1fb472df4237e8856d4270e3acd5f37620e4b545fedd5e241a7d6dba108c74fd",
+   "qc_status": "accept",
+   "qc_reasons": "",
+   "author_decision": "accepted",
+   "note": "author accepted v3 final 192; QC advisory; v3 is gamma2.0"
+  },
+  {
+   "id": "G18-3",
+   "item": 18,
+   "role": "scene",
+   "name": "scene18",
+   "foreign": null,
+   "desc": "a hot pot with ingredients",
+   "tags": [
+    "scene",
+    "IC"
+   ],
+   "sha256": "dc07317c23916d5c6d978ef687843cd677d50f634cfc9f434f002b564f96a7ab",
+   "qc_status": "accept",
+   "qc_reasons": "",
+   "author_decision": "accepted",
+   "note": "author accepted v3 final 192; QC advisory; v3 is gamma2.0"
+  },
+  {
+   "id": "G18-4",
+   "item": 18,
+   "role": "object",
+   "name": "distractor18",
+   "foreign": null,
+   "desc": "a plate of hot pot ingredients",
+   "tags": [
+    "object",
+    "distractor",
+    "IC"
+   ],
+   "sha256": "953c8932b849c0d5537a262826ab04f0fb1a729856bc3d8fb6cd9cbb6fa42d4f",
+   "qc_status": "accept",
+   "qc_reasons": "",
+   "author_decision": "accepted",
+   "note": "author accepted v3 final 192; QC advisory; v3 is gamma2.0"
+  },
+  {
+   "id": "G19-1",
+   "item": 19,
+   "role": "person",
+   "name": "姐姐",
+   "foreign": false,
+   "desc": "a young Chinese woman in her mid-twenties with an oval face, long straight hair, thin oval glasses, wearing a soft blouse, a pendant necklace",
+   "tags": [
+    "person",
+    "姐姐",
+    "chinese"
+   ],
+   "sha256": "1b33a705be31e2d777d3ba78c8e11232da638514607172a7f1fe42ac182b998d",
+   "qc_status": "accept",
+   "qc_reasons": "",
+   "author_decision": "accepted",
+   "note": "author accepted v3 final 192; QC advisory; v3 is gamma2.0"
+  },
+  {
+   "id": "G19-2",
+   "item": 19,
+   "role": "person",
+   "name": "小刚",
+   "foreign": false,
+   "desc": "a young Chinese man with a square face, buzz cut, no glasses, wearing a crew-neck t-shirt, small stud earring",
+   "tags": [
+    "person",
+    "小刚",
+    "chinese"
+   ],
+   "sha256": "60b537d64384f7a9b94f302987db4cd8a8c1b40ba5012bab5fc921fc5d4989bc",
+   "qc_status": "accept",
+   "qc_reasons": "",
+   "author_decision": "accepted",
+   "note": "author accepted v3 final 192; QC advisory; v3 is gamma2.0"
+  },
+  {
+   "id": "G19-3",
+   "item": 19,
+   "role": "scene",
+   "name": "scene19",
+   "foreign": null,
+   "desc": "a box of chocolates",
+   "tags": [
+    "scene",
+    "IC"
+   ],
+   "sha256": "7994c1b450b892e2c36b2ef93f6471af794f311b10c3a498b583e25dd78b4bec",
+   "qc_status": "accept",
+   "qc_reasons": "",
+   "author_decision": "accepted",
+   "note": "author accepted v3 final 192; QC advisory; v3 is gamma2.0"
+  },
+  {
+   "id": "G19-4",
+   "item": 19,
+   "role": "object",
+   "name": "distractor19",
+   "foreign": null,
+   "desc": "a gift ribbon bow",
+   "tags": [
+    "object",
+    "distractor",
+    "IC"
+   ],
+   "sha256": "cf39095803dc67fa7d4f750d084dde47cba2d1d610440c18f15635309c0f6395",
+   "qc_status": "accept",
+   "qc_reasons": "",
+   "author_decision": "accepted",
+   "note": "author accepted v3 final 192; QC advisory; v3 is gamma2.0"
+  },
+  {
+   "id": "G20-1",
+   "item": 20,
+   "role": "person",
+   "name": "小雪",
+   "foreign": false,
+   "desc": "a young Chinese woman with an oval face, long straight hair with a side part, round glasses, wearing a turtleneck sweater",
+   "tags": [
+    "person",
+    "小雪",
+    "chinese"
+   ],
+   "sha256": "a4f20e324e8807b9cc17cc4bee19ebb594910f4b8258198d2f9e35822c3e9cc7",
+   "qc_status": "accept",
+   "qc_reasons": "",
+   "author_decision": "accepted",
+   "note": "author accepted v3 final 192; QC advisory; v3 is gamma2.0"
+  },
+  {
+   "id": "G20-2",
+   "item": 20,
+   "role": "person",
+   "name": "周杰",
+   "foreign": false,
+   "desc": "a young Chinese man with a round face, short wavy hair, no glasses, wearing a plaid flannel shirt",
+   "tags": [
+    "person",
+    "周杰",
+    "chinese"
+   ],
+   "sha256": "47bd03c8a516ccd7742aa7ef2c01d8b691c7d069fe662b9c1bdb74d6395176c2",
+   "qc_status": "accept",
+   "qc_reasons": "",
+   "author_decision": "accepted",
+   "note": "author accepted v3 final 192; QC advisory; v3 is gamma2.0"
+  },
+  {
+   "id": "G20-3",
+   "item": 20,
+   "role": "scene",
+   "name": "scene20",
+   "foreign": null,
+   "desc": "a framed group photo standing on a table",
+   "tags": [
+    "scene",
+    "IC"
+   ],
+   "sha256": "75e05f1e941456cdb7bf5d89f09e95fe331c8f7d885e1afcbd4166b64d612765",
+   "qc_status": "accept",
+   "qc_reasons": "",
+   "author_decision": "accepted",
+   "note": "author accepted v3 final 192; QC advisory; v3 is gamma2.0"
+  },
+  {
+   "id": "G20-4",
+   "item": 20,
+   "role": "object",
+   "name": "distractor20",
+   "foreign": null,
+   "desc": "a camera",
+   "tags": [
+    "object",
+    "distractor",
+    "IC"
+   ],
+   "sha256": "69344e8d22c2734aad97f7a7163d5bfd114aa0ff3633aae10b51834fd5c0566a",
+   "qc_status": "accept",
+   "qc_reasons": "",
+   "author_decision": "accepted",
+   "note": "author accepted v3 final 192; QC advisory; v3 is gamma2.0"
+  },
+  {
+   "id": "G21-1",
+   "item": 21,
+   "role": "person",
+   "name": "安妮",
+   "foreign": true,
+   "desc": "a young Caucasian woman with Western facial features, a round face with light freckles, hair in a high ponytail, no glasses, wearing a V-neck shirt",
+   "tags": [
+    "person",
+    "安妮",
+    "foreign"
+   ],
+   "sha256": "c69e9ebfe2b338bb05fbbe97a7ecce6eedce9eeae76e345a693c244470ec690b",
+   "qc_status": "accept",
+   "qc_reasons": "",
+   "author_decision": "accepted",
+   "note": "author accepted v3 final 192; QC advisory; v3 is gamma2.0"
+  },
+  {
+   "id": "G21-2",
+   "item": 21,
+   "role": "person",
+   "name": "林峰",
+   "foreign": false,
+   "desc": "a young Chinese man with a long face, short side-swept hair, thin rectangular glasses, wearing a hooded zip jacket",
+   "tags": [
+    "person",
+    "林峰",
+    "chinese"
+   ],
+   "sha256": "b61258d3c23c2da667df875c4510a98513164d0ad8139b7ad84ff7c4be3ed0af",
+   "qc_status": "accept",
+   "qc_reasons": "",
+   "author_decision": "accepted",
+   "note": "author accepted v3 final 192; QC advisory; v3 is gamma2.0"
+  },
+  {
+   "id": "G21-3",
+   "item": 21,
+   "role": "scene",
+   "name": "scene21",
+   "foreign": null,
+   "desc": "cookies on a baking tray",
+   "tags": [
+    "scene",
+    "IC"
+   ],
+   "sha256": "eb16d6779276d9069da26ea50ed9bd87e4d9b0ba6d82d339776f2f7f181f4434",
+   "qc_status": "accept",
+   "qc_reasons": "",
+   "author_decision": "accepted",
+   "note": "author accepted v3 final 192; QC advisory; v3 is gamma2.0"
+  },
+  {
+   "id": "G21-4",
+   "item": 21,
+   "role": "object",
+   "name": "distractor21",
+   "foreign": null,
+   "desc": "a kitchen oven",
+   "tags": [
+    "object",
+    "distractor",
+    "IC"
+   ],
+   "sha256": "e52d1d27b5f7c05fd713144577cd303db3c16cc7cbe3c5373af91e3bd707e7a3",
+   "qc_status": "accept",
+   "qc_reasons": "",
+   "author_decision": "accepted",
+   "note": "author accepted v3 final 192; QC advisory; v3 is gamma2.0"
+  },
+  {
+   "id": "G22-1",
+   "item": 22,
+   "role": "person",
+   "name": "小雨",
+   "foreign": false,
+   "desc": "a young Chinese woman with an oval face, long hair in a high ponytail, thin rectangular glasses, wearing a V-neck knit sweater, small round earrings",
+   "tags": [
+    "person",
+    "小雨",
+    "chinese"
+   ],
+   "sha256": "e43fcca07e52587595cc18e251a561a4575260031eb86d2847ba5a11ff66a7f2",
+   "qc_status": "accept",
+   "qc_reasons": "",
+   "author_decision": "accepted",
+   "note": "author accepted v3 final 192; QC advisory; v3 is gamma2.0"
+  },
+  {
+   "id": "G22-2",
+   "item": 22,
+   "role": "person",
+   "name": "王亮",
+   "foreign": false,
+   "desc": "a young Chinese man with short black hair with bangs, wearing a hooded sweatshirt",
+   "tags": [
+    "person",
+    "王亮",
+    "chinese"
+   ],
+   "sha256": "30eb86402a2912e6677c28a5ef040ba020b0b0491af119bb81acce4c7f7cc76b",
+   "qc_status": "accept",
+   "qc_reasons": "",
+   "author_decision": "accepted",
+   "note": "author accepted v3 final 192; QC advisory; v3 is gamma2.0"
+  },
+  {
+   "id": "G22-3",
+   "item": 22,
+   "role": "scene",
+   "name": "scene22",
+   "foreign": null,
+   "desc": "an airplane flying in the clouds",
+   "tags": [
+    "scene",
+    "IC"
+   ],
+   "sha256": "9cfffaad7de9a89aec00e4003630933c7f50e70a94dc94dd67949309545b76a9",
+   "qc_status": "accept",
+   "qc_reasons": "",
+   "author_decision": "accepted",
+   "note": "author accepted v3 final 192; QC advisory; v3 is gamma2.0"
+  },
+  {
+   "id": "G22-4",
+   "item": 22,
+   "role": "object",
+   "name": "distractor22",
+   "foreign": null,
+   "desc": "the Oriental Pearl Tower in Shanghai",
+   "tags": [
+    "object",
+    "distractor",
+    "IC"
+   ],
+   "sha256": "3e53d5b8550ef8241c76d237e3f7916b0b93fccef8e48e633db53d0a233c789c",
+   "qc_status": "accept",
+   "qc_reasons": "",
+   "author_decision": "accepted",
+   "note": "author accepted v3 final 192; QC advisory; v3 is gamma2.0"
+  },
+  {
+   "id": "G23-1",
+   "item": 23,
+   "role": "person",
+   "name": "丽莎",
+   "foreign": true,
+   "desc": "a young Caucasian woman with Western facial features, an oval face, shoulder-length straight hair with bangs, hoop earrings, wearing a blouse with a bow collar",
+   "tags": [
+    "person",
+    "丽莎",
+    "foreign"
+   ],
+   "sha256": "230fc89c8f2af4efda23060be052495184e4596bc2a0406f26942d5024e386cd",
+   "qc_status": "accept",
+   "qc_reasons": "",
+   "author_decision": "accepted",
+   "note": "author accepted v3 final 192; QC advisory; v3 is gamma2.0"
+  },
+  {
+   "id": "G23-2",
+   "item": 23,
+   "role": "person",
+   "name": "大卫",
+   "foreign": true,
+   "desc": "a young Caucasian man with Western facial features, a broad face with light stubble, short dark curly hair, round glasses, wearing a plaid shirt",
+   "tags": [
+    "person",
+    "大卫",
+    "foreign"
+   ],
+   "sha256": "6a89e42f7e98f9fd9e0b524b769d8b74fc1eb8f738414dc6fb2d03017318fe4f",
+   "qc_status": "accept",
+   "qc_reasons": "",
+   "author_decision": "accepted",
+   "note": "author accepted v3 final 192; QC advisory; v3 is gamma2.0"
+  },
+  {
+   "id": "G23-3",
+   "item": 23,
+   "role": "scene",
+   "name": "scene23",
+   "foreign": null,
+   "desc": "a movie camera",
+   "tags": [
+    "scene",
+    "IC"
+   ],
+   "sha256": "18efe64699955a81fb68fc4bb1467de4f2db5377331d4844e37af85e553b07e8",
+   "qc_status": "accept",
+   "qc_reasons": "",
+   "author_decision": "accepted",
+   "note": "author accepted v3 final 192; QC advisory; v3 is gamma2.0"
+  },
+  {
+   "id": "G23-4",
+   "item": 23,
+   "role": "object",
+   "name": "distractor23",
+   "foreign": null,
+   "desc": "a film clapperboard",
+   "tags": [
+    "object",
+    "distractor",
+    "IC"
+   ],
+   "sha256": "ecd7ffc6672e102ddb6ac7f429fbf8ee5509d562fff26170e017b6d66994dc84",
+   "qc_status": "accept",
+   "qc_reasons": "",
+   "author_decision": "accepted",
+   "note": "author accepted v3 final 192; QC advisory; v3 is gamma2.0"
+  },
+  {
+   "id": "G24-1",
+   "item": 24,
+   "role": "person",
+   "name": "玉洁",
+   "foreign": false,
+   "desc": "a young Chinese woman with an oval face, a long braid, delicate thin-framed glasses, wearing a mandarin-collar top, small jade earrings",
+   "tags": [
+    "person",
+    "玉洁",
+    "chinese"
+   ],
+   "sha256": "acdd6a6a5bde9befa78becc6429ba2c35fcfcee9e0afac295ab99408139d9bc2",
+   "qc_status": "accept",
+   "qc_reasons": "",
+   "author_decision": "accepted",
+   "note": "author accepted v3 final 192; QC advisory; v3 is gamma2.0"
+  },
+  {
+   "id": "G24-2",
+   "item": 24,
+   "role": "person",
+   "name": "李俊",
+   "foreign": false,
+   "desc": "a young Chinese man with a square face, short neat hair with bangs, no glasses, wearing a casual blazer over a t-shirt",
+   "tags": [
+    "person",
+    "李俊",
+    "chinese"
+   ],
+   "sha256": "72b83059e3f12eb2ecfce97fade0884fd11d2e53206baf03f67050f123c8543d",
+   "qc_status": "accept",
+   "qc_reasons": "",
+   "author_decision": "accepted",
+   "note": "author accepted v3 final 192; QC advisory; v3 is gamma2.0"
+  },
+  {
+   "id": "G24-3",
+   "item": 24,
+   "role": "scene",
+   "name": "scene24",
+   "foreign": null,
+   "desc": "a violin",
+   "tags": [
+    "scene",
+    "IC"
+   ],
+   "sha256": "91919cb36a787c328a134589eb2a65a00f1b84633a0eccedef2fa10726a94a48",
+   "qc_status": "accept",
+   "qc_reasons": "",
+   "author_decision": "accepted",
+   "note": "author accepted v3 final 192; QC advisory; v3 is gamma2.0"
+  },
+  {
+   "id": "G24-4",
+   "item": 24,
+   "role": "object",
+   "name": "distractor24",
+   "foreign": null,
+   "desc": "an open music score book",
+   "tags": [
+    "object",
+    "distractor",
+    "IC"
+   ],
+   "sha256": "b45f0f5ec5e741796278913d8f9175a08343b3f46f3461b1e54261c6b2a2f17e",
+   "qc_status": "accept",
+   "qc_reasons": "",
+   "author_decision": "accepted",
+   "note": "author accepted v3 final 192; QC advisory; v3 is gamma2.0"
+  },
+  {
+   "id": "G25-1",
+   "item": 25,
+   "role": "person",
+   "name": "钱姐",
+   "foreign": false,
+   "desc": "a Chinese woman in her forties with an oval face, short permed hair, thin glasses, wearing a collared blouse",
+   "tags": [
+    "person",
+    "钱姐",
+    "chinese"
+   ],
+   "sha256": "debedea34d18b9e27dc1cfd89dd3a5a3f399b295c6c7c4eca0fc20a8f269914c",
+   "qc_status": "accept",
+   "qc_reasons": "",
+   "author_decision": "accepted",
+   "note": "author accepted v3 final 192; QC advisory; v3 is gamma2.0"
+  },
+  {
+   "id": "G25-2",
+   "item": 25,
+   "role": "person",
+   "name": "小兰",
+   "foreign": false,
+   "desc": "a young Chinese woman with a round face, a short bob haircut, no glasses, wearing a round-collar dress",
+   "tags": [
+    "person",
+    "小兰",
+    "chinese"
+   ],
+   "sha256": "9ff21481937d7b24a85c1541d4970e33fa6e2dd3c2942322ebea98a9fbbf8197",
+   "qc_status": "accept",
+   "qc_reasons": "",
+   "author_decision": "accepted",
+   "note": "author accepted v3 final 192; QC advisory; v3 is gamma2.0"
+  },
+  {
+   "id": "G25-3",
+   "item": 25,
+   "role": "scene",
+   "name": "scene25",
+   "foreign": null,
+   "desc": "the entrance of a residential building with trees downstairs",
+   "tags": [
+    "scene",
+    "RF"
+   ],
+   "sha256": "c9ac5e90ba203c888be32f8f8939bf2f06d503932bfdfdd8cbbddd199c87d500",
+   "qc_status": "accept",
+   "qc_reasons": "",
+   "author_decision": "accepted",
+   "note": "author accepted v3 final 192; QC advisory; v3 is gamma2.0"
+  },
+  {
+   "id": "G25-4",
+   "item": 25,
+   "role": "object",
+   "name": "object25",
+   "foreign": null,
+   "desc": "a bicycle with a flat tire",
+   "tags": [
+    "object",
+    "RF"
+   ],
+   "sha256": "2cd391f970904d68ae86e71334654b52e0fe48fef8bc433cf8c3b11abf6877a3",
+   "qc_status": "accept",
+   "qc_reasons": "",
+   "author_decision": "accepted",
+   "note": "author accepted v3 final 192; QC advisory; v3 is gamma2.0"
+  },
+  {
+   "id": "G26-1",
+   "item": 26,
+   "role": "person",
+   "name": "小静",
+   "foreign": false,
+   "desc": "a young Chinese girl with a round face, long straight hair with bangs, no glasses, wearing a striped sweater",
+   "tags": [
+    "person",
+    "小静",
+    "chinese"
+   ],
+   "sha256": "2b3a6bbf75b125286681490038779ee1e56619dad4c8e60c18298181bc21204c",
+   "qc_status": "accept",
+   "qc_reasons": "",
+   "author_decision": "accepted",
+   "note": "author accepted v3 final 192; QC advisory; v3 is gamma2.0"
+  },
+  {
+   "id": "G26-2",
+   "item": 26,
+   "role": "person",
+   "name": "老师",
+   "foreign": false,
+   "desc": "a young Chinese woman with an oval face, hair in a neat bun, thin rectangular glasses, wearing a collared shirt with a cardigan",
+   "tags": [
+    "person",
+    "老师",
+    "chinese"
+   ],
+   "sha256": "eb303952279a5c4357d19ffc714c927629812cbc18f2c85d30e617e820056196",
+   "qc_status": "accept",
+   "qc_reasons": "",
+   "author_decision": "accepted",
+   "note": "author accepted v3 final 192; QC advisory; v3 is gamma2.0"
+  },
+  {
+   "id": "G26-3",
+   "item": 26,
+   "role": "scene",
+   "name": "scene26",
+   "foreign": null,
+   "desc": "a classroom with desks and a blackboard",
+   "tags": [
+    "scene",
+    "RF"
+   ],
+   "sha256": "39902bc29c504cbed0902ad014fa35297da326f7906da417fd39a11c3b39d783",
+   "qc_status": "accept",
+   "qc_reasons": "",
+   "author_decision": "accepted",
+   "note": "author accepted v3 final 192; QC advisory; v3 is gamma2.0"
+  },
+  {
+   "id": "G26-4",
+   "item": 26,
+   "role": "object",
+   "name": "object26",
+   "foreign": null,
+   "desc": "laboratory flasks and test tubes",
+   "tags": [
+    "object",
+    "RF"
+   ],
+   "sha256": "e07fe9fd0dd0baccb073e193f4b0f63ebaf013959cf61649336ad2e115ac07d4",
+   "qc_status": "accept",
+   "qc_reasons": "",
+   "author_decision": "accepted",
+   "note": "author accepted v3 final 192; QC advisory; v3 is gamma2.0"
+  },
+  {
+   "id": "G27-1",
+   "item": 27,
+   "role": "person",
+   "name": "王叔",
+   "foreign": false,
+   "desc": "a Chinese man in his fifties with a square face, short graying hair, no glasses, wearing a polo shirt",
+   "tags": [
+    "person",
+    "王叔",
+    "chinese"
+   ],
+   "sha256": "e36eb46f9c2e1f382ac3ac6ed3b805ba8fed687d67eadb9d78d198c99f5b43a0",
+   "qc_status": "accept",
+   "qc_reasons": "",
+   "author_decision": "accepted",
+   "note": "author accepted v3 final 192; QC advisory; v3 is gamma2.0"
+  },
+  {
+   "id": "G27-2",
+   "item": 27,
+   "role": "person",
+   "name": "文强",
+   "foreign": false,
+   "desc": "a young Chinese man with a square face, spiky short hair, sporty rectangular glasses, wearing a sports jacket",
+   "tags": [
+    "person",
+    "文强",
+    "chinese"
+   ],
+   "sha256": "abebac93630e7772d6d21d01aa1776551048318aaf98a2322e8ec04fbfee89ef",
+   "qc_status": "accept",
+   "qc_reasons": "",
+   "author_decision": "accepted",
+   "note": "author accepted v3 final 192; QC advisory; v3 is gamma2.0"
+  },
+  {
+   "id": "G27-3",
+   "item": 27,
+   "role": "scene",
+   "name": "scene27",
+   "foreign": null,
+   "desc": "a party scene with balloons and decorations",
+   "tags": [
+    "scene",
+    "RF"
+   ],
+   "sha256": "360d4624ac18ee24b4f49487d727be103f78bbc1e6491812fce043118e73d8b7",
+   "qc_status": "accept",
+   "qc_reasons": "",
+   "author_decision": "accepted",
+   "note": "author accepted v3 final 192; QC advisory; v3 is gamma2.0"
+  },
+  {
+   "id": "G27-4",
+   "item": 27,
+   "role": "object",
+   "name": "object27",
+   "foreign": null,
+   "desc": "a wrapped birthday gift box",
+   "tags": [
+    "object",
+    "RF"
+   ],
+   "sha256": "8f891f9538a6a20fa36c538f9147067630f32c4d63aa606d8d5a9a896928ca76",
+   "qc_status": "accept",
+   "qc_reasons": "",
+   "author_decision": "accepted",
+   "note": "author accepted v3 final 192; QC advisory; v3 is gamma2.0"
+  },
+  {
+   "id": "G28-1",
+   "item": 28,
+   "role": "person",
+   "name": "小军",
+   "foreign": false,
+   "desc": "a young Chinese boy with a round face, short flat hair, no glasses, wearing a crew-neck sweatshirt",
+   "tags": [
+    "person",
+    "小军",
+    "chinese"
+   ],
+   "sha256": "f26eccfe56345f5cbde29e5558a2ba02462b3eb5864d57d2195a9ba4bdbc89e3",
+   "qc_status": "accept",
+   "qc_reasons": "",
+   "author_decision": "accepted",
+   "note": "author accepted v3 final 192; QC advisory; v3 is gamma2.0"
+  },
+  {
+   "id": "G28-2",
+   "item": 28,
+   "role": "person",
+   "name": "班长",
+   "foreign": false,
+   "desc": "a young Chinese male student with an oval face, neat short hair, round glasses, wearing a neat collared jacket",
+   "tags": [
+    "person",
+    "班长",
+    "chinese"
+   ],
+   "sha256": "eee9d90d3d23c656c18db3571045b1f00b9f69f330698d044e8d4599c05996bf",
+   "qc_status": "accept",
+   "qc_reasons": "",
+   "author_decision": "accepted",
+   "note": "author accepted v3 final 192; QC advisory; v3 is gamma2.0"
+  },
+  {
+   "id": "G28-3",
+   "item": 28,
+   "role": "scene",
+   "name": "scene28",
+   "foreign": null,
+   "desc": "a school cafeteria with dining tables",
+   "tags": [
+    "scene",
+    "RF"
+   ],
+   "sha256": "43a53cd70c019e66ebc3c8bf09ec4e2a280506be8c47ed9dc8837c6bdd22969e",
+   "qc_status": "accept",
+   "qc_reasons": "",
+   "author_decision": "accepted",
+   "note": "author accepted v3 final 192; QC advisory; v3 is gamma2.0"
+  },
+  {
+   "id": "G28-4",
+   "item": 28,
+   "role": "object",
+   "name": "object28",
+   "foreign": null,
+   "desc": "a report card with blank lines",
+   "tags": [
+    "object",
+    "RF"
+   ],
+   "sha256": "577122479ca867537bc8d50b686f4b835f5d7e85ab5b1244d282daa08af9106c",
+   "qc_status": "accept",
+   "qc_reasons": "",
+   "author_decision": "accepted",
+   "note": "author accepted v3 final 192; QC advisory; v3 is gamma2.0"
+  },
+  {
+   "id": "G29-1",
+   "item": 29,
+   "role": "person",
+   "name": "助理",
+   "foreign": false,
+   "desc": "a young Chinese woman with an oval face, hair in a low bun, thin rectangular glasses, wearing a blazer over a blouse",
+   "tags": [
+    "person",
+    "助理",
+    "chinese"
+   ],
+   "sha256": "a406d269a57ac870c24eb27e0245b13b228dacf7e7bb17764a1197334771993f",
+   "qc_status": "accept",
+   "qc_reasons": "",
+   "author_decision": "accepted",
+   "note": "author accepted v3 final 192; QC advisory; v3 is gamma2.0"
+  },
+  {
+   "id": "G29-2",
+   "item": 29,
+   "role": "person",
+   "name": "小玉",
+   "foreign": false,
+   "desc": "a young Chinese woman with an oval face, long straight hair, no glasses, wearing a blouse with a small ribbon, a hairpin",
+   "tags": [
+    "person",
+    "小玉",
+    "chinese"
+   ],
+   "sha256": "479e73905cb4841a38cd54d96b4af09e5bcce2c75a2a828754090f536d1d49e0",
+   "qc_status": "accept",
+   "qc_reasons": "",
+   "author_decision": "accepted",
+   "note": "author accepted v3 final 192; QC advisory; v3 is gamma2.0"
+  },
+  {
+   "id": "G29-3",
+   "item": 29,
+   "role": "scene",
+   "name": "scene29",
+   "foreign": null,
+   "desc": "an office room with desks and shelves",
+   "tags": [
+    "scene",
+    "RF"
+   ],
+   "sha256": "c36e0268a5494ecbc9e123538d30793fed88f27354cd215ac7d1e6aa6cea4244",
+   "qc_status": "accept",
+   "qc_reasons": "",
+   "author_decision": "accepted",
+   "note": "author accepted v3 final 192; QC advisory; v3 is gamma2.0"
+  },
+  {
+   "id": "G29-4",
+   "item": 29,
+   "role": "object",
+   "name": "object29",
+   "foreign": null,
+   "desc": "a glass vase",
+   "tags": [
+    "object",
+    "RF"
+   ],
+   "sha256": "d0f453d268484b85a2b3e67b79aa951b928e2b768cfe4e735b6507df6adc4390",
+   "qc_status": "accept",
+   "qc_reasons": "",
+   "author_decision": "accepted",
+   "note": "author accepted v3 final 192; QC advisory; v3 is gamma2.0"
+  },
+  {
+   "id": "G30-1",
+   "item": 30,
+   "role": "person",
+   "name": "小鹏",
+   "foreign": false,
+   "desc": "a young Chinese man with a round face, short hair with bangs, no glasses, wearing a hooded sweatshirt",
+   "tags": [
+    "person",
+    "小鹏",
+    "chinese"
+   ],
+   "sha256": "7410b0758deb576bbe2cb2c9280ec591ffab09c5d9d5e02587d76349ccbca36a",
+   "qc_status": "accept",
+   "qc_reasons": "",
+   "author_decision": "accepted",
+   "note": "author accepted v3 final 192; QC advisory; v3 is gamma2.0"
+  },
+  {
+   "id": "G30-2",
+   "item": 30,
+   "role": "person",
+   "name": "科长",
+   "foreign": false,
+   "desc": "a Chinese man in his forties with a long face, short combed hair, rectangular glasses, wearing a dress shirt",
+   "tags": [
+    "person",
+    "科长",
+    "chinese"
+   ],
+   "sha256": "a7d8afb09957c1578a186f69583847282d173048d33f8bf32aff135dbecc51b6",
+   "qc_status": "accept",
+   "qc_reasons": "",
+   "author_decision": "accepted",
+   "note": "author accepted v3 final 192; QC advisory; v3 is gamma2.0"
+  },
+  {
+   "id": "G30-3",
+   "item": 30,
+   "role": "scene",
+   "name": "scene30",
+   "foreign": null,
+   "desc": "a government building lobby with a large emblem on the wall",
+   "tags": [
+    "scene",
+    "RF"
+   ],
+   "sha256": "8587194aa5846a92de0e942ba39c6c54621a99945877c547394dec703028ac64",
+   "qc_status": "accept",
+   "qc_reasons": "",
+   "author_decision": "accepted",
+   "note": "author accepted v3 final 192; QC advisory; v3 is gamma2.0"
+  },
+  {
+   "id": "G30-4",
+   "item": 30,
+   "role": "object",
+   "name": "object30",
+   "foreign": null,
+   "desc": "a diploma certificate with blank text",
+   "tags": [
+    "object",
+    "RF"
+   ],
+   "sha256": "48abd4617bb211f895ad97d10bb3c92208501271b268743bbb4847c2f961cb58",
+   "qc_status": "accept",
+   "qc_reasons": "",
+   "author_decision": "accepted",
+   "note": "author accepted v3 final 192; QC advisory; v3 is gamma2.0"
+  },
+  {
+   "id": "G31-1",
+   "item": 31,
+   "role": "person",
+   "name": "组长",
+   "foreign": false,
+   "desc": "a Chinese man in his thirties with a square face, short neat hair, rectangular glasses, wearing a work jacket",
+   "tags": [
+    "person",
+    "组长",
+    "chinese"
+   ],
+   "sha256": "637b431c67372db2c947b5b7e1e87de6b78e3c88792130a861b3a7b41ae701f1",
+   "qc_status": "accept",
+   "qc_reasons": "",
+   "author_decision": "accepted",
+   "note": "author accepted v3 final 192; QC advisory; v3 is gamma2.0"
+  },
+  {
+   "id": "G31-2",
+   "item": 31,
+   "role": "person",
+   "name": "王帅",
+   "foreign": false,
+   "desc": "a young Chinese man with an oval face, side-parted short hair, no glasses, wearing a collared shirt with a knit vest",
+   "tags": [
+    "person",
+    "王帅",
+    "chinese"
+   ],
+   "sha256": "5a8906662c86806b52ed6cd5ce7f7f4aae4735fa2a60eb07300d0c4bab61794f",
+   "qc_status": "accept",
+   "qc_reasons": "",
+   "author_decision": "accepted",
+   "note": "author accepted v3 final 192; QC advisory; v3 is gamma2.0"
+  },
+  {
+   "id": "G31-3",
+   "item": 31,
+   "role": "scene",
+   "name": "scene31",
+   "foreign": null,
+   "desc": "a stairwell between floors",
+   "tags": [
+    "scene",
+    "RF"
+   ],
+   "sha256": "3eed1de7f2a499023d48e0c0c6445a334235a08419544c3c80b557cb0e7b0fb3",
+   "qc_status": "accept",
+   "qc_reasons": "",
+   "author_decision": "accepted",
+   "note": "author accepted v3 final 192; QC advisory; v3 is gamma2.0"
+  },
+  {
+   "id": "G31-4",
+   "item": 31,
+   "role": "object",
+   "name": "object31",
+   "foreign": null,
+   "desc": "an artwork displayed on an easel with a participation ribbon",
+   "tags": [
+    "object",
+    "RF"
+   ],
+   "sha256": "236a807a3b45caa4fea2b983e8942c3a560a1088348aa08c6e6823671f1a1caf",
+   "qc_status": "accept",
+   "qc_reasons": "",
+   "author_decision": "accepted",
+   "note": "author accepted v3 final 192; QC advisory; v3 is gamma2.0"
+  },
+  {
+   "id": "G32-1",
+   "item": 32,
+   "role": "person",
+   "name": "刘军",
+   "foreign": false,
+   "desc": "a young Chinese man with a long face, short layered hair, thick-rimmed rectangular glasses, wearing a denim shirt",
+   "tags": [
+    "person",
+    "刘军",
+    "chinese"
+   ],
+   "sha256": "267b5f84c2cf83c66abfbfa826629c0cf30e4b65973e9c88c7ada473eb72bc7d",
+   "qc_status": "accept",
+   "qc_reasons": "",
+   "author_decision": "accepted",
+   "note": "author accepted v3 final 192; QC advisory; v3 is gamma2.0"
+  },
+  {
+   "id": "G32-2",
+   "item": 32,
+   "role": "person",
+   "name": "课代表",
+   "foreign": false,
+   "desc": "a young Chinese female student with an oval face, a high ponytail, no glasses, wearing a neat school uniform jacket",
+   "tags": [
+    "person",
+    "课代表",
+    "chinese"
+   ],
+   "sha256": "f8fc5f28502b028650c15781ce120d2b67ad159eb69c078f09537702968b55ca",
+   "qc_status": "accept",
+   "qc_reasons": "",
+   "author_decision": "accepted",
+   "note": "author accepted v3 final 192; QC advisory; v3 is gamma2.0"
+  },
+  {
+   "id": "G32-3",
+   "item": 32,
+   "role": "scene",
+   "name": "scene32",
+   "foreign": null,
+   "desc": "a library with bookshelves and reading tables",
+   "tags": [
+    "scene",
+    "RF"
+   ],
+   "sha256": "709244c6f669e48131f46ab4db177f64c258b5029713081aef7337e9515a50fb",
+   "qc_status": "accept",
+   "qc_reasons": "",
+   "author_decision": "accepted",
+   "note": "author accepted v3 final 192; QC advisory; v3 is gamma2.0"
+  },
+  {
+   "id": "G32-4",
+   "item": 32,
+   "role": "object",
+   "name": "object32",
+   "foreign": null,
+   "desc": "a laptop computer",
+   "tags": [
+    "object",
+    "RF"
+   ],
+   "sha256": "7240e9af5753e30bf78e1b6b65d3f574d17527fd7c1ace34de8848897711205c",
+   "qc_status": "accept",
+   "qc_reasons": "",
+   "author_decision": "accepted",
+   "note": "author accepted v3 final 192; QC advisory; v3 is gamma2.0"
+  },
+  {
+   "id": "G33-1",
+   "item": 33,
+   "role": "person",
+   "name": "王姐",
+   "foreign": false,
+   "desc": "a Chinese woman in her forties with a round face, short curly hair, reading glasses, wearing a knit top",
+   "tags": [
+    "person",
+    "王姐",
+    "chinese"
+   ],
+   "sha256": "2cf2abb8ab4f6d72f0279832659e2793a59e43cb22b8e12e6266f0333ec69450",
+   "qc_status": "accept",
+   "qc_reasons": "",
+   "author_decision": "accepted",
+   "note": "author accepted v3 final 192; QC advisory; v3 is gamma2.0"
+  },
+  {
+   "id": "G33-2",
+   "item": 33,
+   "role": "person",
+   "name": "倩倩",
+   "foreign": false,
+   "desc": "a young Chinese woman with a heart-shaped face, a high ponytail with a ribbon, no glasses, wearing a boat-neck top",
+   "tags": [
+    "person",
+    "倩倩",
+    "chinese"
+   ],
+   "sha256": "8dc137ca697ca52d32380d75e09072bf38269887f7115329e977625585da457a",
+   "qc_status": "accept",
+   "qc_reasons": "",
+   "author_decision": "accepted",
+   "note": "author accepted v3 final 192; QC advisory; v3 is gamma2.0"
+  },
+  {
+   "id": "G33-3",
+   "item": 33,
+   "role": "scene",
+   "name": "scene33",
+   "foreign": null,
+   "desc": "a coffee shop interior with tables and a counter",
+   "tags": [
+    "scene",
+    "RF"
+   ],
+   "sha256": "d582cb457e4434faf86479b5616ed27402d80a7b5fd2c0e2bf4dc2355dc2d836",
+   "qc_status": "accept",
+   "qc_reasons": "",
+   "author_decision": "accepted",
+   "note": "author accepted v3 final 192; QC advisory; v3 is gamma2.0"
+  },
+  {
+   "id": "G33-4",
+   "item": 33,
+   "role": "object",
+   "name": "object33",
+   "foreign": null,
+   "desc": "a manuscript draft with blank pages",
+   "tags": [
+    "object",
+    "RF"
+   ],
+   "sha256": "828ef283b9a61a2123917d28c0871d0e6c82d65430a2d9b5678c365875168fc0",
+   "qc_status": "accept",
+   "qc_reasons": "",
+   "author_decision": "accepted",
+   "note": "author accepted v3 final 192; QC advisory; v3 is gamma2.0"
+  },
+  {
+   "id": "G34-1",
+   "item": 34,
+   "role": "person",
+   "name": "王刚",
+   "foreign": false,
+   "desc": "a young Chinese man with a broad face, a crew cut, no glasses, wearing a casual shirt",
+   "tags": [
+    "person",
+    "王刚",
+    "chinese"
+   ],
+   "sha256": "b418aaec71766ee91c0930183f6207b47331cd25f9f1b56ac73060b9e0ab039a",
+   "qc_status": "accept",
+   "qc_reasons": "",
+   "author_decision": "accepted",
+   "note": "author accepted v3 final 192; QC advisory; v3 is gamma2.0"
+  },
+  {
+   "id": "G34-2",
+   "item": 34,
+   "role": "person",
+   "name": "主管",
+   "foreign": false,
+   "desc": "a Chinese man in his thirties with a square face, short hair with a side part, thin glasses, wearing a suit jacket over a shirt",
+   "tags": [
+    "person",
+    "主管",
+    "chinese"
+   ],
+   "sha256": "223b53511dda77f7cabae0efdd4565eb88b5a212eb77bdaebd15e7e8c36df81c",
+   "qc_status": "accept",
+   "qc_reasons": "",
+   "author_decision": "accepted",
+   "note": "author accepted v3 final 192; QC advisory; v3 is gamma2.0"
+  },
+  {
+   "id": "G34-3",
+   "item": 34,
+   "role": "scene",
+   "name": "scene34",
+   "foreign": null,
+   "desc": "the entrance of an office building",
+   "tags": [
+    "scene",
+    "RF"
+   ],
+   "sha256": "10efd2dc11b52481a8c98addb2b998ed3caee1698a5cc96a174a2573f61a59ab",
+   "qc_status": "accept",
+   "qc_reasons": "",
+   "author_decision": "accepted",
+   "note": "author accepted v3 final 192; QC advisory; v3 is gamma2.0"
+  },
+  {
+   "id": "G34-4",
+   "item": 34,
+   "role": "object",
+   "name": "object34",
+   "foreign": null,
+   "desc": "a speech script on a lectern with a microphone",
+   "tags": [
+    "object",
+    "RF"
+   ],
+   "sha256": "00e841ad090d6d48cbd477b1a1035fd09854722077e67c8e62c6357ebda8edf6",
+   "qc_status": "accept",
+   "qc_reasons": "",
+   "author_decision": "accepted",
+   "note": "author accepted v3 final 192; QC advisory; v3 is gamma2.0"
+  },
+  {
+   "id": "G35-1",
+   "item": 35,
+   "role": "person",
+   "name": "芳姐",
+   "foreign": false,
+   "desc": "a Chinese woman in her forties with an oval face, hair in a low bun, no glasses, wearing a collared blouse with a scarf",
+   "tags": [
+    "person",
+    "芳姐",
+    "chinese"
+   ],
+   "sha256": "faa229ad948be1be83b71bb0982683ea34a79dc8ae18a21fef3e9f41f9bc678c",
+   "qc_status": "accept",
+   "qc_reasons": "",
+   "author_decision": "accepted",
+   "note": "author accepted v3 final 192; QC advisory; v3 is gamma2.0"
+  },
+  {
+   "id": "G35-2",
+   "item": 35,
+   "role": "person",
+   "name": "婷婷",
+   "foreign": false,
+   "desc": "a young Chinese woman with an oval face, long wavy hair, thin round glasses, wearing a sundress with thin straps",
+   "tags": [
+    "person",
+    "婷婷",
+    "chinese"
+   ],
+   "sha256": "daba9b405fce5eef21e163fc9c263aa24a4c9ec4f4da5a1b22e2eb93b9562a05",
+   "qc_status": "accept",
+   "qc_reasons": "",
+   "author_decision": "accepted",
+   "note": "author accepted v3 final 192; QC advisory; v3 is gamma2.0"
+  },
+  {
+   "id": "G35-3",
+   "item": 35,
+   "role": "scene",
+   "name": "scene35",
+   "foreign": null,
+   "desc": "a theater backstage with curtains and mirrors",
+   "tags": [
+    "scene",
+    "RF"
+   ],
+   "sha256": "34dbb91dff2e97d21c03d0189cbb2d867f7fcc7680da3130a7205df6a97ac063",
+   "qc_status": "accept",
+   "qc_reasons": "",
+   "author_decision": "accepted",
+   "note": "author accepted v3 final 192; QC advisory; v3 is gamma2.0"
+  },
+  {
+   "id": "G35-4",
+   "item": 35,
+   "role": "object",
+   "name": "object35",
+   "foreign": null,
+   "desc": "a performance schedule chart with blank rows",
+   "tags": [
+    "object",
+    "RF"
+   ],
+   "sha256": "abc4c5130964c5571bc4c9ef02abfa0c48b514d3d3b49d4397ce71d26803a685",
+   "qc_status": "accept",
+   "qc_reasons": "",
+   "author_decision": "accepted",
+   "note": "author accepted v3 final 192; QC advisory; v3 is gamma2.0"
+  },
+  {
+   "id": "G36-1",
+   "item": 36,
+   "role": "person",
+   "name": "陈瑶",
+   "foreign": false,
+   "desc": "a young Chinese woman with a round face, short straight hair with bangs, thin round glasses, wearing a sailor-collar shirt",
+   "tags": [
+    "person",
+    "陈瑶",
+    "chinese"
+   ],
+   "sha256": "521a2cb49715948b8568701e04044f3e8c7dda27e70b5f48433f9ed72b424200",
+   "qc_status": "accept",
+   "qc_reasons": "",
+   "author_decision": "accepted",
+   "note": "author accepted v3 final 192; QC advisory; v3 is gamma2.0"
+  },
+  {
+   "id": "G36-2",
+   "item": 36,
+   "role": "person",
+   "name": "课代表",
+   "foreign": false,
+   "desc": "a young Chinese female student with an oval face, a high ponytail, no glasses, wearing a neat school uniform jacket",
+   "tags": [
+    "person",
+    "课代表",
+    "chinese"
+   ],
+   "sha256": "f8fc5f28502b028650c15781ce120d2b67ad159eb69c078f09537702968b55ca",
+   "qc_status": "accept",
+   "qc_reasons": "",
+   "author_decision": "accepted",
+   "note": "author accepted v3 final 192; QC advisory; v3 is gamma2.0"
+  },
+  {
+   "id": "G36-3",
+   "item": 36,
+   "role": "scene",
+   "name": "scene36",
+   "foreign": null,
+   "desc": "the side of a school playground with a running track",
+   "tags": [
+    "scene",
+    "RF"
+   ],
+   "sha256": "0590f9d69b8c3939f474e7c6631479c017010b3917338f5f3fb018410de6cd0e",
+   "qc_status": "accept",
+   "qc_reasons": "",
+   "author_decision": "accepted",
+   "note": "author accepted v3 final 192; QC advisory; v3 is gamma2.0"
+  },
+  {
+   "id": "G36-4",
+   "item": 36,
+   "role": "object",
+   "name": "object36",
+   "foreign": null,
+   "desc": "a notebook with handwritten notes",
+   "tags": [
+    "object",
+    "RF"
+   ],
+   "sha256": "3b23767bd97e5d8c346e0ebe78da28f6bc10a875b370c357e4a5c687b2e78cae",
+   "qc_status": "accept",
+   "qc_reasons": "",
+   "author_decision": "accepted",
+   "note": "author accepted v3 final 192; QC advisory; v3 is gamma2.0"
+  },
+  {
+   "id": "G37-1",
+   "item": 37,
+   "role": "person",
+   "name": "珍妮",
+   "foreign": true,
+   "desc": "a young Caucasian woman with Western facial features, an oval face, long straight dark-blond hair, small round earrings, wearing a cardigan",
+   "tags": [
+    "person",
+    "珍妮",
+    "foreign"
+   ],
+   "sha256": "83eb9e51c6aedcc2ddf55e79eb55ed30c68cc4f41dc94441d2460c797acb87d8",
+   "qc_status": "accept",
+   "qc_reasons": "",
+   "author_decision": "accepted",
+   "note": "author accepted v3 final 192; QC advisory; v3 is gamma2.0"
+  },
+  {
+   "id": "G37-2",
+   "item": 37,
+   "role": "person",
+   "name": "朱婷",
+   "foreign": false,
+   "desc": "a young Chinese woman with an oval face, long straight hair with a middle part, thin round glasses, wearing a hooded jacket",
+   "tags": [
+    "person",
+    "朱婷",
+    "chinese"
+   ],
+   "sha256": "c7691788dbd1ffc5173f7f681bdc0ec87ea2d398ddc26a27e2513edb5d347a12",
+   "qc_status": "accept",
+   "qc_reasons": "",
+   "author_decision": "accepted",
+   "note": "author accepted v3 final 192; QC advisory; v3 is gamma2.0"
+  },
+  {
+   "id": "G37-3",
+   "item": 37,
+   "role": "scene",
+   "name": "scene37",
+   "foreign": null,
+   "desc": "a laboratory with counters and equipment",
+   "tags": [
+    "scene",
+    "RF"
+   ],
+   "sha256": "29db5ace58cd2a75104adb86e95336773a2462b8fb7b7a8bfaccdb7c41ac316e",
+   "qc_status": "accept",
+   "qc_reasons": "",
+   "author_decision": "accepted",
+   "note": "author accepted v3 final 192; QC advisory; v3 is gamma2.0"
+  },
+  {
+   "id": "G37-4",
+   "item": 37,
+   "role": "object",
+   "name": "object37",
+   "foreign": null,
+   "desc": "a computer graphics card",
+   "tags": [
+    "object",
+    "RF"
+   ],
+   "sha256": "32e3adba816658803cea3f14caefcf7d1af2ba37b96bbc4ba43adb2d5469327a",
+   "qc_status": "accept",
+   "qc_reasons": "",
+   "author_decision": "accepted",
+   "note": "author accepted v3 final 192; QC advisory; v3 is gamma2.0"
+  },
+  {
+   "id": "G38-1",
+   "item": 38,
+   "role": "person",
+   "name": "张力",
+   "foreign": false,
+   "desc": "a young Chinese man with a square face, short spiky hair, no glasses, wearing a bomber jacket",
+   "tags": [
+    "person",
+    "张力",
+    "chinese"
+   ],
+   "sha256": "db4cda4e34d5c3d9457d65e91e58da48b453cd05f7a39e219da8b0e09def9e43",
+   "qc_status": "accept",
+   "qc_reasons": "",
+   "author_decision": "accepted",
+   "note": "author accepted v3 final 192; QC advisory; v3 is gamma2.0"
+  },
+  {
+   "id": "G38-2",
+   "item": 38,
+   "role": "person",
+   "name": "主任",
+   "foreign": false,
+   "desc": "a Chinese man in his fifties with a long face, short hair graying at the temples, rectangular glasses, wearing a dress shirt",
+   "tags": [
+    "person",
+    "主任",
+    "chinese"
+   ],
+   "sha256": "1ecabc90d43bc62946550f1d26036ca14c482b61d01d29794f8bc0e0f1e656c9",
+   "qc_status": "accept",
+   "qc_reasons": "",
+   "author_decision": "accepted",
+   "note": "author accepted v3 final 192; QC advisory; v3 is gamma2.0"
+  },
+  {
+   "id": "G38-3",
+   "item": 38,
+   "role": "scene",
+   "name": "scene38",
+   "foreign": null,
+   "desc": "the inside of an elevator with a button panel",
+   "tags": [
+    "scene",
+    "RF"
+   ],
+   "sha256": "386bd2329ad0788886e8ce8449d0ce577959313a35ab564f0546290e537653ad",
+   "qc_status": "accept",
+   "qc_reasons": "",
+   "author_decision": "accepted",
+   "note": "author accepted v3 final 192; QC advisory; v3 is gamma2.0"
+  },
+  {
+   "id": "G38-4",
+   "item": 38,
+   "role": "object",
+   "name": "object38",
+   "foreign": null,
+   "desc": "a meeting agenda sheet with blank lines",
+   "tags": [
+    "object",
+    "RF"
+   ],
+   "sha256": "b28eaa6d1e8c963717cb935b2e29cfee279274953041648a4ed94ca626425ec9",
+   "qc_status": "accept",
+   "qc_reasons": "",
+   "author_decision": "accepted",
+   "note": "author accepted v3 final 192; QC advisory; v3 is gamma2.0"
+  },
+  {
+   "id": "G39-1",
+   "item": 39,
+   "role": "person",
+   "name": "吴阿姨",
+   "foreign": false,
+   "desc": "a Chinese woman in her fifties with a round face, short permed graying hair, reading glasses, wearing a floral blouse",
+   "tags": [
+    "person",
+    "吴阿姨",
+    "chinese"
+   ],
+   "sha256": "c7b55e82bc1760995f2670cf9e126f48947e0209d2381ec1a2ab2994abbce341",
+   "qc_status": "accept",
+   "qc_reasons": "",
+   "author_decision": "accepted",
+   "note": "author accepted v3 final 192; QC advisory; v3 is gamma2.0"
+  },
+  {
+   "id": "G39-2",
+   "item": 39,
+   "role": "person",
+   "name": "娜娜",
+   "foreign": false,
+   "desc": "a young Chinese woman with a round face, twin braids, no glasses, wearing a peter-pan collar blouse",
+   "tags": [
+    "person",
+    "娜娜",
+    "chinese"
+   ],
+   "sha256": "89b4b20688ebd44baf33e6b2729429175a72f845786cb67923be025c58befe45",
+   "qc_status": "accept",
+   "qc_reasons": "",
+   "author_decision": "accepted",
+   "note": "author accepted v3 final 192; QC advisory; v3 is gamma2.0"
+  },
+  {
+   "id": "G39-3",
+   "item": 39,
+   "role": "scene",
+   "name": "scene39",
+   "foreign": null,
+   "desc": "the inside of a bus with seats and handrails",
+   "tags": [
+    "scene",
+    "RF"
+   ],
+   "sha256": "262517e8f6ce25b6a9033cd232ac3ca62dd1e604736695bdddbd68d2439726d0",
+   "qc_status": "accept",
+   "qc_reasons": "",
+   "author_decision": "accepted",
+   "note": "author accepted v3 final 192; QC advisory; v3 is gamma2.0"
+  },
+  {
+   "id": "G39-4",
+   "item": 39,
+   "role": "object",
+   "name": "object39",
+   "foreign": null,
+   "desc": "a smartphone",
+   "tags": [
+    "object",
+    "RF"
+   ],
+   "sha256": "eaa642071b77cf0fdb3e8c520d26b67c2c7c5e78bbc3f145672866c1f64b6fd7",
+   "qc_status": "accept",
+   "qc_reasons": "",
+   "author_decision": "accepted",
+   "note": "author accepted v3 final 192; QC advisory; v3 is gamma2.0"
+  },
+  {
+   "id": "G40-1",
+   "item": 40,
+   "role": "person",
+   "name": "小钟",
+   "foreign": false,
+   "desc": "a young Chinese man with an oval face, short neat hair, round glasses, wearing a cardigan over a t-shirt",
+   "tags": [
+    "person",
+    "小钟",
+    "chinese"
+   ],
+   "sha256": "8d98967bf83bd7128934e932e22244e3777c41712dab48a5319a3530fae51e4e",
+   "qc_status": "accept",
+   "qc_reasons": "",
+   "author_decision": "accepted",
+   "note": "author accepted v3 final 192; QC advisory; v3 is gamma2.0"
+  },
+  {
+   "id": "G40-2",
+   "item": 40,
+   "role": "person",
+   "name": "老李",
+   "foreign": false,
+   "desc": "a Chinese man in his fifties with a long face, short graying hair, no glasses, wearing a vest over a shirt",
+   "tags": [
+    "person",
+    "老李",
+    "chinese"
+   ],
+   "sha256": "f492ab311b938e88bc44611276791b53d3a813e6eb87c95998787b8a7c21dee6",
+   "qc_status": "accept",
+   "qc_reasons": "",
+   "author_decision": "accepted",
+   "note": "author accepted v3 final 192; QC advisory; v3 is gamma2.0"
+  },
+  {
+   "id": "G40-3",
+   "item": 40,
+   "role": "scene",
+   "name": "scene40",
+   "foreign": null,
+   "desc": "an office room with filing cabinets",
+   "tags": [
+    "scene",
+    "RF"
+   ],
+   "sha256": "90bf480766abc53d27f5305a3627737ac774bd6f88373ea6ab2d438ad29f8701",
+   "qc_status": "accept",
+   "qc_reasons": "",
+   "author_decision": "accepted",
+   "note": "author accepted v3 final 192; QC advisory; v3 is gamma2.0"
+  },
+  {
+   "id": "G40-4",
+   "item": 40,
+   "role": "object",
+   "name": "object40",
+   "foreign": null,
+   "desc": "an annual report document with charts",
+   "tags": [
+    "object",
+    "RF"
+   ],
+   "sha256": "fb2329decaa31a06554f2457d3ae4fede549c4bdf7a2d3ef366fcd6ebe566e24",
+   "qc_status": "accept",
+   "qc_reasons": "",
+   "author_decision": "accepted",
+   "note": "author accepted v3 final 192; QC advisory; v3 is gamma2.0"
+  },
+  {
+   "id": "G41-1",
+   "item": 41,
+   "role": "person",
+   "name": "保安",
+   "foreign": false,
+   "desc": "a young Chinese man with a square face, a buzz cut, plain rectangular glasses, wearing a plain work jacket",
+   "tags": [
+    "person",
+    "保安",
+    "chinese"
+   ],
+   "sha256": "ae5b68119b6aad3b22cb6469c41376f83a8539e01ce744924a2135bca1c5f45b",
+   "qc_status": "accept",
+   "qc_reasons": "",
+   "author_decision": "accepted",
+   "note": "author accepted v3 final 192; QC advisory; v3 is gamma2.0"
+  },
+  {
+   "id": "G41-2",
+   "item": 41,
+   "role": "person",
+   "name": "小磊",
+   "foreign": false,
+   "desc": "a young Chinese boy with a round face, short hair with bangs, no glasses, wearing a striped t-shirt",
+   "tags": [
+    "person",
+    "小磊",
+    "chinese"
+   ],
+   "sha256": "4ba2cb93b381905c1849be2d18d14e53a01d4f2863ca4c256b6f3178f9758e40",
+   "qc_status": "accept",
+   "qc_reasons": "",
+   "author_decision": "accepted",
+   "note": "author accepted v3 final 192; QC advisory; v3 is gamma2.0"
+  },
+  {
+   "id": "G41-3",
+   "item": 41,
+   "role": "scene",
+   "name": "scene41",
+   "foreign": null,
+   "desc": "the gate of a residential community",
+   "tags": [
+    "scene",
+    "RF"
+   ],
+   "sha256": "360c7d39fdb1eade63971dd9b43844189c0a704d9fd1b77ea62df41eec2912eb",
+   "qc_status": "accept",
+   "qc_reasons": "",
+   "author_decision": "accepted",
+   "note": "author accepted v3 final 192; QC advisory; v3 is gamma2.0"
+  },
+  {
+   "id": "G41-4",
+   "item": 41,
+   "role": "object",
+   "name": "object41",
+   "foreign": null,
+   "desc": "a small paper note with handwriting",
+   "tags": [
+    "object",
+    "RF"
+   ],
+   "sha256": "c95dca7c9b65637d178cc2bfcb045e0f85c9863159183c0a99611bc3cba7d4f5",
+   "qc_status": "accept",
+   "qc_reasons": "",
+   "author_decision": "accepted",
+   "note": "author accepted v3 final 192; QC advisory; v3 is gamma2.0"
+  },
+  {
+   "id": "G42-1",
+   "item": 42,
+   "role": "person",
+   "name": "小琳",
+   "foreign": false,
+   "desc": "a young Chinese woman with a round face, a bob haircut with bangs, no glasses, wearing a collared shirt",
+   "tags": [
+    "person",
+    "小琳",
+    "chinese"
+   ],
+   "sha256": "6345d3f0f7c8b2844124390825836aa48ffa246e3ec35394c72012c421460978",
+   "qc_status": "accept",
+   "qc_reasons": "",
+   "author_decision": "accepted",
+   "note": "author accepted v3 final 192; QC advisory; v3 is gamma2.0"
+  },
+  {
+   "id": "G42-2",
+   "item": 42,
+   "role": "person",
+   "name": "秘书",
+   "foreign": false,
+   "desc": "a young Chinese woman with an oval face, shoulder-length hair, thin glasses, wearing a neat blouse",
+   "tags": [
+    "person",
+    "秘书",
+    "chinese"
+   ],
+   "sha256": "83442689895a9efc2f8ba93624a4c7c8bd37af9f3239418a12217b1dbc098b92",
+   "qc_status": "accept",
+   "qc_reasons": "",
+   "author_decision": "accepted",
+   "note": "author accepted v3 final 192; QC advisory; v3 is gamma2.0"
+  },
+  {
+   "id": "G42-3",
+   "item": 42,
+   "role": "scene",
+   "name": "scene42",
+   "foreign": null,
+   "desc": "a finance office with a calculator and documents",
+   "tags": [
+    "scene",
+    "RF"
+   ],
+   "sha256": "ef58e99557a90ae98f88ad6927295c44d27d8a24bdc9b5cfed95e020e9009d1f",
+   "qc_status": "accept",
+   "qc_reasons": "",
+   "author_decision": "accepted",
+   "note": "author accepted v3 final 192; QC advisory; v3 is gamma2.0"
+  },
+  {
+   "id": "G42-4",
+   "item": 42,
+   "role": "object",
+   "name": "object42",
+   "foreign": null,
+   "desc": "expense reimbursement receipts",
+   "tags": [
+    "object",
+    "RF"
+   ],
+   "sha256": "046eaff35fb02597a95e0e93acae6bcb73a4e6405794361e4b8d87daf6112c09",
+   "qc_status": "accept",
+   "qc_reasons": "",
+   "author_decision": "accepted",
+   "note": "author accepted v3 final 192; QC advisory; v3 is gamma2.0"
+  },
+  {
+   "id": "G43-1",
+   "item": 43,
+   "role": "person",
+   "name": "孙教授",
+   "foreign": false,
+   "desc": "a Chinese man in his sixties with an oval face, short gray hair, rimless glasses, wearing a suit jacket over a shirt",
+   "tags": [
+    "person",
+    "孙教授",
+    "chinese"
+   ],
+   "sha256": "204296ea5f0a2bc2d3ff122251d6408ddbd8071007dc09ae734d18e6a1f976eb",
+   "qc_status": "accept",
+   "qc_reasons": "",
+   "author_decision": "accepted",
+   "note": "author accepted v3 final 192; QC advisory; v3 is gamma2.0"
+  },
+  {
+   "id": "G43-2",
+   "item": 43,
+   "role": "person",
+   "name": "张静",
+   "foreign": false,
+   "desc": "a young Chinese woman with an oval face, long straight hair, no glasses, wearing a round-collar sweater",
+   "tags": [
+    "person",
+    "张静",
+    "chinese"
+   ],
+   "sha256": "fd76bf4cb35bc43af47acca279f3640bdade279eefe4f4f1f8f0672f7437b191",
+   "qc_status": "accept",
+   "qc_reasons": "",
+   "author_decision": "accepted",
+   "note": "author accepted v3 final 192; QC advisory; v3 is gamma2.0"
+  },
+  {
+   "id": "G43-3",
+   "item": 43,
+   "role": "scene",
+   "name": "scene43",
+   "foreign": null,
+   "desc": "a print room with a printer and stacks of paper",
+   "tags": [
+    "scene",
+    "RF"
+   ],
+   "sha256": "a71e232f6f527f8cee026d44b2fa24458c01583be2f14e10086ea6a4a2346a60",
+   "qc_status": "accept",
+   "qc_reasons": "",
+   "author_decision": "accepted",
+   "note": "author accepted v3 final 192; QC advisory; v3 is gamma2.0"
+  },
+  {
+   "id": "G43-4",
+   "item": 43,
+   "role": "object",
+   "name": "object43",
+   "foreign": null,
+   "desc": "a thesis draft manuscript with blank pages",
+   "tags": [
+    "object",
+    "RF"
+   ],
+   "sha256": "6b1450d4c87d0d7a75c3d61f392534308f48ddf207f15b5a756cb364f46ec305",
+   "qc_status": "accept",
+   "qc_reasons": "",
+   "author_decision": "accepted",
+   "note": "author accepted v3 final 192; QC advisory; v3 is gamma2.0"
+  },
+  {
+   "id": "G44-1",
+   "item": 44,
+   "role": "person",
+   "name": "刘萌",
+   "foreign": false,
+   "desc": "a young Chinese woman with a round face, a high ponytail, round glasses, wearing a hooded sweatshirt",
+   "tags": [
+    "person",
+    "刘萌",
+    "chinese"
+   ],
+   "sha256": "dddeacd2f88958b3ce35a324a92f544ca8b28309d9002f1f1e0fb3bcb7fb0b31",
+   "qc_status": "accept",
+   "qc_reasons": "",
+   "author_decision": "accepted",
+   "note": "author accepted v3 final 192; QC advisory; v3 is gamma2.0"
+  },
+  {
+   "id": "G44-2",
+   "item": 44,
+   "role": "person",
+   "name": "空姐",
+   "foreign": false,
+   "desc": "a young Chinese woman with an oval face, hair in a neat chignon, no glasses, wearing a blouse with a neck scarf",
+   "tags": [
+    "person",
+    "空姐",
+    "chinese"
+   ],
+   "sha256": "31f63f7e1650f6ce02b3956f6e43b6864f60391dd83c088a5145faeb3b5ede20",
+   "qc_status": "accept",
+   "qc_reasons": "",
+   "author_decision": "accepted",
+   "note": "author accepted v3 final 192; QC advisory; v3 is gamma2.0"
+  },
+  {
+   "id": "G44-3",
+   "item": 44,
+   "role": "scene",
+   "name": "scene44",
+   "foreign": null,
+   "desc": "an airport departure hall with big windows and seats",
+   "tags": [
+    "scene",
+    "RF"
+   ],
+   "sha256": "6ac576031d86013a9d810ac22532d632cb15ee7f4667d707a022c257f86bd8a7",
+   "qc_status": "accept",
+   "qc_reasons": "",
+   "author_decision": "accepted",
+   "note": "author accepted v3 final 192; QC advisory; v3 is gamma2.0"
+  },
+  {
+   "id": "G44-4",
+   "item": 44,
+   "role": "object",
+   "name": "object44",
+   "foreign": null,
+   "desc": "a work schedule planner with blank rows",
+   "tags": [
+    "object",
+    "RF"
+   ],
+   "sha256": "7b9aa9f83ca5c21c2e79839181c0091216a34d98ad7c51ed5a23464577165807",
+   "qc_status": "accept",
+   "qc_reasons": "",
+   "author_decision": "accepted",
+   "note": "author accepted v3 final 192; QC advisory; v3 is gamma2.0"
+  },
+  {
+   "id": "G45-1",
+   "item": 45,
+   "role": "person",
+   "name": "小胡",
+   "foreign": false,
+   "desc": "a young Chinese man with a round face, short curly hair, round glasses, wearing a crew-neck sweater",
+   "tags": [
+    "person",
+    "小胡",
+    "chinese"
+   ],
+   "sha256": "3641b1c7a65fdef4013742a9326d0bac4425d237f67ec6e312b25733379b08eb",
+   "qc_status": "accept",
+   "qc_reasons": "",
+   "author_decision": "accepted",
+   "note": "author accepted v3 final 192; QC advisory; v3 is gamma2.0"
+  },
+  {
+   "id": "G45-2",
+   "item": 45,
+   "role": "person",
+   "name": "阿杰",
+   "foreign": false,
+   "desc": "a young Chinese man with an oval face, a short undercut hairstyle, no glasses, wearing a t-shirt with a chain necklace",
+   "tags": [
+    "person",
+    "阿杰",
+    "chinese"
+   ],
+   "sha256": "294982f90bb3289091a348c9392771008cc373fc5df2cccc7ed31b9c1e411efc",
+   "qc_status": "accept",
+   "qc_reasons": "",
+   "author_decision": "accepted",
+   "note": "author accepted v3 final 192; QC advisory; v3 is gamma2.0"
+  },
+  {
+   "id": "G45-3",
+   "item": 45,
+   "role": "scene",
+   "name": "scene45",
+   "foreign": null,
+   "desc": "a park with trees and a winding path",
+   "tags": [
+    "scene",
+    "RF"
+   ],
+   "sha256": "f048be0b3423f90cccc185b0ad7671fa09a51b926a34e1a21b727b7d1f660eae",
+   "qc_status": "accept",
+   "qc_reasons": "",
+   "author_decision": "accepted",
+   "note": "author accepted v3 final 192; QC advisory; v3 is gamma2.0"
+  },
+  {
+   "id": "G45-4",
+   "item": 45,
+   "role": "object",
+   "name": "object45",
+   "foreign": null,
+   "desc": "a performance poster with a blank area",
+   "tags": [
+    "object",
+    "RF"
+   ],
+   "sha256": "c7ab6caac7732bdcc84a83682b6f9ee6cf27502643a0ecc41eed31580dc7dbfc",
+   "qc_status": "accept",
+   "qc_reasons": "",
+   "author_decision": "accepted",
+   "note": "author accepted v3 final 192; QC advisory; v3 is gamma2.0"
+  },
+  {
+   "id": "G46-1",
+   "item": 46,
+   "role": "person",
+   "name": "徐浩",
+   "foreign": false,
+   "desc": "a young Chinese man with a long face, short hair with a side part, thin glasses, wearing a polo shirt",
+   "tags": [
+    "person",
+    "徐浩",
+    "chinese"
+   ],
+   "sha256": "16ae36ed6ec14aa2c77deb77f30c86d2fcba4193b5ef94631142e6758b3f081f",
+   "qc_status": "accept",
+   "qc_reasons": "",
+   "author_decision": "accepted",
+   "note": "author accepted v3 final 192; QC advisory; v3 is gamma2.0"
+  },
+  {
+   "id": "G46-2",
+   "item": 46,
+   "role": "person",
+   "name": "叶师傅",
+   "foreign": false,
+   "desc": "a Chinese man in his fifties with a square face, short hair, no glasses, wearing a work shirt",
+   "tags": [
+    "person",
+    "叶师傅",
+    "chinese"
+   ],
+   "sha256": "4a39e720bce59f6664a4981561e4006b8553c442ec1e65c5ad33f0a0060fac82",
+   "qc_status": "accept",
+   "qc_reasons": "",
+   "author_decision": "accepted",
+   "note": "author accepted v3 final 192; QC advisory; v3 is gamma2.0"
+  },
+  {
+   "id": "G46-3",
+   "item": 46,
+   "role": "scene",
+   "name": "scene46",
+   "foreign": null,
+   "desc": "a mobile phone store with display counters",
+   "tags": [
+    "scene",
+    "RF"
+   ],
+   "sha256": "546ff9349acbca366aef426ee8dad2e31c02576ba56beff2a467baf708925e59",
+   "qc_status": "accept",
+   "qc_reasons": "",
+   "author_decision": "accepted",
+   "note": "author accepted v3 final 192; QC advisory; v3 is gamma2.0"
+  },
+  {
+   "id": "G46-4",
+   "item": 46,
+   "role": "object",
+   "name": "object46",
+   "foreign": null,
+   "desc": "a sleek modern smartphone",
+   "tags": [
+    "object",
+    "RF"
+   ],
+   "sha256": "41baad93ff7c6189e98b50fd47d415dba7fdafe673611d5e21069f769c391c32",
+   "qc_status": "accept",
+   "qc_reasons": "",
+   "author_decision": "accepted",
+   "note": "author accepted v3 final 192; QC advisory; v3 is gamma2.0"
+  },
+  {
+   "id": "G47-1",
+   "item": 47,
+   "role": "person",
+   "name": "秘书",
+   "foreign": false,
+   "desc": "a young Chinese woman with an oval face, shoulder-length hair, thin glasses, wearing a neat blouse",
+   "tags": [
+    "person",
+    "秘书",
+    "chinese"
+   ],
+   "sha256": "83442689895a9efc2f8ba93624a4c7c8bd37af9f3239418a12217b1dbc098b92",
+   "qc_status": "accept",
+   "qc_reasons": "",
+   "author_decision": "accepted",
+   "note": "author accepted v3 final 192; QC advisory; v3 is gamma2.0"
+  },
+  {
+   "id": "G47-2",
+   "item": 47,
+   "role": "person",
+   "name": "小莉",
+   "foreign": false,
+   "desc": "a young Chinese woman with an oval face, a low ponytail, no glasses, wearing a V-neck knit sweater, small round earrings",
+   "tags": [
+    "person",
+    "小莉",
+    "chinese"
+   ],
+   "sha256": "1b6d7484c571e77fd082c13b9bd71baa01014a014c04675d255f46f2ee11a998",
+   "qc_status": "accept",
+   "qc_reasons": "",
+   "author_decision": "accepted",
+   "note": "author accepted v3 final 192; QC advisory; v3 is gamma2.0"
+  },
+  {
+   "id": "G47-3",
+   "item": 47,
+   "role": "scene",
+   "name": "scene47",
+   "foreign": null,
+   "desc": "the inside of a shopping mall with escalators",
+   "tags": [
+    "scene",
+    "RF"
+   ],
+   "sha256": "02f81eb71453dfabb3d5a1a3c084fd26674a44f0f840c23120f49770c3e9002c",
+   "qc_status": "accept",
+   "qc_reasons": "",
+   "author_decision": "accepted",
+   "note": "author accepted v3 final 192; QC advisory; v3 is gamma2.0"
+  },
+  {
+   "id": "G47-4",
+   "item": 47,
+   "role": "object",
+   "name": "object47",
+   "foreign": null,
+   "desc": "a jewelry box with a necklace",
+   "tags": [
+    "object",
+    "RF"
+   ],
+   "sha256": "79d295764c046f1981455eb0877bbae1102bc2e5c4a8cccb1ac3dc591972a90a",
+   "qc_status": "accept",
+   "qc_reasons": "",
+   "author_decision": "accepted",
+   "note": "author accepted v3 final 192; QC advisory; v3 is gamma2.0"
+  },
+  {
+   "id": "G48-1",
+   "item": 48,
+   "role": "person",
+   "name": "王力",
+   "foreign": false,
+   "desc": "a young Chinese man with a square face, short flat hair, thin rectangular glasses, wearing a quilted vest over a long-sleeve shirt",
+   "tags": [
+    "person",
+    "王力",
+    "chinese"
+   ],
+   "sha256": "aec54e448447037b72ca3a1d7f14cf4d9a5136b731b9ff34c6aae5b3a8a06745",
+   "qc_status": "accept",
+   "qc_reasons": "",
+   "author_decision": "accepted",
+   "note": "author accepted v3 final 192; QC advisory; v3 is gamma2.0"
+  },
+  {
+   "id": "G48-2",
+   "item": 48,
+   "role": "person",
+   "name": "歌手",
+   "foreign": false,
+   "desc": "a young Chinese man with an oval face, medium-length wavy hair, no glasses, wearing a leather jacket",
+   "tags": [
+    "person",
+    "歌手",
+    "chinese"
+   ],
+   "sha256": "ab32f9572cc5ce45c5103b566ae57f1fdadb572862edcf46d117404bbe821698",
+   "qc_status": "accept",
+   "qc_reasons": "",
+   "author_decision": "accepted",
+   "note": "author accepted v3 final 192; QC advisory; v3 is gamma2.0"
+  },
+  {
+   "id": "G48-3",
+   "item": 48,
+   "role": "scene",
+   "name": "scene48",
+   "foreign": null,
+   "desc": "a bar interior with a counter and bottles",
+   "tags": [
+    "scene",
+    "RF"
+   ],
+   "sha256": "7eebefa3a5464b43eeddd640038eca13b2def9d15f07f16b46d64667757caf34",
+   "qc_status": "accept",
+   "qc_reasons": "",
+   "author_decision": "accepted",
+   "note": "author accepted v3 final 192; QC advisory; v3 is gamma2.0"
+  },
+  {
+   "id": "G48-4",
+   "item": 48,
+   "role": "object",
+   "name": "object48",
+   "foreign": null,
+   "desc": "a precious Chinese calligraphy scroll painting",
+   "tags": [
+    "object",
+    "RF"
+   ],
+   "sha256": "70b13bd6e2996a62c190e65f67411f569b66f19ecddffd09d3632d0ae037343f",
+   "qc_status": "accept",
+   "qc_reasons": "",
+   "author_decision": "accepted",
+   "note": "author accepted v3 final 192; QC advisory; v3 is gamma2.0"
+  }
+ ]
+}

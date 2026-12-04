@@ -1,0 +1,2430 @@
+{
+ "project": "VWP final 192",
+ "source": "stimuli_1-48_final_2026-12-04.zip",
+ "images": [
+  {
+   "id": "G1-1",
+   "item": 1,
+   "role": "person",
+   "name": "约翰",
+   "foreign": true,
+   "badge": true,
+   "desc": "a young Caucasian man with Western facial features, deep-set eyes and a prominent nose bridge, short neat brown hair, wearing a collared dress shirt",
+   "tags": [
+    "person",
+    "约翰",
+    "foreign"
+   ]
+  },
+  {
+   "id": "G1-2",
+   "item": 1,
+   "role": "person",
+   "name": "玛丽",
+   "foreign": true,
+   "badge": true,
+   "desc": "a young Caucasian woman with Western facial features, deep-set eyes and a high nose bridge, wavy light brown hair, wearing a simple round-collar top",
+   "tags": [
+    "person",
+    "玛丽",
+    "foreign"
+   ]
+  },
+  {
+   "id": "G1-3",
+   "item": 1,
+   "role": "scene",
+   "name": "scene1",
+   "desc": "a Japanese Kyoto street scene with a torii gate and old wooden machiya houses",
+   "tags": [
+    "scene",
+    "IC"
+   ]
+  },
+  {
+   "id": "G1-4",
+   "item": 1,
+   "role": "object",
+   "name": "distractor1",
+   "desc": "cherry blossom branches in bloom",
+   "tags": [
+    "object",
+    "distractor",
+    "IC"
+   ]
+  },
+  {
+   "id": "G2-1",
+   "item": 2,
+   "role": "person",
+   "name": "小刚",
+   "foreign": false,
+   "badge": true,
+   "desc": "a young Chinese man with a square face, buzz cut, no glasses, wearing a crew-neck t-shirt, small stud earring",
+   "tags": [
+    "person",
+    "小刚",
+    "chinese"
+   ]
+  },
+  {
+   "id": "G2-2",
+   "item": 2,
+   "role": "person",
+   "name": "小红",
+   "foreign": false,
+   "badge": true,
+   "desc": "a young Chinese woman with a round face, shoulder-length straight hair with bangs, thin rectangular glasses, wearing a collared blouse, a hair clip",
+   "tags": [
+    "person",
+    "小红",
+    "chinese"
+   ]
+  },
+  {
+   "id": "G2-3",
+   "item": 2,
+   "role": "scene",
+   "name": "scene2",
+   "desc": "a Paris street scene with the Eiffel Tower above Haussmann buildings",
+   "tags": [
+    "scene",
+    "IC"
+   ]
+  },
+  {
+   "id": "G2-4",
+   "item": 2,
+   "role": "object",
+   "name": "distractor2",
+   "desc": "a travel suitcase standing upright",
+   "tags": [
+    "object",
+    "distractor",
+    "IC"
+   ]
+  },
+  {
+   "id": "G3-1",
+   "item": 3,
+   "role": "person",
+   "name": "张伟",
+   "foreign": false,
+   "badge": true,
+   "desc": "a young Chinese man with a square jaw, very short cropped hair, no glasses, wearing a zip-up jacket over a t-shirt, thin necklace",
+   "tags": [
+    "person",
+    "张伟",
+    "chinese"
+   ]
+  },
+  {
+   "id": "G3-2",
+   "item": 3,
+   "role": "person",
+   "name": "小丽",
+   "foreign": false,
+   "badge": true,
+   "desc": "a young Chinese woman with a round face, shoulder-length hair with a middle part, thin rectangular glasses, wearing a collared shirt under a sweater vest, a hairpin",
+   "tags": [
+    "person",
+    "小丽",
+    "chinese"
+   ]
+  },
+  {
+   "id": "G3-3",
+   "item": 3,
+   "role": "scene",
+   "name": "scene3",
+   "desc": "an open novel book with its pages spread",
+   "tags": [
+    "scene",
+    "IC"
+   ]
+  },
+  {
+   "id": "G3-4",
+   "item": 3,
+   "role": "object",
+   "name": "distractor3",
+   "desc": "a bookmark ribbon",
+   "tags": [
+    "object",
+    "distractor",
+    "IC"
+   ]
+  },
+  {
+   "id": "G4-1",
+   "item": 4,
+   "role": "person",
+   "name": "麦克",
+   "foreign": true,
+   "badge": true,
+   "desc": "a young Caucasian man with Western facial features, a strong square jaw, short blond hair, thick-rimmed square glasses, wearing a crew-neck sweater",
+   "tags": [
+    "person",
+    "麦克",
+    "foreign"
+   ]
+  },
+  {
+   "id": "G4-2",
+   "item": 4,
+   "role": "person",
+   "name": "珍妮",
+   "foreign": true,
+   "badge": true,
+   "desc": "a young Caucasian woman with Western facial features, an oval face, long straight dark-blond hair, small round earrings, wearing a cardigan",
+   "tags": [
+    "person",
+    "珍妮",
+    "foreign"
+   ]
+  },
+  {
+   "id": "G4-3",
+   "item": 4,
+   "role": "scene",
+   "name": "scene4",
+   "desc": "a flower bed in a park with blooming flowers",
+   "tags": [
+    "scene",
+    "IC"
+   ]
+  },
+  {
+   "id": "G4-4",
+   "item": 4,
+   "role": "object",
+   "name": "distractor4",
+   "desc": "a butterfly",
+   "tags": [
+    "object",
+    "distractor",
+    "IC"
+   ]
+  },
+  {
+   "id": "G5-1",
+   "item": 5,
+   "role": "person",
+   "name": "王军",
+   "foreign": false,
+   "badge": true,
+   "desc": "a young Chinese man with a long face, side-parted short hair, rectangular glasses, wearing a casual collared shirt",
+   "tags": [
+    "person",
+    "王军",
+    "chinese"
+   ]
+  },
+  {
+   "id": "G5-2",
+   "item": 5,
+   "role": "person",
+   "name": "小莉",
+   "foreign": false,
+   "badge": true,
+   "desc": "a young Chinese woman with an oval face, a low ponytail, no glasses, wearing a V-neck knit sweater, small round earrings",
+   "tags": [
+    "person",
+    "小莉",
+    "chinese"
+   ]
+  },
+  {
+   "id": "G5-3",
+   "item": 5,
+   "role": "scene",
+   "name": "scene5",
+   "desc": "a large movie screen in a cinema",
+   "tags": [
+    "scene",
+    "IC"
+   ]
+  },
+  {
+   "id": "G5-4",
+   "item": 5,
+   "role": "object",
+   "name": "distractor5",
+   "desc": "a popcorn bucket",
+   "tags": [
+    "object",
+    "distractor",
+    "IC"
+   ]
+  },
+  {
+   "id": "G6-1",
+   "item": 6,
+   "role": "person",
+   "name": "李明",
+   "foreign": false,
+   "badge": true,
+   "desc": "a young Chinese man with an oval face, short hair with a middle part, no glasses, wearing a denim jacket over a t-shirt",
+   "tags": [
+    "person",
+    "李明",
+    "chinese"
+   ]
+  },
+  {
+   "id": "G6-2",
+   "item": 6,
+   "role": "person",
+   "name": "小美",
+   "foreign": false,
+   "badge": true,
+   "desc": "a young Chinese woman with a heart-shaped face, a bob haircut, round glasses, wearing a sailor-collar top, a hairpin",
+   "tags": [
+    "person",
+    "小美",
+    "chinese"
+   ]
+  },
+  {
+   "id": "G6-3",
+   "item": 6,
+   "role": "scene",
+   "name": "scene6",
+   "desc": "a pot of noodles cooking on a stove",
+   "tags": [
+    "scene",
+    "IC"
+   ]
+  },
+  {
+   "id": "G6-4",
+   "item": 6,
+   "role": "object",
+   "name": "distractor6",
+   "desc": "a pair of chopsticks",
+   "tags": [
+    "object",
+    "distractor",
+    "IC"
+   ]
+  },
+  {
+   "id": "G7-1",
+   "item": 7,
+   "role": "person",
+   "name": "小刚",
+   "foreign": false,
+   "badge": true,
+   "desc": "a young Chinese man with a square face, buzz cut, no glasses, wearing a crew-neck t-shirt, small stud earring",
+   "tags": [
+    "person",
+    "小刚",
+    "chinese"
+   ]
+  },
+  {
+   "id": "G7-2",
+   "item": 7,
+   "role": "person",
+   "name": "姐姐",
+   "foreign": false,
+   "badge": true,
+   "desc": "a young Chinese woman in her mid-twenties with an oval face, long straight hair, thin oval glasses, wearing a soft blouse, a pendant necklace",
+   "tags": [
+    "person",
+    "姐姐",
+    "chinese"
+   ]
+  },
+  {
+   "id": "G7-3",
+   "item": 7,
+   "role": "scene",
+   "name": "scene7",
+   "desc": "a grand piano",
+   "tags": [
+    "scene",
+    "IC"
+   ]
+  },
+  {
+   "id": "G7-4",
+   "item": 7,
+   "role": "object",
+   "name": "distractor7",
+   "desc": "sheet music on a music stand",
+   "tags": [
+    "object",
+    "distractor",
+    "IC"
+   ]
+  },
+  {
+   "id": "G8-1",
+   "item": 8,
+   "role": "person",
+   "name": "周杰",
+   "foreign": false,
+   "badge": true,
+   "desc": "a young Chinese man with a round face, short wavy hair, no glasses, wearing a plaid flannel shirt",
+   "tags": [
+    "person",
+    "周杰",
+    "chinese"
+   ]
+  },
+  {
+   "id": "G8-2",
+   "item": 8,
+   "role": "person",
+   "name": "小雪",
+   "foreign": false,
+   "badge": true,
+   "desc": "a young Chinese woman with an oval face, long straight hair with a side part, round glasses, wearing a turtleneck sweater",
+   "tags": [
+    "person",
+    "小雪",
+    "chinese"
+   ]
+  },
+  {
+   "id": "G8-3",
+   "item": 8,
+   "role": "scene",
+   "name": "scene8",
+   "desc": "a travel suitcase",
+   "tags": [
+    "scene",
+    "IC"
+   ]
+  },
+  {
+   "id": "G8-4",
+   "item": 8,
+   "role": "object",
+   "name": "distractor8",
+   "desc": "a passport next to a plane ticket",
+   "tags": [
+    "object",
+    "distractor",
+    "IC"
+   ]
+  },
+  {
+   "id": "G9-1",
+   "item": 9,
+   "role": "person",
+   "name": "林峰",
+   "foreign": false,
+   "badge": true,
+   "desc": "a young Chinese man with a long face, short side-swept hair, thin rectangular glasses, wearing a hooded zip jacket",
+   "tags": [
+    "person",
+    "林峰",
+    "chinese"
+   ]
+  },
+  {
+   "id": "G9-2",
+   "item": 9,
+   "role": "person",
+   "name": "安妮",
+   "foreign": true,
+   "badge": true,
+   "desc": "a young Caucasian woman with Western facial features, a round face with light freckles, hair in a high ponytail, no glasses, wearing a V-neck shirt",
+   "tags": [
+    "person",
+    "安妮",
+    "foreign"
+   ]
+  },
+  {
+   "id": "G9-3",
+   "item": 9,
+   "role": "scene",
+   "name": "scene9",
+   "desc": "a museum exhibition hall with display cases",
+   "tags": [
+    "scene",
+    "IC"
+   ]
+  },
+  {
+   "id": "G9-4",
+   "item": 9,
+   "role": "object",
+   "name": "distractor9",
+   "desc": "an ancient pottery vase",
+   "tags": [
+    "object",
+    "distractor",
+    "IC"
+   ]
+  },
+  {
+   "id": "G10-1",
+   "item": 10,
+   "role": "person",
+   "name": "王亮",
+   "foreign": false,
+   "badge": true,
+   "desc": "a young Chinese man with short black hair with bangs, wearing a hooded sweatshirt",
+   "tags": [
+    "person",
+    "王亮",
+    "chinese"
+   ]
+  },
+  {
+   "id": "G10-2",
+   "item": 10,
+   "role": "person",
+   "name": "小雨",
+   "foreign": false,
+   "badge": true,
+   "desc": "a young Chinese woman with an oval face, long hair in a high ponytail, thin rectangular glasses, wearing a V-neck knit sweater, small round earrings",
+   "tags": [
+    "person",
+    "小雨",
+    "chinese"
+   ]
+  },
+  {
+   "id": "G10-3",
+   "item": 10,
+   "role": "scene",
+   "name": "scene10",
+   "desc": "a train at a station platform",
+   "tags": [
+    "scene",
+    "IC"
+   ]
+  },
+  {
+   "id": "G10-4",
+   "item": 10,
+   "role": "object",
+   "name": "distractor10",
+   "desc": "a blank railway station sign board",
+   "tags": [
+    "object",
+    "distractor",
+    "IC"
+   ]
+  },
+  {
+   "id": "G11-1",
+   "item": 11,
+   "role": "person",
+   "name": "大卫",
+   "foreign": true,
+   "badge": true,
+   "desc": "a young Caucasian man with Western facial features, a broad face with light stubble, short dark curly hair, round glasses, wearing a plaid shirt",
+   "tags": [
+    "person",
+    "大卫",
+    "foreign"
+   ]
+  },
+  {
+   "id": "G11-2",
+   "item": 11,
+   "role": "person",
+   "name": "丽莎",
+   "foreign": true,
+   "badge": true,
+   "desc": "a young Caucasian woman with Western facial features, an oval face, shoulder-length straight hair with bangs, hoop earrings, wearing a blouse with a bow collar",
+   "tags": [
+    "person",
+    "丽莎",
+    "foreign"
+   ]
+  },
+  {
+   "id": "G11-3",
+   "item": 11,
+   "role": "scene",
+   "name": "scene11",
+   "desc": "a paintbrush",
+   "tags": [
+    "scene",
+    "IC"
+   ]
+  },
+  {
+   "id": "G11-4",
+   "item": 11,
+   "role": "object",
+   "name": "distractor11",
+   "desc": "a paint palette with paint dabs",
+   "tags": [
+    "object",
+    "distractor",
+    "IC"
+   ]
+  },
+  {
+   "id": "G12-1",
+   "item": 12,
+   "role": "person",
+   "name": "李俊",
+   "foreign": false,
+   "badge": true,
+   "desc": "a young Chinese man with a square face, short neat hair with bangs, no glasses, wearing a casual blazer over a t-shirt",
+   "tags": [
+    "person",
+    "李俊",
+    "chinese"
+   ]
+  },
+  {
+   "id": "G12-2",
+   "item": 12,
+   "role": "person",
+   "name": "玉洁",
+   "foreign": false,
+   "badge": true,
+   "desc": "a young Chinese woman with an oval face, a long braid, delicate thin-framed glasses, wearing a mandarin-collar top, small jade earrings",
+   "tags": [
+    "person",
+    "玉洁",
+    "chinese"
+   ]
+  },
+  {
+   "id": "G12-3",
+   "item": 12,
+   "role": "scene",
+   "name": "scene12",
+   "desc": "a greenhouse full of flowers",
+   "tags": [
+    "scene",
+    "IC"
+   ]
+  },
+  {
+   "id": "G12-4",
+   "item": 12,
+   "role": "object",
+   "name": "distractor12",
+   "desc": "a watering can",
+   "tags": [
+    "object",
+    "distractor",
+    "IC"
+   ]
+  },
+  {
+   "id": "G13-1",
+   "item": 13,
+   "role": "person",
+   "name": "玛丽",
+   "foreign": true,
+   "badge": true,
+   "desc": "a young Caucasian woman with Western facial features, deep-set eyes and a high nose bridge, wavy light brown hair, wearing a simple round-collar top",
+   "tags": [
+    "person",
+    "玛丽",
+    "foreign"
+   ]
+  },
+  {
+   "id": "G13-2",
+   "item": 13,
+   "role": "person",
+   "name": "约翰",
+   "foreign": true,
+   "badge": true,
+   "desc": "a young Caucasian man with Western facial features, deep-set eyes and a prominent nose bridge, short neat brown hair, wearing a collared dress shirt",
+   "tags": [
+    "person",
+    "约翰",
+    "foreign"
+   ]
+  },
+  {
+   "id": "G13-3",
+   "item": 13,
+   "role": "scene",
+   "name": "scene13",
+   "desc": "a camping tent",
+   "tags": [
+    "scene",
+    "IC"
+   ]
+  },
+  {
+   "id": "G13-4",
+   "item": 13,
+   "role": "object",
+   "name": "distractor13",
+   "desc": "a sleeping bag",
+   "tags": [
+    "object",
+    "distractor",
+    "IC"
+   ]
+  },
+  {
+   "id": "G14-1",
+   "item": 14,
+   "role": "person",
+   "name": "小红",
+   "foreign": false,
+   "badge": true,
+   "desc": "a young Chinese woman with a round face, shoulder-length straight hair with bangs, thin rectangular glasses, wearing a collared blouse, a hair clip",
+   "tags": [
+    "person",
+    "小红",
+    "chinese"
+   ]
+  },
+  {
+   "id": "G14-2",
+   "item": 14,
+   "role": "person",
+   "name": "小刚",
+   "foreign": false,
+   "badge": true,
+   "desc": "a young Chinese man with a square face, buzz cut, no glasses, wearing a crew-neck t-shirt, small stud earring",
+   "tags": [
+    "person",
+    "小刚",
+    "chinese"
+   ]
+  },
+  {
+   "id": "G14-3",
+   "item": 14,
+   "role": "scene",
+   "name": "scene14",
+   "desc": "an office desk workspace",
+   "tags": [
+    "scene",
+    "IC"
+   ]
+  },
+  {
+   "id": "G14-4",
+   "item": 14,
+   "role": "object",
+   "name": "distractor14",
+   "desc": "a desktop computer",
+   "tags": [
+    "object",
+    "distractor",
+    "IC"
+   ]
+  },
+  {
+   "id": "G15-1",
+   "item": 15,
+   "role": "person",
+   "name": "小丽",
+   "foreign": false,
+   "badge": true,
+   "desc": "a young Chinese woman with a round face, shoulder-length hair with a middle part, thin rectangular glasses, wearing a collared shirt under a sweater vest, a hairpin",
+   "tags": [
+    "person",
+    "小丽",
+    "chinese"
+   ]
+  },
+  {
+   "id": "G15-2",
+   "item": 15,
+   "role": "person",
+   "name": "张伟",
+   "foreign": false,
+   "badge": true,
+   "desc": "a young Chinese man with a square jaw, very short cropped hair, no glasses, wearing a zip-up jacket over a t-shirt, thin necklace",
+   "tags": [
+    "person",
+    "张伟",
+    "chinese"
+   ]
+  },
+  {
+   "id": "G15-3",
+   "item": 15,
+   "role": "scene",
+   "name": "scene15",
+   "desc": "a book under a desk lamp",
+   "tags": [
+    "scene",
+    "IC"
+   ]
+  },
+  {
+   "id": "G15-4",
+   "item": 15,
+   "role": "object",
+   "name": "distractor15",
+   "desc": "a teacup with steam",
+   "tags": [
+    "object",
+    "distractor",
+    "IC"
+   ]
+  },
+  {
+   "id": "G16-1",
+   "item": 16,
+   "role": "person",
+   "name": "珍妮",
+   "foreign": true,
+   "badge": true,
+   "desc": "a young Caucasian woman with Western facial features, an oval face, long straight dark-blond hair, small round earrings, wearing a cardigan",
+   "tags": [
+    "person",
+    "珍妮",
+    "foreign"
+   ]
+  },
+  {
+   "id": "G16-2",
+   "item": 16,
+   "role": "person",
+   "name": "麦克",
+   "foreign": true,
+   "badge": true,
+   "desc": "a young Caucasian man with Western facial features, a strong square jaw, short blond hair, thick-rimmed square glasses, wearing a crew-neck sweater",
+   "tags": [
+    "person",
+    "麦克",
+    "foreign"
+   ]
+  },
+  {
+   "id": "G16-3",
+   "item": 16,
+   "role": "scene",
+   "name": "scene16",
+   "desc": "an envelope with letter paper",
+   "tags": [
+    "scene",
+    "IC"
+   ]
+  },
+  {
+   "id": "G16-4",
+   "item": 16,
+   "role": "object",
+   "name": "distractor16",
+   "desc": "a fountain pen",
+   "tags": [
+    "object",
+    "distractor",
+    "IC"
+   ]
+  },
+  {
+   "id": "G17-1",
+   "item": 17,
+   "role": "person",
+   "name": "小莉",
+   "foreign": false,
+   "badge": true,
+   "desc": "a young Chinese woman with an oval face, a low ponytail, no glasses, wearing a V-neck knit sweater, small round earrings",
+   "tags": [
+    "person",
+    "小莉",
+    "chinese"
+   ]
+  },
+  {
+   "id": "G17-2",
+   "item": 17,
+   "role": "person",
+   "name": "王军",
+   "foreign": false,
+   "badge": true,
+   "desc": "a young Chinese man with a long face, side-parted short hair, rectangular glasses, wearing a casual collared shirt",
+   "tags": [
+    "person",
+    "王军",
+    "chinese"
+   ]
+  },
+  {
+   "id": "G17-3",
+   "item": 17,
+   "role": "scene",
+   "name": "scene17",
+   "desc": "a smartphone showing a chat interface with blank message bubbles",
+   "tags": [
+    "scene",
+    "IC"
+   ]
+  },
+  {
+   "id": "G17-4",
+   "item": 17,
+   "role": "object",
+   "name": "distractor17",
+   "desc": "a pair of headphones",
+   "tags": [
+    "object",
+    "distractor",
+    "IC"
+   ]
+  },
+  {
+   "id": "G18-1",
+   "item": 18,
+   "role": "person",
+   "name": "小美",
+   "foreign": false,
+   "badge": true,
+   "desc": "a young Chinese woman with a heart-shaped face, a bob haircut, round glasses, wearing a sailor-collar top, a hairpin",
+   "tags": [
+    "person",
+    "小美",
+    "chinese"
+   ]
+  },
+  {
+   "id": "G18-2",
+   "item": 18,
+   "role": "person",
+   "name": "李明",
+   "foreign": false,
+   "badge": true,
+   "desc": "a young Chinese man with an oval face, short hair with a middle part, no glasses, wearing a denim jacket over a t-shirt",
+   "tags": [
+    "person",
+    "李明",
+    "chinese"
+   ]
+  },
+  {
+   "id": "G18-3",
+   "item": 18,
+   "role": "scene",
+   "name": "scene18",
+   "desc": "a hot pot with ingredients",
+   "tags": [
+    "scene",
+    "IC"
+   ]
+  },
+  {
+   "id": "G18-4",
+   "item": 18,
+   "role": "object",
+   "name": "distractor18",
+   "desc": "a plate of hot pot ingredients",
+   "tags": [
+    "object",
+    "distractor",
+    "IC"
+   ]
+  },
+  {
+   "id": "G19-1",
+   "item": 19,
+   "role": "person",
+   "name": "姐姐",
+   "foreign": false,
+   "badge": true,
+   "desc": "a young Chinese woman in her mid-twenties with an oval face, long straight hair, thin oval glasses, wearing a soft blouse, a pendant necklace",
+   "tags": [
+    "person",
+    "姐姐",
+    "chinese"
+   ]
+  },
+  {
+   "id": "G19-2",
+   "item": 19,
+   "role": "person",
+   "name": "小刚",
+   "foreign": false,
+   "badge": true,
+   "desc": "a young Chinese man with a square face, buzz cut, no glasses, wearing a crew-neck t-shirt, small stud earring",
+   "tags": [
+    "person",
+    "小刚",
+    "chinese"
+   ]
+  },
+  {
+   "id": "G19-3",
+   "item": 19,
+   "role": "scene",
+   "name": "scene19",
+   "desc": "a box of chocolates",
+   "tags": [
+    "scene",
+    "IC"
+   ]
+  },
+  {
+   "id": "G19-4",
+   "item": 19,
+   "role": "object",
+   "name": "distractor19",
+   "desc": "a gift ribbon bow",
+   "tags": [
+    "object",
+    "distractor",
+    "IC"
+   ]
+  },
+  {
+   "id": "G20-1",
+   "item": 20,
+   "role": "person",
+   "name": "小雪",
+   "foreign": false,
+   "badge": true,
+   "desc": "a young Chinese woman with an oval face, long straight hair with a side part, round glasses, wearing a turtleneck sweater",
+   "tags": [
+    "person",
+    "小雪",
+    "chinese"
+   ]
+  },
+  {
+   "id": "G20-2",
+   "item": 20,
+   "role": "person",
+   "name": "周杰",
+   "foreign": false,
+   "badge": true,
+   "desc": "a young Chinese man with a round face, short wavy hair, no glasses, wearing a plaid flannel shirt",
+   "tags": [
+    "person",
+    "周杰",
+    "chinese"
+   ]
+  },
+  {
+   "id": "G20-3",
+   "item": 20,
+   "role": "scene",
+   "name": "scene20",
+   "desc": "a framed group photo standing on a table",
+   "tags": [
+    "scene",
+    "IC"
+   ]
+  },
+  {
+   "id": "G20-4",
+   "item": 20,
+   "role": "object",
+   "name": "distractor20",
+   "desc": "a camera",
+   "tags": [
+    "object",
+    "distractor",
+    "IC"
+   ]
+  },
+  {
+   "id": "G21-1",
+   "item": 21,
+   "role": "person",
+   "name": "安妮",
+   "foreign": true,
+   "badge": true,
+   "desc": "a young Caucasian woman with Western facial features, a round face with light freckles, hair in a high ponytail, no glasses, wearing a V-neck shirt",
+   "tags": [
+    "person",
+    "安妮",
+    "foreign"
+   ]
+  },
+  {
+   "id": "G21-2",
+   "item": 21,
+   "role": "person",
+   "name": "林峰",
+   "foreign": false,
+   "badge": true,
+   "desc": "a young Chinese man with a long face, short side-swept hair, thin rectangular glasses, wearing a hooded zip jacket",
+   "tags": [
+    "person",
+    "林峰",
+    "chinese"
+   ]
+  },
+  {
+   "id": "G21-3",
+   "item": 21,
+   "role": "scene",
+   "name": "scene21",
+   "desc": "cookies on a baking tray",
+   "tags": [
+    "scene",
+    "IC"
+   ]
+  },
+  {
+   "id": "G21-4",
+   "item": 21,
+   "role": "object",
+   "name": "distractor21",
+   "desc": "a kitchen oven",
+   "tags": [
+    "object",
+    "distractor",
+    "IC"
+   ]
+  },
+  {
+   "id": "G22-1",
+   "item": 22,
+   "role": "person",
+   "name": "小雨",
+   "foreign": false,
+   "badge": true,
+   "desc": "a young Chinese woman with an oval face, long hair in a high ponytail, thin rectangular glasses, wearing a V-neck knit sweater, small round earrings",
+   "tags": [
+    "person",
+    "小雨",
+    "chinese"
+   ]
+  },
+  {
+   "id": "G22-2",
+   "item": 22,
+   "role": "person",
+   "name": "王亮",
+   "foreign": false,
+   "badge": true,
+   "desc": "a young Chinese man with short black hair with bangs, wearing a hooded sweatshirt",
+   "tags": [
+    "person",
+    "王亮",
+    "chinese"
+   ]
+  },
+  {
+   "id": "G22-3",
+   "item": 22,
+   "role": "scene",
+   "name": "scene22",
+   "desc": "an airplane flying in the clouds",
+   "tags": [
+    "scene",
+    "IC"
+   ]
+  },
+  {
+   "id": "G22-4",
+   "item": 22,
+   "role": "object",
+   "name": "distractor22",
+   "desc": "the Oriental Pearl Tower in Shanghai",
+   "tags": [
+    "object",
+    "distractor",
+    "IC"
+   ]
+  },
+  {
+   "id": "G23-1",
+   "item": 23,
+   "role": "person",
+   "name": "丽莎",
+   "foreign": true,
+   "badge": true,
+   "desc": "a young Caucasian woman with Western facial features, an oval face, shoulder-length straight hair with bangs, hoop earrings, wearing a blouse with a bow collar",
+   "tags": [
+    "person",
+    "丽莎",
+    "foreign"
+   ]
+  },
+  {
+   "id": "G23-2",
+   "item": 23,
+   "role": "person",
+   "name": "大卫",
+   "foreign": true,
+   "badge": true,
+   "desc": "a young Caucasian man with Western facial features, a broad face with light stubble, short dark curly hair, round glasses, wearing a plaid shirt",
+   "tags": [
+    "person",
+    "大卫",
+    "foreign"
+   ]
+  },
+  {
+   "id": "G23-3",
+   "item": 23,
+   "role": "scene",
+   "name": "scene23",
+   "desc": "a movie camera",
+   "tags": [
+    "scene",
+    "IC"
+   ]
+  },
+  {
+   "id": "G23-4",
+   "item": 23,
+   "role": "object",
+   "name": "distractor23",
+   "desc": "a film clapperboard",
+   "tags": [
+    "object",
+    "distractor",
+    "IC"
+   ]
+  },
+  {
+   "id": "G24-1",
+   "item": 24,
+   "role": "person",
+   "name": "玉洁",
+   "foreign": false,
+   "badge": true,
+   "desc": "a young Chinese woman with an oval face, a long braid, delicate thin-framed glasses, wearing a mandarin-collar top, small jade earrings",
+   "tags": [
+    "person",
+    "玉洁",
+    "chinese"
+   ]
+  },
+  {
+   "id": "G24-2",
+   "item": 24,
+   "role": "person",
+   "name": "李俊",
+   "foreign": false,
+   "badge": true,
+   "desc": "a young Chinese man with a square face, short neat hair with bangs, no glasses, wearing a casual blazer over a t-shirt",
+   "tags": [
+    "person",
+    "李俊",
+    "chinese"
+   ]
+  },
+  {
+   "id": "G24-3",
+   "item": 24,
+   "role": "scene",
+   "name": "scene24",
+   "desc": "a violin",
+   "tags": [
+    "scene",
+    "IC"
+   ]
+  },
+  {
+   "id": "G24-4",
+   "item": 24,
+   "role": "object",
+   "name": "distractor24",
+   "desc": "an open music score book",
+   "tags": [
+    "object",
+    "distractor",
+    "IC"
+   ]
+  },
+  {
+   "id": "G25-1",
+   "item": 25,
+   "role": "person",
+   "name": "钱姐",
+   "foreign": false,
+   "badge": true,
+   "desc": "a Chinese woman in her forties with an oval face, short permed hair, thin glasses, wearing a collared blouse",
+   "tags": [
+    "person",
+    "钱姐",
+    "chinese"
+   ]
+  },
+  {
+   "id": "G25-2",
+   "item": 25,
+   "role": "person",
+   "name": "小兰",
+   "foreign": false,
+   "badge": true,
+   "desc": "a young Chinese woman with a round face, a short bob haircut, no glasses, wearing a round-collar dress",
+   "tags": [
+    "person",
+    "小兰",
+    "chinese"
+   ]
+  },
+  {
+   "id": "G25-3",
+   "item": 25,
+   "role": "scene",
+   "name": "scene25",
+   "desc": "the entrance of a residential building with trees downstairs",
+   "tags": [
+    "scene",
+    "RF"
+   ]
+  },
+  {
+   "id": "G25-4",
+   "item": 25,
+   "role": "object",
+   "name": "object25",
+   "desc": "a bicycle with a flat tire",
+   "tags": [
+    "object",
+    "RF"
+   ]
+  },
+  {
+   "id": "G26-1",
+   "item": 26,
+   "role": "person",
+   "name": "小静",
+   "foreign": false,
+   "badge": true,
+   "desc": "a young Chinese girl with a round face, long straight hair with bangs, no glasses, wearing a striped sweater",
+   "tags": [
+    "person",
+    "小静",
+    "chinese"
+   ]
+  },
+  {
+   "id": "G26-2",
+   "item": 26,
+   "role": "person",
+   "name": "老师",
+   "foreign": false,
+   "badge": true,
+   "desc": "a young Chinese woman with an oval face, hair in a neat bun, thin rectangular glasses, wearing a collared shirt with a cardigan",
+   "tags": [
+    "person",
+    "老师",
+    "chinese"
+   ]
+  },
+  {
+   "id": "G26-3",
+   "item": 26,
+   "role": "scene",
+   "name": "scene26",
+   "desc": "a classroom with desks and a blackboard",
+   "tags": [
+    "scene",
+    "RF"
+   ]
+  },
+  {
+   "id": "G26-4",
+   "item": 26,
+   "role": "object",
+   "name": "object26",
+   "desc": "laboratory flasks and test tubes",
+   "tags": [
+    "object",
+    "RF"
+   ]
+  },
+  {
+   "id": "G27-1",
+   "item": 27,
+   "role": "person",
+   "name": "王叔",
+   "foreign": false,
+   "badge": true,
+   "desc": "a Chinese man in his fifties with a square face, short graying hair, no glasses, wearing a polo shirt",
+   "tags": [
+    "person",
+    "王叔",
+    "chinese"
+   ]
+  },
+  {
+   "id": "G27-2",
+   "item": 27,
+   "role": "person",
+   "name": "文强",
+   "foreign": false,
+   "badge": true,
+   "desc": "a young Chinese man with a square face, spiky short hair, sporty rectangular glasses, wearing a sports jacket",
+   "tags": [
+    "person",
+    "文强",
+    "chinese"
+   ]
+  },
+  {
+   "id": "G27-3",
+   "item": 27,
+   "role": "scene",
+   "name": "scene27",
+   "desc": "a party scene with balloons and decorations",
+   "tags": [
+    "scene",
+    "RF"
+   ]
+  },
+  {
+   "id": "G27-4",
+   "item": 27,
+   "role": "object",
+   "name": "object27",
+   "desc": "a wrapped birthday gift box",
+   "tags": [
+    "object",
+    "RF"
+   ]
+  },
+  {
+   "id": "G28-1",
+   "item": 28,
+   "role": "person",
+   "name": "小军",
+   "foreign": false,
+   "badge": true,
+   "desc": "a young Chinese boy with a round face, short flat hair, no glasses, wearing a crew-neck sweatshirt",
+   "tags": [
+    "person",
+    "小军",
+    "chinese"
+   ]
+  },
+  {
+   "id": "G28-2",
+   "item": 28,
+   "role": "person",
+   "name": "班长",
+   "foreign": false,
+   "badge": true,
+   "desc": "a young Chinese male student with an oval face, neat short hair, round glasses, wearing a neat collared jacket",
+   "tags": [
+    "person",
+    "班长",
+    "chinese"
+   ]
+  },
+  {
+   "id": "G28-3",
+   "item": 28,
+   "role": "scene",
+   "name": "scene28",
+   "desc": "a school cafeteria with dining tables",
+   "tags": [
+    "scene",
+    "RF"
+   ]
+  },
+  {
+   "id": "G28-4",
+   "item": 28,
+   "role": "object",
+   "name": "object28",
+   "desc": "a report card with blank lines",
+   "tags": [
+    "object",
+    "RF"
+   ]
+  },
+  {
+   "id": "G29-1",
+   "item": 29,
+   "role": "person",
+   "name": "助理",
+   "foreign": false,
+   "badge": true,
+   "desc": "a young Chinese woman with an oval face, hair in a low bun, thin rectangular glasses, wearing a blazer over a blouse",
+   "tags": [
+    "person",
+    "助理",
+    "chinese"
+   ]
+  },
+  {
+   "id": "G29-2",
+   "item": 29,
+   "role": "person",
+   "name": "小玉",
+   "foreign": false,
+   "badge": true,
+   "desc": "a young Chinese woman with an oval face, long straight hair, no glasses, wearing a blouse with a small ribbon, a hairpin",
+   "tags": [
+    "person",
+    "小玉",
+    "chinese"
+   ]
+  },
+  {
+   "id": "G29-3",
+   "item": 29,
+   "role": "scene",
+   "name": "scene29",
+   "desc": "an office room with desks and shelves",
+   "tags": [
+    "scene",
+    "RF"
+   ]
+  },
+  {
+   "id": "G29-4",
+   "item": 29,
+   "role": "object",
+   "name": "object29",
+   "desc": "a glass vase",
+   "tags": [
+    "object",
+    "RF"
+   ]
+  },
+  {
+   "id": "G30-1",
+   "item": 30,
+   "role": "person",
+   "name": "小鹏",
+   "foreign": false,
+   "badge": true,
+   "desc": "a young Chinese man with a round face, short hair with bangs, no glasses, wearing a hooded sweatshirt",
+   "tags": [
+    "person",
+    "小鹏",
+    "chinese"
+   ]
+  },
+  {
+   "id": "G30-2",
+   "item": 30,
+   "role": "person",
+   "name": "科长",
+   "foreign": false,
+   "badge": true,
+   "desc": "a Chinese man in his forties with a long face, short combed hair, rectangular glasses, wearing a dress shirt",
+   "tags": [
+    "person",
+    "科长",
+    "chinese"
+   ]
+  },
+  {
+   "id": "G30-3",
+   "item": 30,
+   "role": "scene",
+   "name": "scene30",
+   "desc": "a government building lobby with a large emblem on the wall",
+   "tags": [
+    "scene",
+    "RF"
+   ]
+  },
+  {
+   "id": "G30-4",
+   "item": 30,
+   "role": "object",
+   "name": "object30",
+   "desc": "a diploma certificate with blank text",
+   "tags": [
+    "object",
+    "RF"
+   ]
+  },
+  {
+   "id": "G31-1",
+   "item": 31,
+   "role": "person",
+   "name": "组长",
+   "foreign": false,
+   "badge": true,
+   "desc": "a Chinese man in his thirties with a square face, short neat hair, rectangular glasses, wearing a work jacket",
+   "tags": [
+    "person",
+    "组长",
+    "chinese"
+   ]
+  },
+  {
+   "id": "G31-2",
+   "item": 31,
+   "role": "person",
+   "name": "王帅",
+   "foreign": false,
+   "badge": true,
+   "desc": "a young Chinese man with an oval face, side-parted short hair, no glasses, wearing a collared shirt with a knit vest",
+   "tags": [
+    "person",
+    "王帅",
+    "chinese"
+   ]
+  },
+  {
+   "id": "G31-3",
+   "item": 31,
+   "role": "scene",
+   "name": "scene31",
+   "desc": "a stairwell between floors",
+   "tags": [
+    "scene",
+    "RF"
+   ]
+  },
+  {
+   "id": "G31-4",
+   "item": 31,
+   "role": "object",
+   "name": "object31",
+   "desc": "an artwork displayed on an easel with a participation ribbon",
+   "tags": [
+    "object",
+    "RF"
+   ]
+  },
+  {
+   "id": "G32-1",
+   "item": 32,
+   "role": "person",
+   "name": "刘军",
+   "foreign": false,
+   "badge": true,
+   "desc": "a young Chinese man with a long face, short layered hair, thick-rimmed rectangular glasses, wearing a denim shirt",
+   "tags": [
+    "person",
+    "刘军",
+    "chinese"
+   ]
+  },
+  {
+   "id": "G32-2",
+   "item": 32,
+   "role": "person",
+   "name": "课代表",
+   "foreign": false,
+   "badge": true,
+   "desc": "a young Chinese female student with an oval face, a high ponytail, no glasses, wearing a neat school uniform jacket",
+   "tags": [
+    "person",
+    "课代表",
+    "chinese"
+   ]
+  },
+  {
+   "id": "G32-3",
+   "item": 32,
+   "role": "scene",
+   "name": "scene32",
+   "desc": "a library with bookshelves and reading tables",
+   "tags": [
+    "scene",
+    "RF"
+   ]
+  },
+  {
+   "id": "G32-4",
+   "item": 32,
+   "role": "object",
+   "name": "object32",
+   "desc": "a laptop computer",
+   "tags": [
+    "object",
+    "RF"
+   ]
+  },
+  {
+   "id": "G33-1",
+   "item": 33,
+   "role": "person",
+   "name": "王姐",
+   "foreign": false,
+   "badge": true,
+   "desc": "a Chinese woman in her forties with a round face, short curly hair, reading glasses, wearing a knit top",
+   "tags": [
+    "person",
+    "王姐",
+    "chinese"
+   ]
+  },
+  {
+   "id": "G33-2",
+   "item": 33,
+   "role": "person",
+   "name": "倩倩",
+   "foreign": false,
+   "badge": true,
+   "desc": "a young Chinese woman with a heart-shaped face, a high ponytail with a ribbon, no glasses, wearing a boat-neck top",
+   "tags": [
+    "person",
+    "倩倩",
+    "chinese"
+   ]
+  },
+  {
+   "id": "G33-3",
+   "item": 33,
+   "role": "scene",
+   "name": "scene33",
+   "desc": "a coffee shop interior with tables and a counter",
+   "tags": [
+    "scene",
+    "RF"
+   ]
+  },
+  {
+   "id": "G33-4",
+   "item": 33,
+   "role": "object",
+   "name": "object33",
+   "desc": "a manuscript draft with blank pages",
+   "tags": [
+    "object",
+    "RF"
+   ]
+  },
+  {
+   "id": "G34-1",
+   "item": 34,
+   "role": "person",
+   "name": "王刚",
+   "foreign": false,
+   "badge": true,
+   "desc": "a young Chinese man with a broad face, a crew cut, no glasses, wearing a casual shirt",
+   "tags": [
+    "person",
+    "王刚",
+    "chinese"
+   ]
+  },
+  {
+   "id": "G34-2",
+   "item": 34,
+   "role": "person",
+   "name": "主管",
+   "foreign": false,
+   "badge": true,
+   "desc": "a Chinese man in his thirties with a square face, short hair with a side part, thin glasses, wearing a suit jacket over a shirt",
+   "tags": [
+    "person",
+    "主管",
+    "chinese"
+   ]
+  },
+  {
+   "id": "G34-3",
+   "item": 34,
+   "role": "scene",
+   "name": "scene34",
+   "desc": "the entrance of an office building",
+   "tags": [
+    "scene",
+    "RF"
+   ]
+  },
+  {
+   "id": "G34-4",
+   "item": 34,
+   "role": "object",
+   "name": "object34",
+   "desc": "a speech script on a lectern with a microphone",
+   "tags": [
+    "object",
+    "RF"
+   ]
+  },
+  {
+   "id": "G35-1",
+   "item": 35,
+   "role": "person",
+   "name": "芳姐",
+   "foreign": false,
+   "badge": true,
+   "desc": "a Chinese woman in her forties with an oval face, hair in a low bun, no glasses, wearing a collared blouse with a scarf",
+   "tags": [
+    "person",
+    "芳姐",
+    "chinese"
+   ]
+  },
+  {
+   "id": "G35-2",
+   "item": 35,
+   "role": "person",
+   "name": "婷婷",
+   "foreign": false,
+   "badge": true,
+   "desc": "a young Chinese woman with an oval face, long wavy hair, thin round glasses, wearing a sundress with thin straps",
+   "tags": [
+    "person",
+    "婷婷",
+    "chinese"
+   ]
+  },
+  {
+   "id": "G35-3",
+   "item": 35,
+   "role": "scene",
+   "name": "scene35",
+   "desc": "a theater backstage with curtains and mirrors",
+   "tags": [
+    "scene",
+    "RF"
+   ]
+  },
+  {
+   "id": "G35-4",
+   "item": 35,
+   "role": "object",
+   "name": "object35",
+   "desc": "a performance schedule chart with blank rows",
+   "tags": [
+    "object",
+    "RF"
+   ]
+  },
+  {
+   "id": "G36-1",
+   "item": 36,
+   "role": "person",
+   "name": "陈瑶",
+   "foreign": false,
+   "badge": true,
+   "desc": "a young Chinese woman with a round face, short straight hair with bangs, thin round glasses, wearing a sailor-collar shirt",
+   "tags": [
+    "person",
+    "陈瑶",
+    "chinese"
+   ]
+  },
+  {
+   "id": "G36-2",
+   "item": 36,
+   "role": "person",
+   "name": "课代表",
+   "foreign": false,
+   "badge": true,
+   "desc": "a young Chinese female student with an oval face, a high ponytail, no glasses, wearing a neat school uniform jacket",
+   "tags": [
+    "person",
+    "课代表",
+    "chinese"
+   ]
+  },
+  {
+   "id": "G36-3",
+   "item": 36,
+   "role": "scene",
+   "name": "scene36",
+   "desc": "the side of a school playground with a running track",
+   "tags": [
+    "scene",
+    "RF"
+   ]
+  },
+  {
+   "id": "G36-4",
+   "item": 36,
+   "role": "object",
+   "name": "object36",
+   "desc": "a notebook with handwritten notes",
+   "tags": [
+    "object",
+    "RF"
+   ]
+  },
+  {
+   "id": "G37-1",
+   "item": 37,
+   "role": "person",
+   "name": "珍妮",
+   "foreign": true,
+   "badge": true,
+   "desc": "a young Caucasian woman with Western facial features, an oval face, long straight dark-blond hair, small round earrings, wearing a cardigan",
+   "tags": [
+    "person",
+    "珍妮",
+    "foreign"
+   ]
+  },
+  {
+   "id": "G37-2",
+   "item": 37,
+   "role": "person",
+   "name": "朱婷",
+   "foreign": false,
+   "badge": true,
+   "desc": "a young Chinese woman with an oval face, long straight hair with a middle part, thin round glasses, wearing a hooded jacket",
+   "tags": [
+    "person",
+    "朱婷",
+    "chinese"
+   ]
+  },
+  {
+   "id": "G37-3",
+   "item": 37,
+   "role": "scene",
+   "name": "scene37",
+   "desc": "a laboratory with counters and equipment",
+   "tags": [
+    "scene",
+    "RF"
+   ]
+  },
+  {
+   "id": "G37-4",
+   "item": 37,
+   "role": "object",
+   "name": "object37",
+   "desc": "a computer graphics card",
+   "tags": [
+    "object",
+    "RF"
+   ]
+  },
+  {
+   "id": "G38-1",
+   "item": 38,
+   "role": "person",
+   "name": "张力",
+   "foreign": false,
+   "badge": true,
+   "desc": "a young Chinese man with a square face, short spiky hair, no glasses, wearing a bomber jacket",
+   "tags": [
+    "person",
+    "张力",
+    "chinese"
+   ]
+  },
+  {
+   "id": "G38-2",
+   "item": 38,
+   "role": "person",
+   "name": "主任",
+   "foreign": false,
+   "badge": true,
+   "desc": "a Chinese man in his fifties with a long face, short hair graying at the temples, rectangular glasses, wearing a dress shirt",
+   "tags": [
+    "person",
+    "主任",
+    "chinese"
+   ]
+  },
+  {
+   "id": "G38-3",
+   "item": 38,
+   "role": "scene",
+   "name": "scene38",
+   "desc": "the inside of an elevator with a button panel",
+   "tags": [
+    "scene",
+    "RF"
+   ]
+  },
+  {
+   "id": "G38-4",
+   "item": 38,
+   "role": "object",
+   "name": "object38",
+   "desc": "a meeting agenda sheet with blank lines",
+   "tags": [
+    "object",
+    "RF"
+   ]
+  },
+  {
+   "id": "G39-1",
+   "item": 39,
+   "role": "person",
+   "name": "吴阿姨",
+   "foreign": false,
+   "badge": true,
+   "desc": "a Chinese woman in her fifties with a round face, short permed graying hair, reading glasses, wearing a floral blouse",
+   "tags": [
+    "person",
+    "吴阿姨",
+    "chinese"
+   ]
+  },
+  {
+   "id": "G39-2",
+   "item": 39,
+   "role": "person",
+   "name": "娜娜",
+   "foreign": false,
+   "badge": true,
+   "desc": "a young Chinese woman with a round face, twin braids, no glasses, wearing a peter-pan collar blouse",
+   "tags": [
+    "person",
+    "娜娜",
+    "chinese"
+   ]
+  },
+  {
+   "id": "G39-3",
+   "item": 39,
+   "role": "scene",
+   "name": "scene39",
+   "desc": "the inside of a bus with seats and handrails",
+   "tags": [
+    "scene",
+    "RF"
+   ]
+  },
+  {
+   "id": "G39-4",
+   "item": 39,
+   "role": "object",
+   "name": "object39",
+   "desc": "a smartphone",
+   "tags": [
+    "object",
+    "RF"
+   ]
+  },
+  {
+   "id": "G40-1",
+   "item": 40,
+   "role": "person",
+   "name": "小钟",
+   "foreign": false,
+   "badge": true,
+   "desc": "a young Chinese man with an oval face, short neat hair, round glasses, wearing a cardigan over a t-shirt",
+   "tags": [
+    "person",
+    "小钟",
+    "chinese"
+   ]
+  },
+  {
+   "id": "G40-2",
+   "item": 40,
+   "role": "person",
+   "name": "老李",
+   "foreign": false,
+   "badge": true,
+   "desc": "a Chinese man in his fifties with a long face, short graying hair, no glasses, wearing a vest over a shirt",
+   "tags": [
+    "person",
+    "老李",
+    "chinese"
+   ]
+  },
+  {
+   "id": "G40-3",
+   "item": 40,
+   "role": "scene",
+   "name": "scene40",
+   "desc": "an office room with filing cabinets",
+   "tags": [
+    "scene",
+    "RF"
+   ]
+  },
+  {
+   "id": "G40-4",
+   "item": 40,
+   "role": "object",
+   "name": "object40",
+   "desc": "an annual report document with charts",
+   "tags": [
+    "object",
+    "RF"
+   ]
+  },
+  {
+   "id": "G41-1",
+   "item": 41,
+   "role": "person",
+   "name": "保安",
+   "foreign": false,
+   "badge": true,
+   "desc": "a young Chinese man with a square face, a buzz cut, plain rectangular glasses, wearing a plain work jacket",
+   "tags": [
+    "person",
+    "保安",
+    "chinese"
+   ]
+  },
+  {
+   "id": "G41-2",
+   "item": 41,
+   "role": "person",
+   "name": "小磊",
+   "foreign": false,
+   "badge": true,
+   "desc": "a young Chinese boy with a round face, short hair with bangs, no glasses, wearing a striped t-shirt",
+   "tags": [
+    "person",
+    "小磊",
+    "chinese"
+   ]
+  },
+  {
+   "id": "G41-3",
+   "item": 41,
+   "role": "scene",
+   "name": "scene41",
+   "desc": "the gate of a residential community",
+   "tags": [
+    "scene",
+    "RF"
+   ]
+  },
+  {
+   "id": "G41-4",
+   "item": 41,
+   "role": "object",
+   "name": "object41",
+   "desc": "a small paper note with handwriting",
+   "tags": [
+    "object",
+    "RF"
+   ]
+  },
+  {
+   "id": "G42-1",
+   "item": 42,
+   "role": "person",
+   "name": "小琳",
+   "foreign": false,
+   "badge": true,
+   "desc": "a young Chinese woman with a round face, a bob haircut with bangs, no glasses, wearing a collared shirt",
+   "tags": [
+    "person",
+    "小琳",
+    "chinese"
+   ]
+  },
+  {
+   "id": "G42-2",
+   "item": 42,
+   "role": "person",
+   "name": "秘书",
+   "foreign": false,
+   "badge": true,
+   "desc": "a young Chinese woman with an oval face, shoulder-length hair, thin glasses, wearing a neat blouse",
+   "tags": [
+    "person",
+    "秘书",
+    "chinese"
+   ]
+  },
+  {
+   "id": "G42-3",
+   "item": 42,
+   "role": "scene",
+   "name": "scene42",
+   "desc": "a finance office with a calculator and documents",
+   "tags": [
+    "scene",
+    "RF"
+   ]
+  },
+  {
+   "id": "G42-4",
+   "item": 42,
+   "role": "object",
+   "name": "object42",
+   "desc": "expense reimbursement receipts",
+   "tags": [
+    "object",
+    "RF"
+   ]
+  },
+  {
+   "id": "G43-1",
+   "item": 43,
+   "role": "person",
+   "name": "孙教授",
+   "foreign": false,
+   "badge": true,
+   "desc": "a Chinese man in his sixties with an oval face, short gray hair, rimless glasses, wearing a suit jacket over a shirt",
+   "tags": [
+    "person",
+    "孙教授",
+    "chinese"
+   ]
+  },
+  {
+   "id": "G43-2",
+   "item": 43,
+   "role": "person",
+   "name": "张静",
+   "foreign": false,
+   "badge": true,
+   "desc": "a young Chinese woman with an oval face, long straight hair, no glasses, wearing a round-collar sweater",
+   "tags": [
+    "person",
+    "张静",
+    "chinese"
+   ]
+  },
+  {
+   "id": "G43-3",
+   "item": 43,
+   "role": "scene",
+   "name": "scene43",
+   "desc": "a print room with a printer and stacks of paper",
+   "tags": [
+    "scene",
+    "RF"
+   ]
+  },
+  {
+   "id": "G43-4",
+   "item": 43,
+   "role": "object",
+   "name": "object43",
+   "desc": "a thesis draft manuscript with blank pages",
+   "tags": [
+    "object",
+    "RF"
+   ]
+  },
+  {
+   "id": "G44-1",
+   "item": 44,
+   "role": "person",
+   "name": "刘萌",
+   "foreign": false,
+   "badge": true,
+   "desc": "a young Chinese woman with a round face, a high ponytail, round glasses, wearing a hooded sweatshirt",
+   "tags": [
+    "person",
+    "刘萌",
+    "chinese"
+   ]
+  },
+  {
+   "id": "G44-2",
+   "item": 44,
+   "role": "person",
+   "name": "空姐",
+   "foreign": false,
+   "badge": true,
+   "desc": "a young Chinese woman with an oval face, hair in a neat chignon, no glasses, wearing a blouse with a neck scarf",
+   "tags": [
+    "person",
+    "空姐",
+    "chinese"
+   ]
+  },
+  {
+   "id": "G44-3",
+   "item": 44,
+   "role": "scene",
+   "name": "scene44",
+   "desc": "an airport departure hall with big windows and seats",
+   "tags": [
+    "scene",
+    "RF"
+   ]
+  },
+  {
+   "id": "G44-4",
+   "item": 44,
+   "role": "object",
+   "name": "object44",
+   "desc": "a work schedule planner with blank rows",
+   "tags": [
+    "object",
+    "RF"
+   ]
+  },
+  {
+   "id": "G45-1",
+   "item": 45,
+   "role": "person",
+   "name": "小胡",
+   "foreign": false,
+   "badge": true,
+   "desc": "a young Chinese man with a round face, short curly hair, round glasses, wearing a crew-neck sweater",
+   "tags": [
+    "person",
+    "小胡",
+    "chinese"
+   ]
+  },
+  {
+   "id": "G45-2",
+   "item": 45,
+   "role": "person",
+   "name": "阿杰",
+   "foreign": false,
+   "badge": true,
+   "desc": "a young Chinese man with an oval face, a short undercut hairstyle, no glasses, wearing a t-shirt with a chain necklace",
+   "tags": [
+    "person",
+    "阿杰",
+    "chinese"
+   ]
+  },
+  {
+   "id": "G45-3",
+   "item": 45,
+   "role": "scene",
+   "name": "scene45",
+   "desc": "a park with trees and a winding path",
+   "tags": [
+    "scene",
+    "RF"
+   ]
+  },
+  {
+   "id": "G45-4",
+   "item": 45,
+   "role": "object",
+   "name": "object45",
+   "desc": "a performance poster with a blank area",
+   "tags": [
+    "object",
+    "RF"
+   ]
+  },
+  {
+   "id": "G46-1",
+   "item": 46,
+   "role": "person",
+   "name": "徐浩",
+   "foreign": false,
+   "badge": true,
+   "desc": "a young Chinese man with a long face, short hair with a side part, thin glasses, wearing a polo shirt",
+   "tags": [
+    "person",
+    "徐浩",
+    "chinese"
+   ]
+  },
+  {
+   "id": "G46-2",
+   "item": 46,
+   "role": "person",
+   "name": "叶师傅",
+   "foreign": false,
+   "badge": true,
+   "desc": "a Chinese man in his fifties with a square face, short hair, no glasses, wearing a work shirt",
+   "tags": [
+    "person",
+    "叶师傅",
+    "chinese"
+   ]
+  },
+  {
+   "id": "G46-3",
+   "item": 46,
+   "role": "scene",
+   "name": "scene46",
+   "desc": "a mobile phone store with display counters",
+   "tags": [
+    "scene",
+    "RF"
+   ]
+  },
+  {
+   "id": "G46-4",
+   "item": 46,
+   "role": "object",
+   "name": "object46",
+   "desc": "a sleek modern smartphone",
+   "tags": [
+    "object",
+    "RF"
+   ]
+  },
+  {
+   "id": "G47-1",
+   "item": 47,
+   "role": "person",
+   "name": "秘书",
+   "foreign": false,
+   "badge": true,
+   "desc": "a young Chinese woman with an oval face, shoulder-length hair, thin glasses, wearing a neat blouse",
+   "tags": [
+    "person",
+    "秘书",
+    "chinese"
+   ]
+  },
+  {
+   "id": "G47-2",
+   "item": 47,
+   "role": "person",
+   "name": "小莉",
+   "foreign": false,
+   "badge": true,
+   "desc": "a young Chinese woman with an oval face, a low ponytail, no glasses, wearing a V-neck knit sweater, small round earrings",
+   "tags": [
+    "person",
+    "小莉",
+    "chinese"
+   ]
+  },
+  {
+   "id": "G47-3",
+   "item": 47,
+   "role": "scene",
+   "name": "scene47",
+   "desc": "the inside of a shopping mall with escalators",
+   "tags": [
+    "scene",
+    "RF"
+   ]
+  },
+  {
+   "id": "G47-4",
+   "item": 47,
+   "role": "object",
+   "name": "object47",
+   "desc": "a jewelry box with a necklace",
+   "tags": [
+    "object",
+    "RF"
+   ]
+  },
+  {
+   "id": "G48-1",
+   "item": 48,
+   "role": "person",
+   "name": "王力",
+   "foreign": false,
+   "badge": true,
+   "desc": "a young Chinese man with a square face, short flat hair, thin rectangular glasses, wearing a quilted vest over a long-sleeve shirt",
+   "tags": [
+    "person",
+    "王力",
+    "chinese"
+   ]
+  },
+  {
+   "id": "G48-2",
+   "item": 48,
+   "role": "person",
+   "name": "歌手",
+   "foreign": false,
+   "badge": true,
+   "desc": "a young Chinese man with an oval face, medium-length wavy hair, no glasses, wearing a leather jacket",
+   "tags": [
+    "person",
+    "歌手",
+    "chinese"
+   ]
+  },
+  {
+   "id": "G48-3",
+   "item": 48,
+   "role": "scene",
+   "name": "scene48",
+   "desc": "a bar interior with a counter and bottles",
+   "tags": [
+    "scene",
+    "RF"
+   ]
+  },
+  {
+   "id": "G48-4",
+   "item": 48,
+   "role": "object",
+   "name": "object48",
+   "desc": "a precious Chinese calligraphy scroll painting",
+   "tags": [
+    "object",
+    "RF"
+   ]
+  }
+ ]
+}
