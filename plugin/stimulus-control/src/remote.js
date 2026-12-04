@@ -1,4 +1,4 @@
-import { z } from '../vendor/zod/index.js';
+import { z } from './zod-mini.js';
 export const REMOTE_METHODS = {
   getMemory: [['sessionId','string'],['project','string']],
   exportManifest: [['sessionId','string'],['project','string']],
