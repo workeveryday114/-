@@ -15,3 +15,13 @@ plugin/stimulus-control/
 - 目标分支。
 
 不要把 GitHub PAT 写进源码或包。
+
+## 本机 DSH 端口冲突
+
+Profile 的 `cordis.patch.yml` 把 webserver 固定到 3080；`--port 3081` 不覆盖它。用这个 overlay：
+
+```bash
+dsh web --patch /path/to/p9submit/dsh-port-3081.yml
+```
+
+或在 `~/.dsh/profiles/web/cordis.patch.yml` 把 `port: 3080` 改为 `3081`。

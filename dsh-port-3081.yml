@@ -1,0 +1,9 @@
+- id: webserver
+  name: "@deepseek-ai/dsh-host-webserver"
+  inject: [ webStartup ]
+  config:
+    host: "127.0.0.1"
+    port: 3081
+    compression: gzip
+    compressionLevel: 1
+    compressionThresholdBytes: 1024
