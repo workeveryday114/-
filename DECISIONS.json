@@ -1,0 +1,12 @@
+{
+ "pilot": {
+  "accepted": 3,
+  "rejected": 1,
+  "pilot": true
+ },
+ "pilot2": {
+  "accepted": 4,
+  "rejected": 0,
+  "pilot": true
+ }
+}

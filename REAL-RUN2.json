@@ -1,0 +1,329 @@
+{
+ "brief": "语言认知实验刺激图：同一个年轻人在不同阅读场景中看书，黑白铅笔线稿，纯白背景，平静，无文字无水印。",
+ "shots": "S1：年轻人坐在窗边扶手椅上看书\nS2：年轻人坐在书桌前看书\nS3：年轻人坐在沙发上看书\nS4：年轻人坐在餐桌旁看书",
+ "project": "语言认知-pilot-2",
+ "elapsed": 49,
+ "gen": {
+  "results": [
+   {
+    "id": "S1",
+    "ok": true,
+    "sha256": "701a38e89130118dae816c9ce3463b03da5e09498c7635f881eca42d9bebdad0"
+   },
+   {
+    "id": "S2",
+    "ok": true,
+    "sha256": "f3d458eeb8f5584c4952ffa3ff87108e97195dc17ebf9831ef3997971e88a092"
+   },
+   {
+    "id": "S3",
+    "ok": true,
+    "sha256": "4354b802e3f2d7659fd4b81629ec758fdd5cd24db101ee36d2f150ee0f7f9b5d"
+   },
+   {
+    "id": "S4",
+    "ok": true,
+    "sha256": "e205d3a0db6b187ddd5cc652c6220cc7d857a6a7f8af53ae18b30df2344156a7"
+   }
+  ],
+  "state": {
+   "project": "语言认知-pilot-2",
+   "name": "语言认知 Pilot 2",
+   "brief": "语言认知实验刺激图：同一个年轻人在不同阅读场景中看书，黑白铅笔线稿，纯白背景，平静，无文字无水印。",
+   "total": 4,
+   "accepted": 0,
+   "pending": 4,
+   "review": 0,
+   "rejected": 0,
+   "assets": 4,
+   "pilot_approved": false,
+   "variables": {
+    "style": "黑白铅笔线稿，纯白背景",
+    "roles": [
+     "scene"
+    ]
+   },
+   "jobs": [
+    {
+     "id": "S1",
+     "spec": {
+      "id": "S1",
+      "role": "scene",
+      "name": "",
+      "desc": "S1：年轻人坐在窗边扶手椅上看书",
+      "tags": [
+       "scene"
+      ]
+     },
+     "decision": "pending",
+     "reason": "",
+     "audit": null,
+     "attempts": 0,
+     "image_url": "dsh-resource://file<workspace>/.scratch/p7studio/data/projects/语言认知-pilot-2/outputs/S1.png"
+    },
+    {
+     "id": "S2",
+     "spec": {
+      "id": "S2",
+      "role": "scene",
+      "name": "",
+      "desc": "S2：年轻人坐在书桌前看书",
+      "tags": [
+       "scene"
+      ]
+     },
+     "decision": "pending",
+     "reason": "",
+     "audit": null,
+     "attempts": 0,
+     "image_url": "dsh-resource://file<workspace>/.scratch/p7studio/data/projects/语言认知-pilot-2/outputs/S2.png"
+    },
+    {
+     "id": "S3",
+     "spec": {
+      "id": "S3",
+      "role": "scene",
+      "name": "",
+      "desc": "S3：年轻人坐在沙发上看书",
+      "tags": [
+       "scene"
+      ]
+     },
+     "decision": "pending",
+     "reason": "",
+     "audit": null,
+     "attempts": 0,
+     "image_url": "dsh-resource://file<workspace>/.scratch/p7studio/data/projects/语言认知-pilot-2/outputs/S3.png"
+    },
+    {
+     "id": "S4",
+     "spec": {
+      "id": "S4",
+      "role": "scene",
+      "name": "",
+      "desc": "S4：年轻人坐在餐桌旁看书",
+      "tags": [
+       "scene"
+      ]
+     },
+     "decision": "pending",
+     "reason": "",
+     "audit": null,
+     "attempts": 0,
+     "image_url": "dsh-resource://file<workspace>/.scratch/p7studio/data/projects/语言认知-pilot-2/outputs/S4.png"
+    }
+   ]
+  }
+ },
+ "audit": {
+  "counts": {
+   "PASS": 4
+  },
+  "rows": [],
+  "stdout": "{\"PASS\": 4}\n{\"scene\": {\"n\": 4, \"mean\": 0.8872500000000001, \"contrast\": 0.6157}}\n<workspace>/.scratch/p7studio/data/projects/语言认知-pilot-2/audit\n"
+ },
+ "state": {
+  "project": "语言认知-pilot-2",
+  "name": "语言认知 Pilot 2",
+  "brief": "语言认知实验刺激图：同一个年轻人在不同阅读场景中看书，黑白铅笔线稿，纯白背景，平静，无文字无水印。",
+  "total": 4,
+  "accepted": 0,
+  "pending": 4,
+  "review": 0,
+  "rejected": 0,
+  "assets": 4,
+  "pilot_approved": false,
+  "variables": {
+   "style": "黑白铅笔线稿，纯白背景",
+   "roles": [
+    "scene"
+   ]
+  },
+  "jobs": [
+   {
+    "id": "S1",
+    "spec": {
+     "id": "S1",
+     "role": "scene",
+     "name": "",
+     "desc": "S1：年轻人坐在窗边扶手椅上看书",
+     "tags": [
+      "scene"
+     ]
+    },
+    "decision": "pending",
+    "reason": "",
+    "audit": {
+     "status": "PASS",
+     "mean": 0.8245,
+     "contrast": 0.851,
+     "findings": ""
+    },
+    "attempts": 0,
+    "image_url": "dsh-resource://file<workspace>/.scratch/p7studio/data/projects/语言认知-pilot-2/outputs/S1.png"
+   },
+   {
+    "id": "S2",
+    "spec": {
+     "id": "S2",
+     "role": "scene",
+     "name": "",
+     "desc": "S2：年轻人坐在书桌前看书",
+     "tags": [
+      "scene"
+     ]
+    },
+    "decision": "pending",
+    "reason": "",
+    "audit": {
+     "status": "PASS",
+     "mean": 0.8847,
+     "contrast": 0.6118,
+     "findings": ""
+    },
+    "attempts": 0,
+    "image_url": "dsh-resource://file<workspace>/.scratch/p7studio/data/projects/语言认知-pilot-2/outputs/S2.png"
+   },
+   {
+    "id": "S3",
+    "spec": {
+     "id": "S3",
+     "role": "scene",
+     "name": "",
+     "desc": "S3：年轻人坐在沙发上看书",
+     "tags": [
+      "scene"
+     ]
+    },
+    "decision": "pending",
+    "reason": "",
+    "audit": {
+     "status": "PASS",
+     "mean": 0.9425,
+     "contrast": 0.2588,
+     "findings": ""
+    },
+    "attempts": 0,
+    "image_url": "dsh-resource://file<workspace>/.scratch/p7studio/data/projects/语言认知-pilot-2/outputs/S3.png"
+   },
+   {
+    "id": "S4",
+    "spec": {
+     "id": "S4",
+     "role": "scene",
+     "name": "",
+     "desc": "S4：年轻人坐在餐桌旁看书",
+     "tags": [
+      "scene"
+     ]
+    },
+    "decision": "pending",
+    "reason": "",
+    "audit": {
+     "status": "PASS",
+     "mean": 0.8898,
+     "contrast": 0.6196,
+     "findings": ""
+    },
+    "attempts": 0,
+    "image_url": "dsh-resource://file<workspace>/.scratch/p7studio/data/projects/语言认知-pilot-2/outputs/S4.png"
+   }
+  ]
+ },
+ "memory": {
+  "global": 8,
+  "project": 2,
+  "context": [
+   {
+    "id": "mem-global-key",
+    "text": "API key 只保存在 Host 内存或用户本机，绝不写入 project、manifest、memory 或提交包。",
+    "kind": "constraint",
+    "source": "product",
+    "created": "2026-12-04T00:00:00Z",
+    "pinned": true,
+    "scope": "global"
+   },
+   {
+    "id": "mem-global-provenance",
+    "text": "每张图保留 prompt/model/hash/decision；无法核对的图不冒充已完成。",
+    "kind": "constraint",
+    "source": "product",
+    "created": "2026-12-04T00:00:00Z",
+    "pinned": true,
+    "scope": "global"
+   },
+   {
+    "id": "mem-global-sameface",
+    "text": "同名同脸视为同一资产；同名重复是设计，不是缺陷。",
+    "kind": "constraint",
+    "source": "product",
+    "created": "2026-12-04T00:00:00Z",
+    "pinned": true,
+    "scope": "global"
+   },
+   {
+    "id": "mem-de478477add9",
+    "text": "风格偏好：黑白铅笔线稿，纯白背景",
+    "kind": "style",
+    "source": "project",
+    "created": "2026-12-04T11:08:55.854Z",
+    "pinned": false,
+    "scope": "global"
+   },
+   {
+    "id": "mem-b2522347539d",
+    "text": "风格偏好：黑白铅笔",
+    "kind": "style",
+    "source": "project",
+    "created": "2026-12-04T10:59:01.807Z",
+    "pinned": false,
+    "scope": "global"
+   },
+   {
+    "id": "mem-8de3af82b6a1",
+    "text": "目标：语言认知实验刺激图：同一个年轻人在不同阅读场景中看书，黑白铅笔线稿，纯白背景，平静，无文字无水印。",
+    "kind": "goal",
+    "source": "goal",
+    "created": "2026-12-04T11:08:55.853Z",
+    "pinned": false,
+    "scope": "project"
+   },
+   {
+    "id": "mem-global-audit",
+    "text": "优先做本地确定性审计（灰度、对比度、白底、底部、bbox、重复、模范图距离），再进入人工判断；审计不消耗 LLM token。",
+    "kind": "preference",
+    "source": "product",
+    "created": "2026-12-04T00:00:00Z",
+    "pinned": false,
+    "scope": "global"
+   },
+   {
+    "id": "mem-59319fcea62d",
+    "text": "生成 4 张，模型 Doubao-Seedream-5.0-Pro",
+    "kind": "note",
+    "source": "generate",
+    "created": "2026-12-04T11:09:44.754Z",
+    "pinned": false,
+    "scope": "project"
+   },
+   {
+    "id": "mem-772c679afd27",
+    "text": "所有图必须纯白背景，不要水印",
+    "kind": "constraint",
+    "source": "user",
+    "created": "2026-12-04T10:50:42.173Z",
+    "pinned": false,
+    "scope": "global"
+   },
+   {
+    "id": "mem-global-goal",
+    "text": "用户目标说明是必填；Excel 和变量表都是可选的，不要先入为主地要求某个实验格式。",
+    "kind": "constraint",
+    "source": "product",
+    "created": "2026-12-04T00:00:00Z",
+    "pinned": false,
+    "scope": "global"
+   }
+  ]
+ }
+}

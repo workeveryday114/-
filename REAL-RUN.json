@@ -1,0 +1,514 @@
+{
+ "brief": "为一项语言认知实验生成四张黑白铅笔场景刺激：同一视觉风格、纯白背景、平静、无文字无水印；用于 pilot 评估生成与审核流程。",
+ "project": "语言认知-pilot",
+ "elapsed": 46,
+ "gen": {
+  "results": [
+   {
+    "id": "S1",
+    "ok": true,
+    "sha256": "389aceeb80dc5b9f318758df1bcf400f188f6455b4d5512629097b2f9beefe86"
+   },
+   {
+    "id": "S2",
+    "ok": true,
+    "sha256": "9f94b17b4de32edc64e66f59f55a1ac9a5f823a97d11f408741dbbe0119a203c"
+   },
+   {
+    "id": "S3",
+    "ok": true,
+    "sha256": "b39b40fca3e6fdfcecda023e580ee08c39ad9641d6a188c22d4192eb6167c58d"
+   },
+   {
+    "id": "S4",
+    "ok": true,
+    "sha256": "ced264f495f02818f08c394c90151d7ba280df6d1f1dc52261325fba487b9afb"
+   }
+  ],
+  "state": {
+   "project": "语言认知-pilot",
+   "name": "语言认知 Pilot",
+   "brief": "为一项语言认知实验生成四张黑白铅笔场景刺激：同一视觉风格、纯白背景、平静、无文字无水印；用于 pilot 评估生成与审核流程。",
+   "total": 4,
+   "accepted": 0,
+   "pending": 4,
+   "review": 0,
+   "rejected": 0,
+   "assets": 4,
+   "pilot_approved": false,
+   "variables": {
+    "style": "黑白铅笔线稿，纯白背景",
+    "roles": [
+     "scene"
+    ]
+   },
+   "jobs": [
+    {
+     "id": "S1",
+     "spec": {
+      "id": "S1",
+      "role": "scene",
+      "name": "",
+      "desc": "为一项语言认知实验生成四张黑白铅笔场景刺激：同一视觉风格、纯白背景、平静、无文字无水印；用于 pilot 评估生成与审核流程。（第 1 张，scene）",
+      "tags": [
+       "scene"
+      ]
+     },
+     "decision": "pending",
+     "reason": "",
+     "audit": null,
+     "attempts": 0,
+     "image_url": "dsh-resource://file<workspace>/.scratch/p7studio/data/projects/语言认知-pilot/outputs/S1.png"
+    },
+    {
+     "id": "S2",
+     "spec": {
+      "id": "S2",
+      "role": "scene",
+      "name": "",
+      "desc": "为一项语言认知实验生成四张黑白铅笔场景刺激：同一视觉风格、纯白背景、平静、无文字无水印；用于 pilot 评估生成与审核流程。（第 2 张，scene）",
+      "tags": [
+       "scene"
+      ]
+     },
+     "decision": "pending",
+     "reason": "",
+     "audit": null,
+     "attempts": 0,
+     "image_url": "dsh-resource://file<workspace>/.scratch/p7studio/data/projects/语言认知-pilot/outputs/S2.png"
+    },
+    {
+     "id": "S3",
+     "spec": {
+      "id": "S3",
+      "role": "scene",
+      "name": "",
+      "desc": "为一项语言认知实验生成四张黑白铅笔场景刺激：同一视觉风格、纯白背景、平静、无文字无水印；用于 pilot 评估生成与审核流程。（第 3 张，scene）",
+      "tags": [
+       "scene"
+      ]
+     },
+     "decision": "pending",
+     "reason": "",
+     "audit": null,
+     "attempts": 0,
+     "image_url": "dsh-resource://file<workspace>/.scratch/p7studio/data/projects/语言认知-pilot/outputs/S3.png"
+    },
+    {
+     "id": "S4",
+     "spec": {
+      "id": "S4",
+      "role": "scene",
+      "name": "",
+      "desc": "为一项语言认知实验生成四张黑白铅笔场景刺激：同一视觉风格、纯白背景、平静、无文字无水印；用于 pilot 评估生成与审核流程。（第 4 张，scene）",
+      "tags": [
+       "scene"
+      ]
+     },
+     "decision": "pending",
+     "reason": "",
+     "audit": null,
+     "attempts": 0,
+     "image_url": "dsh-resource://file<workspace>/.scratch/p7studio/data/projects/语言认知-pilot/outputs/S4.png"
+    }
+   ]
+  }
+ },
+ "audit": {
+  "counts": {
+   "PASS": 3,
+   "WARN": 1
+  },
+  "rows": [
+   {
+    "id": "S2",
+    "role": "scene",
+    "name": "",
+    "width": 1024,
+    "height": 1024,
+    "mean": 0.9665,
+    "std": 0.0807,
+    "contrast": 0.1804,
+    "dark": 0.0066,
+    "border_white": 1,
+    "edge_density": 0.1039,
+    "badge_white": 0.8605,
+    "badge_dark": 0.0099,
+    "bbox_fill": 0.698,
+    "width_fill": 0.9141,
+    "bottom": 0,
+    "ahash": "1111111110111111100011111000000110011001000000011010000111111111",
+    "status": "WARN",
+    "findings": "gray mean outlier z=4.8 (role median 0.934); contrast outlier z=-5.9 (role median 0.351)"
+   }
+  ],
+  "stdout": "{\"PASS\": 3, \"WARN\": 1}\n{\"scene\": {\"n\": 4, \"mean\": 0.9337, \"contrast\": 0.35095}}\n<workspace>/.scratch/p7studio/data/projects/语言认知-pilot/audit\n"
+ },
+ "state": {
+  "project": "语言认知-pilot",
+  "name": "语言认知 Pilot",
+  "brief": "为一项语言认知实验生成四张黑白铅笔场景刺激：同一视觉风格、纯白背景、平静、无文字无水印；用于 pilot 评估生成与审核流程。",
+  "total": 4,
+  "accepted": 0,
+  "pending": 4,
+  "review": 0,
+  "rejected": 0,
+  "assets": 4,
+  "pilot_approved": false,
+  "variables": {
+   "style": "黑白铅笔线稿，纯白背景",
+   "roles": [
+    "scene"
+   ]
+  },
+  "jobs": [
+   {
+    "id": "S1",
+    "spec": {
+     "id": "S1",
+     "role": "scene",
+     "name": "",
+     "desc": "为一项语言认知实验生成四张黑白铅笔场景刺激：同一视觉风格、纯白背景、平静、无文字无水印；用于 pilot 评估生成与审核流程。（第 1 张，scene）",
+     "tags": [
+      "scene"
+     ]
+    },
+    "decision": "pending",
+    "reason": "",
+    "audit": {
+     "status": "PASS",
+     "mean": 0.9268,
+     "contrast": 0.3333,
+     "findings": ""
+    },
+    "attempts": 0,
+    "image_url": "dsh-resource://file<workspace>/.scratch/p7studio/data/projects/语言认知-pilot/outputs/S1.png"
+   },
+   {
+    "id": "S2",
+    "spec": {
+     "id": "S2",
+     "role": "scene",
+     "name": "",
+     "desc": "为一项语言认知实验生成四张黑白铅笔场景刺激：同一视觉风格、纯白背景、平静、无文字无水印；用于 pilot 评估生成与审核流程。（第 2 张，scene）",
+     "tags": [
+      "scene"
+     ]
+    },
+    "decision": "pending",
+    "reason": "",
+    "audit": {
+     "status": "WARN",
+     "mean": 0.9665,
+     "contrast": 0.1804,
+     "findings": "gray mean outlier z=4.8 (role median 0.934); contrast outlier z=-5.9 (role median 0.351)"
+    },
+    "attempts": 0,
+    "image_url": "dsh-resource://file<workspace>/.scratch/p7studio/data/projects/语言认知-pilot/outputs/S2.png"
+   },
+   {
+    "id": "S3",
+    "spec": {
+     "id": "S3",
+     "role": "scene",
+     "name": "",
+     "desc": "为一项语言认知实验生成四张黑白铅笔场景刺激：同一视觉风格、纯白背景、平静、无文字无水印；用于 pilot 评估生成与审核流程。（第 3 张，scene）",
+     "tags": [
+      "scene"
+     ]
+    },
+    "decision": "pending",
+    "reason": "",
+    "audit": {
+     "status": "PASS",
+     "mean": 0.9361,
+     "contrast": 0.3725,
+     "findings": ""
+    },
+    "attempts": 0,
+    "image_url": "dsh-resource://file<workspace>/.scratch/p7studio/data/projects/语言认知-pilot/outputs/S3.png"
+   },
+   {
+    "id": "S4",
+    "spec": {
+     "id": "S4",
+     "role": "scene",
+     "name": "",
+     "desc": "为一项语言认知实验生成四张黑白铅笔场景刺激：同一视觉风格、纯白背景、平静、无文字无水印；用于 pilot 评估生成与审核流程。（第 4 张，scene）",
+     "tags": [
+      "scene"
+     ]
+    },
+    "decision": "pending",
+    "reason": "",
+    "audit": {
+     "status": "PASS",
+     "mean": 0.9313,
+     "contrast": 0.3686,
+     "findings": ""
+    },
+    "attempts": 0,
+    "image_url": "dsh-resource://file<workspace>/.scratch/p7studio/data/projects/语言认知-pilot/outputs/S4.png"
+   }
+  ]
+ },
+ "memory": {
+  "global": 8,
+  "project": 3,
+  "context": [
+   {
+    "id": "mem-global-key",
+    "text": "API key 只保存在 Host 内存或用户本机，绝不写入 project、manifest、memory 或提交包。",
+    "kind": "constraint",
+    "source": "product",
+    "created": "2026-12-04T00:00:00Z",
+    "pinned": true,
+    "scope": "global"
+   },
+   {
+    "id": "mem-global-provenance",
+    "text": "每张图保留 prompt/model/hash/decision；无法核对的图不冒充已完成。",
+    "kind": "constraint",
+    "source": "product",
+    "created": "2026-12-04T00:00:00Z",
+    "pinned": true,
+    "scope": "global"
+   },
+   {
+    "id": "mem-global-sameface",
+    "text": "同名同脸视为同一资产；同名重复是设计，不是缺陷。",
+    "kind": "constraint",
+    "source": "product",
+    "created": "2026-12-04T00:00:00Z",
+    "pinned": true,
+    "scope": "global"
+   },
+   {
+    "id": "mem-de478477add9",
+    "text": "风格偏好：黑白铅笔线稿，纯白背景",
+    "kind": "style",
+    "source": "project",
+    "created": "2026-12-04T11:07:26.556Z",
+    "pinned": false,
+    "scope": "global"
+   },
+   {
+    "id": "mem-b2522347539d",
+    "text": "风格偏好：黑白铅笔",
+    "kind": "style",
+    "source": "project",
+    "created": "2026-12-04T10:59:01.807Z",
+    "pinned": false,
+    "scope": "global"
+   },
+   {
+    "id": "mem-7cabe5b8033b",
+    "text": "目标：为一项语言认知实验生成四张黑白铅笔场景刺激：同一视觉风格、纯白背景、平静、无文字无水印；用于 pilot 评估生成与审核流程。",
+    "kind": "goal",
+    "source": "goal",
+    "created": "2026-12-04T11:07:26.556Z",
+    "pinned": false,
+    "scope": "project"
+   },
+   {
+    "id": "mem-global-audit",
+    "text": "优先做本地确定性审计（灰度、对比度、白底、底部、bbox、重复、模范图距离），再进入人工判断；审计不消耗 LLM token。",
+    "kind": "preference",
+    "source": "product",
+    "created": "2026-12-04T00:00:00Z",
+    "pinned": false,
+    "scope": "global"
+   },
+   {
+    "id": "mem-a024d04fca6f",
+    "text": "审计 WARN：S2:gray mean outlier z=4.8 (role median 0.934); contrast outlier z=-5.9 (role median 0.351)",
+    "kind": "audit",
+    "source": "audit",
+    "created": "2026-12-04T11:08:13.150Z",
+    "pinned": false,
+    "scope": "project"
+   },
+   {
+    "id": "mem-59319fcea62d",
+    "text": "生成 4 张，模型 Doubao-Seedream-5.0-Pro",
+    "kind": "note",
+    "source": "generate",
+    "created": "2026-12-04T11:08:12.815Z",
+    "pinned": false,
+    "scope": "project"
+   },
+   {
+    "id": "mem-772c679afd27",
+    "text": "所有图必须纯白背景，不要水印",
+    "kind": "constraint",
+    "source": "user",
+    "created": "2026-12-04T10:50:42.173Z",
+    "pinned": false,
+    "scope": "global"
+   },
+   {
+    "id": "mem-global-goal",
+    "text": "用户目标说明是必填；Excel 和变量表都是可选的，不要先入为主地要求某个实验格式。",
+    "kind": "constraint",
+    "source": "product",
+    "created": "2026-12-04T00:00:00Z",
+    "pinned": false,
+    "scope": "global"
+   }
+  ]
+ },
+ "manifest": {
+  "project": "语言认知-pilot",
+  "name": "语言认知 Pilot",
+  "brief": "为一项语言认知实验生成四张黑白铅笔场景刺激：同一视觉风格、纯白背景、平静、无文字无水印；用于 pilot 评估生成与审核流程。",
+  "exportedAt": "2026-12-04T11:08:13.151Z",
+  "images": [
+   {
+    "id": "S1",
+    "role": "scene",
+    "name": "",
+    "desc": "为一项语言认知实验生成四张黑白铅笔场景刺激：同一视觉风格、纯白背景、平静、无文字无水印；用于 pilot 评估生成与审核流程。（第 1 张，scene）",
+    "tags": [
+     "scene"
+    ],
+    "decision": "pending",
+    "reason": "",
+    "attempts": 0,
+    "sha256": ""
+   },
+   {
+    "id": "S2",
+    "role": "scene",
+    "name": "",
+    "desc": "为一项语言认知实验生成四张黑白铅笔场景刺激：同一视觉风格、纯白背景、平静、无文字无水印；用于 pilot 评估生成与审核流程。（第 2 张，scene）",
+    "tags": [
+     "scene"
+    ],
+    "decision": "pending",
+    "reason": "",
+    "attempts": 0,
+    "sha256": ""
+   },
+   {
+    "id": "S3",
+    "role": "scene",
+    "name": "",
+    "desc": "为一项语言认知实验生成四张黑白铅笔场景刺激：同一视觉风格、纯白背景、平静、无文字无水印；用于 pilot 评估生成与审核流程。（第 3 张，scene）",
+    "tags": [
+     "scene"
+    ],
+    "decision": "pending",
+    "reason": "",
+    "attempts": 0,
+    "sha256": ""
+   },
+   {
+    "id": "S4",
+    "role": "scene",
+    "name": "",
+    "desc": "为一项语言认知实验生成四张黑白铅笔场景刺激：同一视觉风格、纯白背景、平静、无文字无水印；用于 pilot 评估生成与审核流程。（第 4 张，scene）",
+    "tags": [
+     "scene"
+    ],
+    "decision": "pending",
+    "reason": "",
+    "attempts": 0,
+    "sha256": ""
+   }
+  ],
+  "memory": {
+   "global": [
+    {
+     "id": "mem-global-key",
+     "text": "API key 只保存在 Host 内存或用户本机，绝不写入 project、manifest、memory 或提交包。",
+     "kind": "constraint",
+     "source": "product",
+     "created": "2026-12-04T00:00:00Z",
+     "pinned": true
+    },
+    {
+     "id": "mem-global-provenance",
+     "text": "每张图保留 prompt/model/hash/decision；无法核对的图不冒充已完成。",
+     "kind": "constraint",
+     "source": "product",
+     "created": "2026-12-04T00:00:00Z",
+     "pinned": true
+    },
+    {
+     "id": "mem-global-sameface",
+     "text": "同名同脸视为同一资产；同名重复是设计，不是缺陷。",
+     "kind": "constraint",
+     "source": "product",
+     "created": "2026-12-04T00:00:00Z",
+     "pinned": true
+    },
+    {
+     "id": "mem-global-audit",
+     "text": "优先做本地确定性审计（灰度、对比度、白底、底部、bbox、重复、模范图距离），再进入人工判断；审计不消耗 LLM token。",
+     "kind": "preference",
+     "source": "product",
+     "created": "2026-12-04T00:00:00Z",
+     "pinned": false
+    },
+    {
+     "id": "mem-global-goal",
+     "text": "用户目标说明是必填；Excel 和变量表都是可选的，不要先入为主地要求某个实验格式。",
+     "kind": "constraint",
+     "source": "product",
+     "created": "2026-12-04T00:00:00Z",
+     "pinned": false
+    },
+    {
+     "id": "mem-b2522347539d",
+     "text": "风格偏好：黑白铅笔",
+     "kind": "style",
+     "source": "project",
+     "created": "2026-12-04T10:59:01.807Z",
+     "pinned": false
+    },
+    {
+     "id": "mem-772c679afd27",
+     "text": "所有图必须纯白背景，不要水印",
+     "kind": "constraint",
+     "source": "user",
+     "created": "2026-12-04T10:50:42.173Z",
+     "pinned": false
+    },
+    {
+     "id": "mem-de478477add9",
+     "text": "风格偏好：黑白铅笔线稿，纯白背景",
+     "kind": "style",
+     "source": "project",
+     "created": "2026-12-04T11:07:26.556Z",
+     "pinned": false
+    }
+   ],
+   "project": [
+    {
+     "id": "mem-7cabe5b8033b",
+     "text": "目标：为一项语言认知实验生成四张黑白铅笔场景刺激：同一视觉风格、纯白背景、平静、无文字无水印；用于 pilot 评估生成与审核流程。",
+     "kind": "goal",
+     "source": "goal",
+     "created": "2026-12-04T11:07:26.556Z",
+     "pinned": false
+    },
+    {
+     "id": "mem-59319fcea62d",
+     "text": "生成 4 张，模型 Doubao-Seedream-5.0-Pro",
+     "kind": "note",
+     "source": "generate",
+     "created": "2026-12-04T11:08:12.815Z",
+     "pinned": false
+    },
+    {
+     "id": "mem-a024d04fca6f",
+     "text": "审计 WARN：S2:gray mean outlier z=4.8 (role median 0.934); contrast outlier z=-5.9 (role median 0.351)",
+     "kind": "audit",
+     "source": "audit",
+     "created": "2026-12-04T11:08:13.150Z",
+     "pinned": false
+    }
+   ]
+  }
+ }
+}
