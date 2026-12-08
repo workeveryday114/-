@@ -1,0 +1,19 @@
+# 运行产物与本地数据
+data/
+out/
+*.bak-*
+*.log
+
+# 依赖与缓存
+node_modules/
+__pycache__/
+*.pyc
+.venv/
+
+# 凭据（绝不能进仓库）
+.env
+*.env
+*.token
+*.key
+.credentials/
+.secrets/

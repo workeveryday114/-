@@ -1,0 +1,34 @@
+{
+ "name": "dsh-stimulus-control",
+ "version": "0.1.9",
+ "private": true,
+ "type": "module",
+ "description": "Native DSH sidebar for controlled image-stimulus experiments: Excel import, user-provided image API, pilot gate, deterministic audit.",
+ "exports": {
+  ".": "./index.js",
+  "./client": "./client.js",
+  "./package.json": "./package.json"
+ },
+ "dsh": {
+  "bundle": {
+   "patch": "./cordis.patch.yml"
+  },
+  "client": {
+   "platform": "web",
+   "immediately": true,
+   "inject": [
+    "@deepseek-ai/dsh-client-ui-sidebar-right",
+    "@deepseek-ai/dsh-client-ui-session",
+    "@deepseek-ai/dsh-api-remotes"
+   ]
+  }
+ },
+ "peerDependencies": {
+  "@deepseek-ai/cordis": "~4.0.4 || 4.1.0",
+  "@deepseek-ai/dsh-tools": "^0.2.0-rc.2 || ^0.2.1-rc.2 || 0.2.2-rc.5",
+  "@deepseek-ai/dsh-typert-protocol": "^0.2.0-rc.2 || ^0.2.1-rc.2 || 0.2.2-rc.5"
+ },
+ "dependencies": {
+  "zod": "^4.4.3"
+ }
+}

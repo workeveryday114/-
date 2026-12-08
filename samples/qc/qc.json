@@ -1,0 +1,218 @@
+[
+ {
+  "id": "G1-1",
+  "role": "person",
+  "name": "约翰",
+  "status": "accept",
+  "reasons": "",
+  "valid": true,
+  "width": 1024,
+  "height": 1024,
+  "white_border": 0.9963,
+  "bbox": [
+   39,
+   54,
+   966,
+   970
+  ],
+  "fill": 0.107,
+  "width_fill": 0.9434,
+  "bottom_fill": 0.0423,
+  "bbox_fill": 0.8936,
+  "corner_gray": [
+   0.0,
+   0.0,
+   0.1384,
+   0.1139
+  ]
+ },
+ {
+  "id": "G1-2",
+  "role": "person",
+  "name": "玛丽",
+  "status": "review",
+  "reasons": "body fades before bottom",
+  "valid": true,
+  "width": 1024,
+  "height": 1024,
+  "white_border": 1.0,
+  "bbox": [
+   127,
+   62,
+   799,
+   936
+  ],
+  "fill": 0.1666,
+  "width_fill": 0.7803,
+  "bottom_fill": 0.0059,
+  "bbox_fill": 0.7132,
+  "corner_gray": [
+   0.0,
+   0.0,
+   0.0926,
+   0.0741
+  ]
+ },
+ {
+  "id": "G1-3",
+  "role": "scene",
+  "name": "京都",
+  "status": "accept",
+  "reasons": "",
+  "valid": true,
+  "width": 1024,
+  "height": 1024,
+  "white_border": 1.0,
+  "bbox": [
+   29,
+   36,
+   960,
+   954
+  ],
+  "fill": 0.2601,
+  "width_fill": 0.9375,
+  "bottom_fill": 0.0275,
+  "bbox_fill": 0.8734,
+  "corner_gray": [
+   0.0268,
+   0.1606,
+   0.2027,
+   0.1863
+  ]
+ },
+ {
+  "id": "G1-4",
+  "role": "object",
+  "name": "樱花",
+  "status": "accept",
+  "reasons": "",
+  "valid": true,
+  "width": 1024,
+  "height": 1024,
+  "white_border": 0.9834,
+  "bbox": [
+   48,
+   0,
+   968,
+   925
+  ],
+  "fill": 0.0588,
+  "width_fill": 0.9453,
+  "bottom_fill": 0.0,
+  "bbox_fill": 0.8539,
+  "corner_gray": [
+   0.0797,
+   0.1539,
+   0.0161,
+   0.0053
+  ]
+ },
+ {
+  "id": "G10-1",
+  "role": "person",
+  "name": "王亮",
+  "status": "accept",
+  "reasons": "",
+  "valid": true,
+  "width": 1024,
+  "height": 1024,
+  "white_border": 0.988,
+  "bbox": [
+   61,
+   61,
+   902,
+   963
+  ],
+  "fill": 0.1306,
+  "width_fill": 0.8809,
+  "bottom_fill": 0.0417,
+  "bbox_fill": 0.8284,
+  "corner_gray": [
+   0.0,
+   0.0,
+   0.1908,
+   0.1227
+  ]
+ },
+ {
+  "id": "G10-2",
+  "role": "person",
+  "name": "小雨",
+  "status": "accept",
+  "reasons": "",
+  "valid": true,
+  "width": 1024,
+  "height": 1024,
+  "white_border": 0.9741,
+  "bbox": [
+   93,
+   11,
+   873,
+   1013
+  ],
+  "fill": 0.1719,
+  "width_fill": 0.8525,
+  "bottom_fill": 0.0841,
+  "bbox_fill": 0.8434,
+  "corner_gray": [
+   0.0,
+   0.0,
+   0.2049,
+   0.2196
+  ]
+ },
+ {
+  "id": "G10-3",
+  "role": "scene",
+  "name": "站台",
+  "status": "accept",
+  "reasons": "",
+  "valid": true,
+  "width": 1024,
+  "height": 1024,
+  "white_border": 0.9988,
+  "bbox": [
+   0,
+   147,
+   1007,
+   786
+  ],
+  "fill": 0.1446,
+  "width_fill": 0.9834,
+  "bottom_fill": 0.0,
+  "bbox_fill": 0.7548,
+  "corner_gray": [
+   0.009,
+   0.0221,
+   0.0391,
+   0.1601
+  ]
+ },
+ {
+  "id": "G10-4",
+  "role": "object",
+  "name": "长城",
+  "status": "accept",
+  "reasons": "",
+  "valid": true,
+  "width": 1024,
+  "height": 1024,
+  "white_border": 1.0,
+  "bbox": [
+   28,
+   176,
+   965,
+   747
+  ],
+  "fill": 0.1163,
+  "width_fill": 0.9424,
+  "bottom_fill": 0.0,
+  "bbox_fill": 0.6875,
+  "corner_gray": [
+   0.002,
+   0.0038,
+   0.114,
+   0.0023
+  ]
+ }
+]

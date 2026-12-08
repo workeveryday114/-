@@ -1,0 +1,14 @@
+{
+  "project": "VWP eye-tracking stimuli (pilot 2 items)",
+  "style": "B&W pencil sketch, white background, no watermark",
+  "images": [
+    {"id": "G1-1", "role": "person", "name": "约翰", "foreign": true, "badge": true, "desc": "a young Caucasian man with Western facial features, deep-set eyes and a prominent nose bridge, short neat brown hair, wearing a collared dress shirt", "tags": ["person", "western", "male", "shirt"]},
+    {"id": "G1-2", "role": "person", "name": "玛丽", "foreign": true, "badge": true, "desc": "a young Caucasian woman with Western facial features, deep-set eyes and a high nose bridge, wavy light brown hair, wearing a simple round-collar top", "tags": ["person", "western", "female", "round-collar"]},
+    {"id": "G1-3", "role": "scene", "name": "京都", "desc": "a Japanese Kyoto street scene with a torii gate and old wooden machiya houses", "tags": ["scene", "japan", "street"]},
+    {"id": "G1-4", "role": "object", "name": "樱花", "desc": "cherry blossom branches in bloom", "tags": ["object", "flower", "distractor"]},
+    {"id": "G10-1", "role": "person", "name": "王亮", "foreign": false, "badge": true, "desc": "a young Chinese man with short black hair with bangs, wearing a hooded sweatshirt", "tags": ["person", "chinese", "male", "hoodie"]},
+    {"id": "G10-2", "role": "person", "name": "小雨", "foreign": false, "badge": true, "desc": "a young Chinese woman with an oval face, long hair in a high ponytail, thin rectangular glasses, wearing a V-neck knit sweater, small round earrings", "tags": ["person", "chinese", "female", "ponytail", "glasses"]},
+    {"id": "G10-3", "role": "scene", "name": "站台", "desc": "a train at a station platform", "tags": ["scene", "station", "train"]},
+    {"id": "G10-4", "role": "object", "name": "长城", "desc": "the Great Wall of China stretching across mountains", "tags": ["object", "landmark", "distractor"]}
+  ]
+}
