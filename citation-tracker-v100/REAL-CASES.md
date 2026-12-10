@@ -24,8 +24,10 @@
 | PRISMA 系统综述 | 2 份 PubMed XML + 1 份 NCBI BioC XML | 140 | 70 | 71 | 3/3 | complete |
 | AlphaFold 生物 | Europe PMC 65 条 reference + 20 条 citation 留存响应 | 101 | 85 | 85 | 6/6 | partial |
 | AlphaFold JATS | Europe PMC `PMC8371605` fullTextXML（JATS 1.4） | 84 | 84 | 84 | 5/5 | complete |
+| PLOS HTML | PLOS ONE 出版方 HTML，Highwire reference meta | 30 | 30 | 30 | 4/4 | complete |
+| arXiv RAG | arXiv 2005.11401 born-digital PDF，无标题旁 DOI | 67 | 67 | 67 | 4/4 | complete |
 
-原始 16/16 抽查仍通过；新增 AlphaFold EPMC 6/6 与 JATS 5/5，共 27/27。所有回放 audit blocking = 0；当前版本五组 audit warning 均为 0。
+原始 16/16 抽查仍通过；新增 AlphaFold EPMC 6/6、JATS 5/5、PLOS HTML 4/4、arXiv 4/4，共 35/35。所有回放 audit blocking = 0；当前版本七组 audit warning 均为 0。
 
 ## 各案例要点
 
@@ -73,6 +75,19 @@
 - 同一论文的 Europe PMC `PMC8371605` fullTextXML，JATS 1.4，84 条 reference edges、84 条一跳路径、84 个候选；状态 complete，audit 0。
 - 验证种子、直接 F1000Research 引用和全部直接目标候选覆盖。
 - 来源：[Europe PMC JATS](https://europepmc.org/articles/PMC8371605)。
+
+### PLOS HTML
+
+- PLOS ONE 文章 `10.1371/journal.pone.0281234` 的留存 HTML。
+- `citation_reference` 的 Highwire 字段被正确拆分为 title/author/venue/year/DOI，修复 `citation_title=` 前缀污染。
+- 30 条引用边、30 条路径、30 个候选；complete；audit 0。
+- 来源：[PLOS ONE](https://doi.org/10.1371/journal.pone.0281234)。
+
+### arXiv RAG
+
+- arXiv 2005.11401，出生数字化 PDF；标题旁无 DOI。
+- PDF 首部 arXiv id 解析为 seed；标题/作者/年份核对；67 条引用边、67 条路径、67 个候选；complete；audit 0。
+- 来源：[arXiv 2005.11401](https://arxiv.org/abs/2005.11401)。
 
 ## 复现
 

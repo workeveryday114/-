@@ -196,7 +196,7 @@ citation-tracker/
 
 ## F. 测试清单
 
-`tests/test_citation_tracker.py` 共 37 个测试：
+`tests/test_citation_tracker.py` 共 38 个测试：
 
 1. `test_reference_and_citation_direction` — 方向；
 2. `test_two_hop_path_is_not_reported_as_direct` — 两跳且不冒充直接；
@@ -234,4 +234,5 @@ citation-tracker/
 34. 验证直接邻居进入候选且保留直接路径。
 35. 验证超链接注释还原 PDF 中的 DOI；
 36. `test_bioc_xml_reference_and_ids` — NCBI BioC REF passage 与 DOI；
-37. `test_epmc_backward_hit_count_creates_complete_window` — EPMC backward 窗口。
+37. `test_epmc_backward_hit_count_creates_complete_window` — EPMC backward 窗口；
+38. `test_highwire_citation_reference_metadata_is_split` — 出版商 Highwire 字段。

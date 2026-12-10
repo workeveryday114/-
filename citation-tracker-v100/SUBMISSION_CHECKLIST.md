@@ -51,7 +51,7 @@
 
 ## 6. 审计与测试
 
-- [ ] `python3 -m unittest discover -s tests -v` 全部通过（当前 37 个）。
+- [ ] `python3 -m unittest discover -s tests -v` 全部通过（当前 38 个）。
 - [ ] `python3 validation/simulate_citation_cases.py --out /tmp/citation-sim` 20 个模拟案例通过。
 - [ ] 对示例运行 `run_case.py` 后 `evidence-audit.json` 无 blocking。
 - [ ] 对结果运行 `audit.py`，blocking 为 0；warning 已阅读。

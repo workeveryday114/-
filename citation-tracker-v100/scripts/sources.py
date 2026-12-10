@@ -401,6 +401,45 @@ def _stub_from_hint(material, hint, *, locator, pointer, provider, evidence):
     return index
 
 
+def _citation_meta_hint(text):
+    """Parse Highwire/PRISM `citation_title=...;citation_author=...` content."""
+    values = {}
+    for part in re.split(r"[;]\s*", plain(text)):
+        if "=" not in part:
+            continue
+        key, value = part.split("=", 1)
+        key = plain(key).casefold()
+        if key.startswith("citation_"):
+            key = key[len("citation_"):]
+        values.setdefault(key, []).append(plain(value))
+    if not values:
+        return {}
+    hint = {
+        "doi": doi(_first_value(values, "doi")),
+        "pmid": pmid(_first_value(values, "pmid")),
+        "pmcid": pmcid(_first_value(values, "pmcid")),
+        "title": _first_value(values, "title"),
+        "authors": [item for item in values.get("author", []) if item],
+        "year": extract_year(_first_value(values, "publication_date", "year", "date")),
+        "venue": _first_value(values, "journal_title", "journal", "conference_title"),
+        "volume": _first_value(values, "volume"),
+        "issue": _first_value(values, "issue", "number"),
+        "pages": _first_value(values, "firstpage", "first_page"),
+    }
+    last_page = _first_value(values, "lastpage", "last_page")
+    if last_page and hint["pages"] and last_page != hint["pages"]:
+        hint["pages"] += "-" + last_page
+    return hint
+
+
+def _first_value(values, *keys):
+    for key in keys:
+        for value in values.get(key, []):
+            if plain(value):
+                return plain(value)
+    return ""
+
+
 def _parse_reference_hint(entry):
     """Extract identifiers from a mixed/unstructured reference string.
 
@@ -2354,7 +2393,9 @@ def parse_html(material):
         material["directions"]["backward"] = True
         for index, reference in enumerate(refs):
             locator = f"meta[name=citation_reference][{index}]"
-            hint = _parse_reference_hint(reference)
+            hint = _citation_meta_hint(reference)
+            if not hint:
+                hint = _parse_reference_hint(reference)
             target = _stub_from_hint(material, hint, locator=locator, pointer=locator,
                                      provider=material["provider"], evidence=reference)
             dedupe = (hint.get("doi") or normalized_title(hint.get("title")), hint.get("year"))

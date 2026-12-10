@@ -34,6 +34,7 @@ citation-tracker/
 ├── SIMULATED-CASES.md           # 20 个模拟案例、实际输出与修复记录
 ├── REAL-CASES.md                # 公开真实论文回放（非官方固定案例）
 ├── CHANGELOG.md                 # 版本与评分/修复记录
+├── EVALUATION.md                # 五个评分维度的证据对照
 ├── GITHUB_URL.txt               # 匿名可打开的公开仓库链接
 ├── SUBMISSION_CHECKLIST.md      # 提交前检查
 ├── examples/
@@ -54,10 +55,10 @@ citation-tracker/
 ├── validation/
 │   └── simulate_citation_cases.py     # 20 个模拟案例生成/断言脚本
 └── tests/
-    └── test_citation_tracker.py # 37 个离线回归测试
+    └── test_citation_tracker.py # 38 个离线回归测试
 ```
 
-资源统计（当前候选包）：26 个文件，文本总量远低于 2MB；每个文件小于 500KB；无 symlink。
+资源统计（当前候选包）：27 个文件，文本总量远低于 2MB；每个文件小于 500KB；无 symlink。
 
 ---
 
@@ -407,7 +408,7 @@ cd citation-tracker
 python3 -m unittest discover -s tests -v
 ```
 
-当前 37 个测试，覆盖要求中的：
+当前 38 个测试，覆盖要求中的：
 
 1. 方向（reference/citation）；
 2. 两跳路径且不冒充直接引用；
@@ -445,7 +446,8 @@ python3 -m unittest discover -s tests -v
 34. 大于 80 条的直接引文全部进入候选；
 35. PDF 超链接注释复原换行处的 DOI；
 36. NCBI BioC XML 的 REF passage 与 DOI 作用域；
-37. Europe PMC referenceList 的 hitCount 生成完整 backward 窗口。
+37. Europe PMC referenceList 的 hitCount 生成完整 backward 窗口；
+38. 出版商 `citation_reference` Highwire 字段拆分。
 
 测试全部使用 `10.5555/...` 合成标识，不使用平台固定案例。20 个端到端模拟案例见 [SIMULATED-CASES.md](SIMULATED-CASES.md)，运行脚本为 [validation/simulate_citation_cases.py](validation/simulate_citation_cases.py)。
 
@@ -460,8 +462,10 @@ python3 -m unittest discover -s tests -v
 | PRISMA 系统综述报告规范，PubMed XML 与 BioC | 1/3 项抽查，无 DOI 记录错误连接两个 DOI 簇 | 3/3 项抽查，精确 DOI 都可回查；BioC 已解析，状态 complete |
 | AlphaFold / Europe PMC，65 refs + 20 citations | 新增公开回放 | 6/6 抽查，65/65 后向窗口，36,277 前向样本明确 partial |
 | AlphaFold / Europe PMC JATS，84 refs | 新增公开回放 | 5/5 抽查，84 条引用边/84 个候选，complete |
+| PLOS ONE 出版方 HTML，30 refs | 新增公开回放 | 4/4 抽查，30 条引用边/30 个候选，complete |
+| arXiv RAG，67 refs | 新增公开回放 | 4/4 抽查，67 条引用边/67 个候选，complete |
 
-原始 16 项抽查仍全部通过；加上 AlphaFold EPMC 6/6 与 JATS 5/5，共 27/27 项。详细材料、来源与复跑方式见 [REAL-CASES.md](REAL-CASES.md)。PDF 处理借鉴书目抽取与身份匹配分离的做法，在留存语料中解析身份并保留书目原文和证据坐标。验证材料可从原始来源重建。 [LIGO 研究论文](https://doi.org/10.1103/PhysRevLett.116.061102) · [Reading Subtext](https://aclanthology.org/2024.tacl-1.71/) · [施引论文](https://aclanthology.org/2025.acl-short.29/) · [PRISMA 2020](https://www.bmj.com/content/372/bmj.n71) · [GROBID 书目抽取说明](https://grobid.readthedocs.io/en/latest/Grobid-service/)
+原始 16 项抽查仍全部通过；加上 AlphaFold EPMC 6/6、JATS 5/5、PLOS HTML 4/4、arXiv 4/4，共 35/35 项。详细材料、来源与复跑方式见 [REAL-CASES.md](REAL-CASES.md)。PDF 处理借鉴书目抽取与身份匹配分离的做法，在留存语料中解析身份并保留书目原文和证据坐标。验证材料可从原始来源重建。 [LIGO 研究论文](https://doi.org/10.1103/PhysRevLett.116.061102) · [Reading Subtext](https://aclanthology.org/2024.tacl-1.71/) · [施引论文](https://aclanthology.org/2025.acl-short.29/) · [PRISMA 2020](https://www.bmj.com/content/372/bmj.n71) · [GROBID 书目抽取说明](https://grobid.readthedocs.io/en/latest/Grobid-service/)
 
 ---
 

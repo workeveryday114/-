@@ -666,6 +666,19 @@ class EuropePmcWindowTests(CitationCase):
         self.assertEqual(payload["status"], "complete")
 
 
+
+    def test_highwire_citation_reference_metadata_is_split(self):
+        html = """<html><head>
+<meta name="citation_title" content="Seed">
+<meta name="citation_doi" content="10.5555/seed.hw">
+<meta name="citation_reference" content="citation_title=Referenced study.;citation_author=Doe A.;citation_journal_title=J Test;citation_publication_date=2018;citation_doi=10.5555/ref.hw">
+</head></html>"""
+        self.write("seed.html", html)
+        material = sources.read_source(self.materials / "seed.html")
+        self.assertEqual(material["records"][1]["title"], "Referenced study.")
+        self.assertEqual(material["records"][1]["doi"], "10.5555/ref.hw")
+        self.assertEqual(material["records"][1]["authors"], ["Doe A."])
+
 class InputAndResourceTests(CitationCase):
     def test_no_seed_auto_selection_is_flagged(self):
         paths = [
