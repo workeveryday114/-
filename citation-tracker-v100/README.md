@@ -54,7 +54,7 @@ citation-tracker/
 ├── validation/
 │   └── simulate_citation_cases.py     # 20 个模拟案例生成/断言脚本
 └── tests/
-    └── test_citation_tracker.py # 36 个离线回归测试
+    └── test_citation_tracker.py # 37 个离线回归测试
 ```
 
 资源统计（当前候选包）：26 个文件，文本总量远低于 2MB；每个文件小于 500KB；无 symlink。
@@ -407,7 +407,7 @@ cd citation-tracker
 python3 -m unittest discover -s tests -v
 ```
 
-当前 36 个测试，覆盖要求中的：
+当前 37 个测试，覆盖要求中的：
 
 1. 方向（reference/citation）；
 2. 两跳路径且不冒充直接引用；
@@ -444,7 +444,8 @@ python3 -m unittest discover -s tests -v
 33. 无 DOI 记录无法桥接两个已知 DOI；
 34. 大于 80 条的直接引文全部进入候选；
 35. PDF 超链接注释复原换行处的 DOI；
-36. NCBI BioC XML 的 REF passage 与 DOI 作用域。
+36. NCBI BioC XML 的 REF passage 与 DOI 作用域；
+37. Europe PMC referenceList 的 hitCount 生成完整 backward 窗口。
 
 测试全部使用 `10.5555/...` 合成标识，不使用平台固定案例。20 个端到端模拟案例见 [SIMULATED-CASES.md](SIMULATED-CASES.md)，运行脚本为 [validation/simulate_citation_cases.py](validation/simulate_citation_cases.py)。
 

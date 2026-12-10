@@ -248,5 +248,5 @@ Crossref/PDF 的 `unstructured` 引用常只有 `PMID: ...`/`PMCID: ...`。旧�
 ## 仍存在的限制
 
 - OCR 依赖本机后端；三者都不可用时才记 `ocr_unavailable`，不伪造内容；
-- 没有任何公开 GitHub 链接，因此 `GITHUB_URL.txt` 与 +5 附加分仍未解决；
+- 公开 GitHub 链接已写入 `GITHUB_URL.txt`，平台附加分仍待正式提交验证；
 - 20 个案例是合成验证，不代表平台固定案例得分；正式效果仍以平台 3 案例评分为准。

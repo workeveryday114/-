@@ -8,7 +8,7 @@
 - 修复 related basis 的 evidence 使用实际作者/字段值，真实回放 audit warning 从 29/14/262 降为 0/0/0。
 - 真实回放：PRISMA 的 BioC 覆盖缺口关闭，状态由 partial 变为 complete；LIGO/ACL 抽查保持 10/10、3/3。
 - 新增 AlphaFold/Europe PMC 公开回放 6/6（65 refs 完整、36,277 citations 样本明确 partial）与 JATS 5/5（84 refs，complete）。
-- 回归：36 个单测、20 个模拟案例、27 条真实抽查通过。
+- 回归：37 个单测、20 个模拟案例、27 条真实抽查通过。
 - 公开只读仓库：`https://github.com/workeveryday114/-/tree/main/citation-tracker-v100`（`GITHUB_URL.txt` 第一行）。
 
 ## 2026-12-10 — scored baseline
