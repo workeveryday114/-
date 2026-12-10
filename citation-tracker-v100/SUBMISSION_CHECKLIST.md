@@ -1,6 +1,6 @@
 # 提交前检查
 
-> 本文件是候选包的自查清单，不是平台正式评分结果。当前目录没有 `GITHUB_URL.txt`，因为还没有确认真实公开仓库链接；提交前再创建，避免把占位符或无效链接提交上去。
+> 本文件是候选包的自查清单，不是平台正式评分结果。当前包已写入真实公开链接 `https://github.com/workeveryday114/-/tree/main/citation-tracker-v100`。
 
 ## 1. 题目与身份
 
@@ -73,14 +73,15 @@
 - [ ] 没有 symlink。
 - [ ] 没有 `__pycache__`、临时结果、绝对路径日志、个人凭据。
 - [ ] 没有 `.gitignore`、`.DS_Store` 等不受支持的隐藏文件（Playground 会按 Skill resource 预检拒绝）。
+- [x] `GITHUB_URL.txt` 第一行是匿名可打开的公开仓库链接（当前为 `https://github.com/workeveryday114/-/tree/main/citation-tracker-v100`）。
 - [ ] `examples/` 明确标注合成示例，不冒充正式案例。
 
 ## 8. GitHub 链接（提交前最后一步）
 
 - [ ] 在公开 GitHub 仓库/目录中放入本包（或本题所在子目录）。
 - [ ] 用未登录浏览器打开链接，确认无需登录可见。
-- [ ] 在提交目录根路径创建 `GITHUB_URL.txt`，**第一行**是公开可访问链接；如需指定文件，第二行写相对路径。
-- [ ] `GITHUB_URL.txt` 不写占位符、不写私有仓库、不写会失效的临时链接。
+- [x] 在提交目录根路径创建 `GITHUB_URL.txt`，**第一行**是公开可访问链接；如需指定文件，第二行写相对路径。
+- [x] `GITHUB_URL.txt` 不写占位符、不写私有仓库、不写会失效的临时链接。
 
 示例：
 

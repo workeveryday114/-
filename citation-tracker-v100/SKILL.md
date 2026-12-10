@@ -26,3 +26,5 @@ description: 从种子论文追踪参考文献、施引论文、两跳引文路�
 - `complete` 适用于已完成的留存语料任务。`partial` 保留没有覆盖的方向、材料解析失败和断边。明确的零条记录与未知覆盖分开。只在材料支持时报告边、语境或版本归属。
 
 本地示例、依赖、结果字段和常见异常见 [README.md](README.md)。算法细节见 [DESIGN.md](DESIGN.md)。样例限用于验证调用。
+
+公开只读仓库：`https://github.com/workeveryday114/-/tree/main/citation-tracker-v100`。

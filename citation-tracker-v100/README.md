@@ -34,7 +34,8 @@ citation-tracker/
 ├── SIMULATED-CASES.md           # 20 个模拟案例、实际输出与修复记录
 ├── REAL-CASES.md                # 公开真实论文回放（非官方固定案例）
 ├── CHANGELOG.md                 # 版本与评分/修复记录
-├── SUBMISSION_CHECKLIST.md      # 提交前检查（含 GITHUB_URL.txt 项）
+├── GITHUB_URL.txt               # 匿名可打开的公开仓库链接
+├── SUBMISSION_CHECKLIST.md      # 提交前检查
 ├── examples/
 │   ├── README.md                # 合成示例说明与调用方式
 │   ├── case.json                # 合成案例
@@ -56,7 +57,7 @@ citation-tracker/
     └── test_citation_tracker.py # 36 个离线回归测试
 ```
 
-资源统计（当前候选包）：约 25 个文件，文本总量远低于 2MB；每个文件小于 500KB；无 symlink。
+资源统计（当前候选包）：26 个文件，文本总量远低于 2MB；每个文件小于 500KB；无 symlink。
 
 ---
 
@@ -497,7 +498,19 @@ python3 -m unittest discover -s tests -v
 
 ---
 
-## 11. 维护
+## 11. 公开仓库
+
+公开只读仓库（匿名可打开）：
+
+```text
+https://github.com/workeveryday114/-/tree/main/citation-tracker-v100
+```
+
+`GITHUB_URL.txt` 第一行保存同一链接。仓库内容是 `citation-tracker/` 的完整副本，不包含平台固定案例或正式答案。
+
+---
+
+## 12. 维护
 
 - 新增材料格式：在 `scripts/sources.py` 增加 `parse_*` 并在 `read_source` 分派；
 - 新增身份规则：在 `scripts/identity.py` 的 `build_works`/`same_work_pair` 增加，并补测试；
