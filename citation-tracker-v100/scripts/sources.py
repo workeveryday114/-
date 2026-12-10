@@ -435,7 +435,9 @@ def _citation_meta_hint(text):
 
 def _first_value(values, *keys):
     for key in keys:
-        for value in values.get(key, []):
+        raw = values.get(key, [])
+        items = [raw] if isinstance(raw, (str, int, float)) else raw
+        for value in items:
             if plain(value):
                 return plain(value)
     return ""
@@ -1460,6 +1462,10 @@ def parse_json(material):
         if isinstance(message, dict) and any(key in message for key in ("DOI", "reference", "reference-count", "title")):
             parse_crossref(material)
             return
+        if isinstance(data.get("documents"), list) and any(
+                isinstance(item, dict) and isinstance(item.get("passages"), list) for item in data["documents"]):
+            parse_bioc_json(material)
+            return
         if (("paperId" in data or "externalIds" in data)
                 and ("references" in data or "citations" in data)):
             parse_semantic_scholar(material)
@@ -2074,6 +2080,118 @@ def parse_bioc(material):
         else:
             material["notes"].append({"kind": "no_reference_list", "work": doi_value or title,
                                       "locator": _xml_path(document, material)})
+
+
+def _bioc_json_value(value):
+    if isinstance(value, dict):
+        return plain(value.get("value") or value.get("text") or "")
+    if isinstance(value, list):
+        return " ".join(_bioc_json_value(item) for item in value if plain(item))
+    return plain(value)
+
+
+def _bioc_json_infons(entry):
+    raw = entry.get("infons") if isinstance(entry, dict) else None
+    return {plain(key).casefold(): _bioc_json_value(value) for key, value in (raw or {}).items()}
+
+
+def _bioc_json_authors(values):
+    authors = []
+    for key in sorted((key for key in values if re.fullmatch(r"name_\d+", key)),
+                      key=lambda item: int(item.split("_", 1)[1])):
+        raw = values[key]
+        family = given = ""
+        for part in str(raw).split(";"):
+            if ":" not in part:
+                continue
+            name, value = part.split(":", 1)
+            if name.strip().casefold() in ("surname", "family"):
+                family = plain(value)
+            elif name.strip().casefold() in ("given-names", "given"):
+                given = plain(value)
+        if family:
+            authors.append((given + " " + family).strip())
+    return authors
+
+
+def parse_bioc_json(material):
+    """Parse the BioC JSON equivalent of collection/document/passage."""
+    _label_provider(material, "NCBI BioC")
+    data = material["raw"]
+    documents = data.get("documents") if isinstance(data, dict) else None
+    if not isinstance(documents, list):
+        documents = [data]
+    for position, document in enumerate(documents):
+        if not isinstance(document, dict):
+            continue
+        passages = document.get("passages") if isinstance(document.get("passages"), list) else []
+        if not passages:
+            continue
+        metadata = _bioc_json_infons(document)
+        metadata.update(_bioc_json_infons(passages[0]))
+        title = _first_value(metadata, "title")
+        if not title:
+            title_passage = next((passage for passage in passages
+                                  if _bioc_json_infons(passage).get("section_type", "").upper() == "TITLE"), None)
+            if isinstance(title_passage, dict):
+                title = plain(title_passage.get("text") or "")
+        doi_value = doi(_first_value(metadata, "article-id_doi"))
+        pmid_value = pmid(_first_value(metadata, "article-id_pmid"))
+        pmcid_value = pmcid(_first_value(metadata, "article-id_pmc"))
+        year = extract_year(_first_value(metadata, "year"))
+        venue = _first_value(metadata, "journal", "source", "journal-title")
+        locator = f"/documents[{position}]"
+        owner = _record(
+            material, title=title, authors=_bioc_json_authors(metadata), year=year, venue=venue,
+            doi_value=doi_value, pmid_value=pmid_value, pmcid_value=pmcid_value,
+            volume=_first_value(metadata, "volume"), pages=_first_value(metadata, "fpage"),
+            type_value="journal-article",
+            version_status=classify_version({"doi": doi_value, "title": title, "venue": venue,
+                                             "type": "journal-article", "source": {"provider": material["provider"]}}),
+            locator=locator, pointer=locator, locator_kind="json_pointer",
+            evidence=title or doi_value or pmid_value,
+            field_pointers={"title": locator + "/passages/0/text", "doi": locator + "/infons/article-id_doi"},
+        )
+        refs = 0
+        for index, passage in enumerate(passages):
+            if not isinstance(passage, dict):
+                continue
+            infons = _bioc_json_infons(passage)
+            section = infons.get("section_type", "").upper()
+            kind = infons.get("type", "").casefold()
+            if section != "REF" and kind not in ("ref", "reference"):
+                continue
+            text_value = plain(passage.get("text") or "")
+            if not text_value:
+                continue
+            refs += 1
+            ref_locator = f"{locator}/passages[{index}]"
+            hint = {
+                "doi": doi(_first_value(infons, "pub-id_doi", "article-id_doi")),
+                "pmid": pmid(_first_value(infons, "pub-id_pmid", "article-id_pmid")),
+                "pmcid": pmcid(_first_value(infons, "pub-id_pmc", "article-id_pmc")),
+                "year": _first_value(infons, "year"),
+                "venue": _first_value(infons, "source", "journal"),
+                "authors": _bioc_json_authors(infons),
+                "unstructured": text_value,
+            }
+            parsed = _parse_reference_hint(text_value)
+            for key in ("doi", "pmid", "pmcid", "arxiv", "title", "year", "authors"):
+                if not hint.get(key) and parsed.get(key):
+                    hint[key] = parsed[key]
+            target = _stub_from_hint(material, hint, locator=ref_locator, pointer=ref_locator,
+                                     provider=material["provider"], evidence=text_value)
+            if target is not None:
+                _edge(material, from_ref=owner, to_ref=target, from_raw=_ref_label(material, owner),
+                      to_raw=hint.get("doi") or hint.get("pmid") or hint.get("title", ""),
+                      direction="reference", relation_type="bibliographic_reference",
+                      locator=ref_locator, locator_kind="json_pointer", evidence=text_value,
+                      confidence=0.95 if hint.get("doi") else 0.65,
+                      extraction="structured" if hint.get("doi") else "heuristic", target_hint=hint)
+        if refs:
+            material["directions"]["backward"] = True
+        else:
+            material["notes"].append({"kind": "no_reference_list", "work": doi_value or title, "locator": locator})
 
 
 # ---------------------------------------------------------------------------

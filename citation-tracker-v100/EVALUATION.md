@@ -6,7 +6,7 @@
 
 | 评分点 | 证据 |
 |---|---|
-| 任务完成度 | 38 个单测；20 个模拟案例；35 条公开真实抽查；多类留存材料（Crossref/EPMC、JATS、PubMed/BioC、HTML、PDF） |
+| 任务完成度 | 39 个单测；20 个模拟案例；35 条公开真实抽查；多类留存材料（Crossref/EPMC、JATS、PubMed/BioC、HTML、PDF） |
 | 结果正确性 | 引用方向 `from cites to`；单调路径；版本/身份合并有 DOI/accession/显式关系；不按标题单独合并 |
 | 结果完整性 | LIGO 直接路径目标漏失 0；PRISMA BioC 已解析；ACL 三份抽查全过；PubMed/EPMC 窗口显式 |
 | 可核验性 | 每条边 path + locator + evidence + confidence；路径逐跳带 source/locator/evidence；`evidence-audit.json` |
@@ -43,7 +43,7 @@ arXiv      67 edges,  67 paths,  67 candidates,  4/4, complete
 
 ## 可靠体验（10）
 
-- 38 个离线单测，无网络、无模型调用；
+- 39 个离线单测，无网络、无模型调用；
 - 20 个模拟案例；35 条公开真实抽查；
 - 所有当前回放 audit blocking = 0，warning 也降为 0；
 - 失败态区分 `partial` / `empty` / `error`，保留 `case_id` 和缺口；

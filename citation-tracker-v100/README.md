@@ -55,7 +55,7 @@ citation-tracker/
 ├── validation/
 │   └── simulate_citation_cases.py     # 20 个模拟案例生成/断言脚本
 └── tests/
-    └── test_citation_tracker.py # 38 个离线回归测试
+    └── test_citation_tracker.py # 39 个离线回归测试
 ```
 
 资源统计（当前候选包）：27 个文件，文本总量远低于 2MB；每个文件小于 500KB；无 symlink。
@@ -129,7 +129,7 @@ citation-tracker/
 | Europe PMC JSON | `resultList`、`referenceList`、`citationList`、`hitCount`、`commentCorrectionList` |
 | JATS XML / `.nxml` | `article-meta`、`ref-list`、`xref` 引用语境、`related-article` |
 | PubMed XML | `MedlineCitation`、`ArticleIdList`、`ReferenceList`、`CommentsCorrections` |
-| NCBI BioC XML | `collection/document/passage`，`section_type=REF`、`pub-id_doi`/`pub-id_pmid` |
+| NCBI BioC XML/JSON | `collection/document/passage` 或 BioC JSON；`section_type=REF`、`pub-id_doi`/`pub-id_pmid` |
 | JSONL | 每行一个 Crossref/EPMC/OpenAlex/Semantic Scholar 响应，逐行解析后合并 |
 | Semantic Scholar JSON | `externalIds`、`references.citedPaper`、`citations.citingPaper` |
 | `.md` / `.txt` | 纯文本参考文献段；无结构的退化路径 |
@@ -409,7 +409,7 @@ cd citation-tracker
 python3 -m unittest discover -s tests -v
 ```
 
-当前 38 个测试，覆盖要求中的：
+当前 39 个测试，覆盖要求中的：
 
 1. 方向（reference/citation）；
 2. 两跳路径且不冒充直接引用；
@@ -448,7 +448,8 @@ python3 -m unittest discover -s tests -v
 35. PDF 超链接注释复原换行处的 DOI；
 36. NCBI BioC XML 的 REF passage 与 DOI 作用域；
 37. Europe PMC referenceList 的 hitCount 生成完整 backward 窗口；
-38. 出版商 `citation_reference` Highwire 字段拆分。
+38. 出版商 `citation_reference` Highwire 字段拆分；
+39. NCBI BioC JSON 的 document/passage 与 DOI。
 
 测试全部使用 `10.5555/...` 合成标识，不使用平台固定案例。20 个端到端模拟案例见 [SIMULATED-CASES.md](SIMULATED-CASES.md)，运行脚本为 [validation/simulate_citation_cases.py](validation/simulate_citation_cases.py)。
 

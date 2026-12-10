@@ -628,6 +628,22 @@ class ScannedPdfTests(CitationCase):
 
 
 class BioCTests(CitationCase):
+
+    def test_bioc_json_reference_and_ids(self):
+        payload = {"documents": [{"id": "D1", "infons": {"article-id_doi": "10.5555/seed.bj"},
+                                  "passages": [
+                                      {"infons": {"section_type": "TITLE", "type": "front"},
+                                       "text": "BioC JSON seed"},
+                                      {"infons": {"section_type": "REF", "type": "ref",
+                                                  "pub-id_doi": "10.5555/method.bj", "year": "2018",
+                                                  "source": "J Test"},
+                                       "text": "Doe A. Method. 2018. doi:10.5555/method.bj"}]}]}
+        self.write("bioc.json", payload)
+        matter = sources.read_source(self.materials / "bioc.json")
+        self.assertEqual(matter["records"][0]["doi"], "10.5555/seed.bj")
+        self.assertEqual(matter["records"][1]["doi"], "10.5555/method.bj")
+        self.assertEqual(matter["edges"][0]["to_raw"], "10.5555/method.bj")
+
     def test_bioc_xml_reference_and_ids(self):
         bioc = """<?xml version="1.0"?><collection><document><id>PMC1</id>
 <passage><infon key="article-id_doi">10.5555/seed.bioc</infon>
