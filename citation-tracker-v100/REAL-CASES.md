@@ -11,7 +11,7 @@
 | LIGO | 416 边、155 路径、140 候选；15 个已有直接路径目标未进入候选 | 416 边、155 路径、156 候选；直接目标漏失 0 |
 | ACL | 四份 PDF 超过 7 分 40 秒未产出；诊断运行 11 边、0 路径、0 候选、0/3 | 约 1.1 秒；143 边、52 路径、78 候选、3/3 |
 | PRISMA | 132 边、66 路径、66 候选、1/3；BioC 未解析 | 140 边、70 路径、71 候选、3/3；BioC 已解析，complete |
-| AlphaFold | 新增公开回放 | 101 边、85 路径、85 候选、6/6；前向样本 partial |
+| AlphaFold | 新增公开回放 | 85 边、85 路径、85 候选、6/6；前向样本 partial |
 
 效率差异来自解析路径和 PDF 伪页/OCR 修复；质量差异来自直接路径候选、DOI/超链接修复和 BioC/身份规则。详细证据在 `real-replay/`，不包含平台固定案例或答案。
 
@@ -22,7 +22,7 @@
 | LIGO 引力波 | 4 份原始 Crossref 记录（100/72/180/66 条参考文献） | 416 | 155 | 156 | 10/10 | partial |
 | ACL 文学证据 | 4 份 ACL Anthology born-digital PDF | 143 | 52 | 78 | 3/3 | complete |
 | PRISMA 系统综述 | 2 份 PubMed XML + 1 份 NCBI BioC XML | 140 | 70 | 71 | 3/3 | complete |
-| AlphaFold 生物 | Europe PMC 65 条 reference + 20 条 citation 留存响应 | 101 | 85 | 85 | 6/6 | partial |
+| AlphaFold 生物 | Europe PMC 65 条 reference + 20 条 citation 留存响应 | 85 | 85 | 85 | 6/6 | partial |
 | AlphaFold JATS | Europe PMC `PMC8371605` fullTextXML（JATS 1.4） | 84 | 84 | 84 | 5/5 | complete |
 | PLOS HTML | PLOS ONE 出版方 HTML，Highwire reference meta | 30 | 30 | 30 | 4/4 | complete |
 | arXiv RAG | arXiv 2005.11401 born-digital PDF，无标题旁 DOI | 67 | 67 | 67 | 4/4 | complete |

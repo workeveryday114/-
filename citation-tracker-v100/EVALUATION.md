@@ -17,7 +17,7 @@
 LIGO      416 edges, 155 paths, 156 candidates, 10/10, partial
 ACL       143 edges,  52 paths,  78 candidates,  3/3, complete
 PRISMA    140 edges,  70 paths,  71 candidates,  3/3, complete
-AlphaFold 101 edges,  85 paths,  85 candidates,  6/6, partial
+AlphaFold  85 edges,  85 paths,  85 candidates,  6/6, partial
 JATS       84 edges,  84 paths,  84 candidates,  5/5, complete
 PLOS HTML  30 edges,  30 paths,  30 candidates,  4/4, complete
 arXiv      67 edges,  67 paths,  67 candidates,  4/4, complete
