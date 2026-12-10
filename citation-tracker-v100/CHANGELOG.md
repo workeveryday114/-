@@ -15,5 +15,6 @@
 
 - attempt 153294：59.3333 partial。
 - attempt 153628：65.6667 partial，trace_factor 1.0，harbor_errors 0。
+- attempt 154535（v35 包，gpt-6/codex）：65.3333 partial，trace_factor 1.0，harbor_errors 0；未超过 153628。
 - 之后新增 PubMed XML、JSONL、Semantic Scholar、OCR、内联 materials、HTML DOI anchor、可直接扩展的 partial seed metadata。
-- 当前最好正式分数仍是 65.6667；本轮改动尚未提交。
+- 当前最好正式分数仍是 65.6667；v100 改动尚未提交。
