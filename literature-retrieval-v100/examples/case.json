@@ -1,0 +1,20 @@
+{
+  "case_id": "interface-example",
+  "question": "Which recordings cover observation notebook calibration?",
+  "k": 1,
+  "concepts": {
+    "instrument": ["observation notebook"],
+    "method": ["calibration"]
+  },
+  "constraints": {"required_concepts": ["instrument", "method"]},
+  "output_contract": {"case_id": "original", "candidates": "ranked records", "sources": "evidence",
+                      "status": "execution status", "uncertainty": "limits"},
+  "records": [
+    {
+      "title": "Observation notebook calibration",
+      "authors": ["Example Author"],
+      "abstract": "Synthetic data for the Skill interface example.",
+      "source": "fictional example"
+    }
+  ]
+}
