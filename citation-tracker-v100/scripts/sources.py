@@ -54,7 +54,8 @@ from core import (
     unique,
 )
 
-SUPPORTED_SUFFIXES = {".json", ".jsonl", ".xml", ".jats", ".html", ".htm", ".pdf", ".csv", ".tsv", ".txt"}
+SUPPORTED_SUFFIXES = {".json", ".jsonl", ".xml", ".jats", ".nxml", ".html", ".htm", ".pdf",
+                      ".csv", ".tsv", ".txt", ".md"}
 
 VERSION_RELATIONS = {
     "is-preprint-of", "is_preprint_of", "has-preprint", "has_preprint",
@@ -3022,7 +3023,7 @@ def read_source(path, provider="", base_pointer=""):
         elif suffix in (".html", ".htm"):
             material["text"] = _read_text(path)
             parse_html(material)
-        elif suffix in (".xml", ".jats"):
+        elif suffix in (".xml", ".jats", ".nxml"):
             material["text"] = _read_text(path)
             if "<PubmedArticle" in material["text"] or "<PubmedArticleSet" in material["text"]:
                 parse_pubmed(material)

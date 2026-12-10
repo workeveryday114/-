@@ -127,11 +127,12 @@ citation-tracker/
 | Crossref JSON | work 元数据、`reference[]`、`reference-count`、`relation`、`update-to`/`updated-by` |
 | OpenAlex JSON | `ids`、`authorships`、`referenced_works`、`citations`/`cited_by`、`cited_by_count` |
 | Europe PMC JSON | `resultList`、`referenceList`、`citationList`、`hitCount`、`commentCorrectionList` |
-| JATS XML | `article-meta`、`ref-list`、`xref` 引用语境、`related-article` |
+| JATS XML / `.nxml` | `article-meta`、`ref-list`、`xref` 引用语境、`related-article` |
 | PubMed XML | `MedlineCitation`、`ArticleIdList`、`ReferenceList`、`CommentsCorrections` |
 | NCBI BioC XML | `collection/document/passage`，`section_type=REF`、`pub-id_doi`/`pub-id_pmid` |
 | JSONL | 每行一个 Crossref/EPMC/OpenAlex/Semantic Scholar 响应，逐行解析后合并 |
 | Semantic Scholar JSON | `externalIds`、`references.citedPaper`、`citations.citingPaper` |
+| `.md` / `.txt` | 纯文本参考文献段；无结构的退化路径 |
 | 出版方 HTML | Highwire/`citation_*` meta、JSON-LD、`citation_reference`、参考文献 `<li>` |
 | PDF | `pdftotext` 首页 DOI/标题、References/Bibliography 段落、页码+行号定位 |
 | CSV/TSV | `from/to` 边表或 `doi/title` 记录表 |
