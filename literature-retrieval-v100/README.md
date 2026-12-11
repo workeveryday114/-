@@ -225,8 +225,12 @@ The sentence tests cover abbreviations, decimals, et al., Fig. and Chinese punct
 
 ## GitHub
 
-Public source: https://github.com/workeveryday114/-/tree/main/literature-retrieval-v36
+Public source: https://github.com/workeveryday114/-/tree/main/literature-retrieval-v100
 
 ## 精确深度引文
 
 `reference_search` 支持可选 `min_depth`，用于表达“只返回第二跳”而不是把第一跳也放进结果。默认 `min_depth: 1`，不改变既有行为。
+
+## 调用与环境
+
+平台把本目录安装到 `/skills/weekly-skill`。先读 `/input/case.json`、`task.md` 和 `environment/resources.yaml`（若存在），再运行。预算为 64 次请求、900 秒、每次 16384 tokens。输入指纹写入 `/app/work/input-manifest.json`，变更写入最终结果的 `change_log`。

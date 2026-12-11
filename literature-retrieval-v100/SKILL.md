@@ -7,7 +7,9 @@ description: 根据用户或案例提供的学术文献和留存数据库响应�
 
 ## 接手案例
 
-读取 `/input/case.json`、随附的 `task.md` 和实际提供的材料。确认要找的研究、范围、目标数量与必选证据，保留原始 `case_id` 和 `output_contract`。在 `/app/work` 工作。
+平台把本目录安装为 `/skills/weekly-skill`。Agent 读取 `/input/case.json`、随附的 `task.md`、实际提供的材料，以及 `environment/resources.yaml`（若存在），再按本文件执行；最终结果写入 `/app/output/result.json`。
+
+确认要找的研究、范围、目标数量与必选证据，保留原始 `case_id` 和 `output_contract`。在 `/app/work` 工作。执行预算为 64 次模型请求、900 秒、每次响应 16384 tokens；先保存可复核的部分结果，再增量改进。
 
 已有问题和材料即可运行首轮。当前问题会形成单独的本地查询并产生候选依据。明确的方法、对象和人群优先核对原文，弱证据条目保留在待核列表。历史检索记录保留其原始来源。以下命令使用 Harbor 的默认安装位置和默认结果路径。
 
@@ -35,7 +37,7 @@ python3 -B /skills/weekly-skill/scripts/run_case.py \
 
 ## 交付
 
-以运行器最后一次写出的 `/app/output/result.json` 为交付名单。对名单有异议时，先把证据写入复核计划并重跑，让程序校验来源和约束。逐项核对结果的原始契约字段、排序理由、来源位置、不确定性与变更记录。用以下命令审计保留证据。
+以运行器最后一次写出的 `/app/output/result.json` 为交付名单。对名单有异议时，先把证据写入复核计划并重跑，让程序校验来源和约束。逐项核对结果的原始契约字段、排序理由、来源位置、不确定性与变更记录。`/app/work/input-manifest.json` 记录输入文件的大小和 SHA-256；`change_log` 记录实际读取、查询、筛选、排序和复核动作。`output_contract` 中的原始字段必须逐层保留，未知字段不要静默重命名或丢弃；无法填写的字段写 `null` 并在 `uncertainty` 说明。用以下命令审计保留证据。
 
 ```bash
 python3 -B /skills/weekly-skill/scripts/audit_result.py \
