@@ -1,0 +1,11 @@
+subject_id,arm,hospital,week,psqi,minutes_asleep
+S001,intervention,A,0,9,392
+S002,intervention,A,0,11,370
+S003,control,A,0,10,381
+S004,control,A,0,12,360
+S005,intervention,B,0,8,401
+S006,control,B,0,11,375
+S007,intervention,B,0,10,388
+S008,control,B,0,13,354
+S009,intervention,C,0,9,396
+S010,control,C,0,12,365

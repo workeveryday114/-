@@ -1,0 +1,22 @@
+{
+  "_note": "EXAMPLE ONLY. This is a synthetic example for the LLM finalize step, not an official case answer. Every sentence must cite an existing [E#] from /app/work/qa_pack.md.",
+  "answers": [
+    {
+      "question_id": "Q1",
+      "answer": "The current version reports a sample size of 60 [E0001]. Version 2 supersedes version 1 [E0003].",
+      "citations": ["E0001", "E0003"],
+      "uncertainty": {"level": "sufficient"},
+      "conflicts": [],
+      "missing_evidence": []
+    },
+    {
+      "question_id": "Q2",
+      "answer": "在本次检索范围内没有找到支持该问题的依据；缺少 12 周随访记录。",
+      "citations": [],
+      "uncertainty": {"level": "insufficient",
+                      "missing": [{"kind": "terms_not_found", "terms": ["12-week follow-up"]}]},
+      "conflicts": [],
+      "missing_evidence": [{"kind": "time_window", "detail": "12-week follow-up"}]
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+path,title,authors,year,project,instrument,data_type,version,status,rights,doi,sample_size,method
+01_proposal_v1.md,Project P-2026-17 Proposal v1,"Lin Chen; Mei Zhao",2026,P-2026-17,ActiGraph GT9X,protocol, v1,superseded,internal,10.5555/synth.p17.001,48,cross-sectional survey
+02_proposal_v2.md,Project P-2026-17 Proposal v2,"Lin Chen; Mei Zhao; Hui Wang",2026,P-2026-17,ActiGraph GT9X,protocol,v2,current,internal,10.5555/synth.p17.002,60,randomized controlled trial
+03_protocol_v2.md,Study Protocol P-2026-17 v2,"Lin Chen; Hui Wang",2026,P-2026-17,ActiGraph GT9X,protocol,v2,current,internal,10.5555/synth.p17.003,60,randomized controlled trial
+04_results_v1.md,Results Report v1,Mei Zhao,2026,P-2026-17,ActiGraph GT9X,results,v1,superseded,internal,10.5555/synth.p17.004,48,mixed-effects model
+05_results_v2.md,Results Report v2,"Mei Zhao; Lin Chen",2026,P-2026-17,ActiGraph GT9X,results,v2,current,internal,10.5555/synth.p17.005,54,mixed-effects model
+06_data_table.csv,Participant-level sleep data,Mei Zhao,2026,P-2026-17,ActiGraph GT9X,dataset,v1,current,internal,10.5555/synth.p17.006,10,descriptive

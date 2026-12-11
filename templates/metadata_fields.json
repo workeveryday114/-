@@ -1,0 +1,34 @@
+{
+  "version": "1.0",
+  "description": "Field dictionary for the source-linked KB QA Skill. Values are extracted from case manifests, sidecars, embedded file metadata or content patterns; each value keeps a source and confidence.",
+  "fields": {
+    "title": {"aliases": ["title", "document_title", "name", "doc_title", "标题"], "description": "Document title"},
+    "authors": {"aliases": ["authors", "author", "creator", "author_names", "作者"], "description": "Author list"},
+    "year": {"aliases": ["year", "publication_year", "published_year", "年份"], "description": "Publication or issue year"},
+    "doi": {"aliases": ["doi", "digital_object_identifier"], "description": "DOI when present"},
+    "venue": {"aliases": ["venue", "journal", "conference", "publisher", "期刊"], "description": "Journal/conference/publisher"},
+    "project": {"aliases": ["project", "project_id", "project_code", "grant", "项目"], "description": "Project or grant identifier"},
+    "instrument": {"aliases": ["instrument", "device", "equipment", "model", "仪器"], "description": "Instrument or device"},
+    "data_type": {"aliases": ["data_type", "datatype", "data_kind", "file_type", "数据类型"], "description": "Data/document type"},
+    "version": {"aliases": ["version", "revision", "edition", "release", "版本"], "description": "Version label"},
+    "date": {"aliases": ["date", "created", "modified", "publication_date"], "description": "Date field"},
+    "status": {"aliases": ["status", "state", "stage", "状态"], "description": "Lifecycle status"},
+    "rights": {"aliases": ["rights", "license", "licence", "copyright", "access", "权限"], "description": "Rights/access"},
+    "language": {"aliases": ["language", "lang"], "description": "Language"},
+    "description": {"aliases": ["description", "abstract", "summary", "notes"], "description": "Description/abstract"},
+    "tags": {"aliases": ["tags", "keywords", "subjects", "topics"], "description": "Tags/keywords"},
+    "sample_size": {"aliases": ["sample_size", "sample size", "n", "participants", "subjects", "样本量"], "description": "Sample size"},
+    "method": {"aliases": ["method", "methods", "procedure", "approach", "method", "方法"], "description": "Methods/design"},
+    "source": {"aliases": ["source", "provenance", "origin", "provider", "来源"], "description": "Source/provenance"},
+    "family": {"aliases": ["family", "doc_family", "work_id", "work"], "description": "Explicit version/document family key"}
+  },
+  "source_weights": {
+    "case_manifest": 0.97,
+    "declared": 0.94,
+    "sidecar": 0.90,
+    "file_metadata": 0.82,
+    "content_pattern": 0.66,
+    "version_note": 0.60,
+    "filename_hint": 0.30
+  }
+}

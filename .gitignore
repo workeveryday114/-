@@ -1,0 +1,9 @@
+__pycache__/
+*.pyc
+*.pyo
+.work/
+examples/output/
+examples/work/
+validation/_work/
+*.tmp
+.pytest_cache/

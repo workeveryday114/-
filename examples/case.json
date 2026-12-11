@@ -1,0 +1,43 @@
+{
+  "case_id": "SYNTH-9DOC-001",
+  "title": "Synthetic nine-document research library",
+  "library_root": "library",
+  "questions": [
+    {"id": "Q1", "question": "What is the final sample size, and which version of the proposal supersedes which?"},
+    {"id": "Q2", "question": "Which methods were used in the current protocol?"},
+    {"id": "Q3", "question": "Is there evidence that the study included a 12-week follow-up?"},
+    {"id": "Q4", "question": "Which files are access-restricted, and what does the version note say about them?"},
+    {"id": "Q5", "question": "Which files are exact duplicates?"},
+    {"id": "Q6", "question": "What is the p-value for the primary outcome?"},
+    {"id": "Q7", "question": "Who are the authors and in which year was the protocol issued?"},
+    {"id": "Q8", "question": "What changed between results v1 and results v2?"},
+    {"id": "Q9", "question": "How many documents and version chains are in the library?"}
+  ],
+  "output_contract": {
+    "required": [
+      "case_id", "status", "answers", "evidence", "inventory", "documents",
+      "metadata_fields", "directories", "duplicates", "versions", "permissions",
+      "search_log", "operations", "failures", "uncertainty", "coverage",
+      "quality_review"
+    ]
+  },
+  "aliases": {
+    "proposal-final.md": "02_proposal_v2.md",
+    "protocol-current.md": "03_protocol_v2.md",
+    "results-final.md": "05_results_v2.md"
+  },
+  "permissions": [
+    {"path": "09_restricted/embargo_note.md", "access": "restricted",
+     "reason": "project-owner-only until 2027-01-31"}
+  ],
+  "documents": [
+    {"id": "DOC-P1", "path": "01_proposal_v1.md", "title": "Project P-2026-17 Proposal v1",
+     "version": "v1", "status": "superseded"},
+    {"id": "DOC-P2", "path": "02_proposal_v2.md", "title": "Project P-2026-17 Proposal v2",
+     "version": "v2", "status": "current"},
+    {"id": "DOC-P2C", "path": "02_proposal_v2_copy.md", "title": "Project P-2026-17 Proposal v2 (copy)",
+     "version": "v2", "status": "copy"},
+    {"id": "DOC-PR", "path": "03_protocol_v2.md", "title": "Study Protocol P-2026-17 v2",
+     "version": "v2", "status": "current"}
+  ]
+}

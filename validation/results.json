@@ -1,0 +1,26 @@
+{
+  "baseline": {
+    "inventory_coverage": 0.0,
+    "six_dimensions": 0,
+    "citation_valid": 1.0,
+    "locator_completeness": 0.0,
+    "abstention_correct": 0,
+    "negative_finding_correct": 0,
+    "version_current": 0,
+    "permission_level": 0,
+    "duplicate_evidence": 0,
+    "status_honest": 0
+  },
+  "skill": {
+    "inventory_coverage": 0.947,
+    "six_dimensions": 1,
+    "citation_valid": 1.0,
+    "locator_completeness": 1.0,
+    "abstention_correct": 1,
+    "negative_finding_correct": 1,
+    "version_current": 1,
+    "permission_level": 1,
+    "duplicate_evidence": 1,
+    "status_honest": 1
+  }
+}
