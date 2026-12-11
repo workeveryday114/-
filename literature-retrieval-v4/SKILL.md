@@ -3,6 +3,9 @@ name: academic-literature-minimal
 description: Source-bound academic literature retrieval. Use when a case provides a research question and retained papers or database responses and asks for a ranked, evidence-linked candidate set. Reads only the provided materials, preserves real identifiers and source locations, and reports empty or partial results honestly.
 ---
 
+Public source: https://github.com/workeveryday114/-/tree/main/literature-retrieval-v4
+
+
 # Academic Literature Minimal
 
 ## Use
