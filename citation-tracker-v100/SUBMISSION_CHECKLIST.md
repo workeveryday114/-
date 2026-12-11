@@ -1,6 +1,6 @@
 # 提交前检查
 
-> 本文件是候选包的自查清单，不是平台正式评分结果。当前包已写入真实公开链接 `https://github.com/workeveryday114/-/tree/main/citation-tracker-v100`。
+> 本文件用于提交前自查。现有 GitHub 链接指向公开的 v100 快照，提交新版前核对链接与提交文件是否一致。
 
 ## 1. 题目与身份
 
@@ -13,7 +13,7 @@
 ## 2. 运行时契约
 
 - [ ] 默认读取 `/input/case.json`；也接受 `--case`。
-- [ ] 默认写 `/app/output/result.json`；写前创建父目录。
+- [ ] 默认在 `/app/output/` 写 `result.json`、`result.evidence.json` 和 `result.audit.json`。
 - [ ] 默认工作目录 `/app/work`，写 `canonical-result.json`、`evidence-audit.json`、`review-queue.json`。
 - [ ] 保留 `case_id`。
 - [ ] 保留/投影 `output_contract` 字段；缺字段写 `null` 并降级 `partial`。
@@ -51,10 +51,10 @@
 
 ## 6. 审计与测试
 
-- [ ] `python3 -m unittest discover -s tests -v` 全部通过（当前 39 个）。
+- [ ] `python3 -m unittest discover -s tests -v` 全部通过（当前 42 个）。
 - [ ] `python3 validation/simulate_citation_cases.py --out /tmp/citation-sim` 20 个模拟案例通过。
 - [ ] 对示例运行 `run_case.py` 后 `evidence-audit.json` 无 blocking。
-- [ ] 对结果运行 `audit.py`，blocking 为 0；warning 已阅读。
+- [ ] 对成品运行 `run_case.py --verify-delivery`，阻断项为 0。重新检查原材料时，把 `result.evidence.json` 交给 `audit.py`。
 - [ ] 故意破坏 locator 的审计测试能报 `edge_without_source_locator`。
 - [ ] `complete + critical gap` 会被审计拦截为 blocking。
 - [ ] 重复运行结果的核心字段（edges/candidates/paths/version_clusters）确定性一致。

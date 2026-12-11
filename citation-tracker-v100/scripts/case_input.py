@@ -104,6 +104,12 @@ def output_contract(case):
     return {}
 
 
+def contract_mapping(case, overrides=None):
+    inputs = unwrap(case)
+    mapping = inputs.get("contract_map") or inputs.get("output_mapping") or {}
+    return {**(mapping if isinstance(mapping, dict) else {}), **(overrides or {})}
+
+
 def direction(case):
     data = unwrap(case)
     spec = data.get("reference_search") or data.get("citation_search") or {}
@@ -395,8 +401,9 @@ def _within(path, roots):
     return False
 
 
-def auto_materials(case_path, input_dir=None, work_dir=None, limit=80):
-    roots = [case_path.parent.resolve()]
+def auto_materials(case_path, input_dir=None, work_dir=None, limit=80, exclude_paths=()):
+    resolved_case = case_path.resolve()
+    roots = [resolved_case.parent]
     if input_dir and Path(input_dir).is_dir():
         roots.append(Path(input_dir).resolve())
     if work_dir and Path(work_dir).is_dir():
@@ -409,7 +416,8 @@ def auto_materials(case_path, input_dir=None, work_dir=None, limit=80):
                 break
             if not path.is_file() or path.suffix.casefold() not in SUPPORTED_SUFFIXES:
                 continue
-            if path.resolve() == case_path.resolve() or path.name in ("task.md",):
+            resolved_path = path.resolve()
+            if resolved_path in exclude_paths or resolved_path == resolved_case or path.name == "task.md":
                 continue
             parts = {part.casefold() for part in path.parts}
             if parts & {"node_modules", "__pycache__", "output", "outputs", "work", ".git"}:
@@ -422,10 +430,11 @@ def auto_materials(case_path, input_dir=None, work_dir=None, limit=80):
     return [{"kind": "path", "path": str(path), "provider": "", "pointer": "auto_discovery"} for path in files]
 
 
-def prepare_materials(case, case_path, input_dir=None, work_dir=None, auto_discover=True):
+def prepare_materials(case, case_path, input_dir=None, work_dir=None, auto_discover=True, exclude_paths=()):
+    exclude_paths = {Path(path).resolve() for path in exclude_paths}
     declarations = material_declarations(case, case_path)
     if not declarations and auto_discover:
-        declarations = auto_materials(case_path, input_dir, work_dir)
+        declarations = auto_materials(case_path, input_dir, work_dir, exclude_paths=exclude_paths)
     resolved = []
     faults = []
     roots = [case_path.parent.resolve()]
@@ -457,18 +466,20 @@ def prepare_materials(case, case_path, input_dir=None, work_dir=None, auto_disco
             continue
         if resolved_path.is_dir():
             for child in sorted(resolved_path.rglob("*")):
-                if child.is_file() and child.suffix.casefold() in SUPPORTED_SUFFIXES and not SUSPICIOUS.search(child.name):
-                    if child.resolve() not in seen_paths and _within(child, roots + [resolved_path]):
-                        seen_paths.add(child.resolve())
-                        resolved.append({"inline": False, "path": str(child),
-                                         "provider": declaration.get("provider", ""),
-                                         "base_pointer": ""})
+                if not child.is_file() or child.suffix.casefold() not in SUPPORTED_SUFFIXES or SUSPICIOUS.search(child.name):
+                    continue
+                child_path = child.resolve()
+                if child_path in seen_paths or child_path in exclude_paths or not _within(child, roots + [resolved_path]):
+                    continue
+                seen_paths.add(child_path)
+                resolved.append({"inline": False, "path": str(child),
+                                 "provider": declaration.get("provider", ""), "base_pointer": ""})
             continue
         if not _within(resolved_path, roots + [resolved_path.parent]):
             faults.append({"kind": "material_outside_allowed_roots", "path": str(resolved_path),
                            "pointer": declaration.get("pointer")})
             continue
-        if resolved_path in seen_paths:
+        if resolved_path in seen_paths or resolved_path in exclude_paths:
             continue
         seen_paths.add(resolved_path)
         resolved.append({"inline": False, "path": str(resolved_path),

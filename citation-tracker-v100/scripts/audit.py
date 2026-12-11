@@ -13,6 +13,7 @@ Run standalone:
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import re
 import sys
@@ -20,6 +21,7 @@ from pathlib import Path
 
 from core import json_dumps, json_pointer, plain, source_fingerprint
 import case_input
+import contract
 import sources
 
 CITATION_DIRECTIONS = {"reference", "citation"}
@@ -383,6 +385,139 @@ def audit_result(result, case, case_path, materials=None, work_ids=None):
             "case_id": result.get("case_id"),
         },
     }
+
+
+def _artifact(path):
+    data = path.read_bytes()
+    value = json.loads(data)
+    if not isinstance(value, dict):
+        raise ValueError(f"{path.name} must contain a JSON object")
+    return value, {"name": path.name, "bytes": len(data), "sha256": hashlib.sha256(data).hexdigest()}
+
+
+def _evidence_key(item):
+    return (item.get("source_path") or item.get("path"), item.get("locator"), item.get("evidence"))
+
+
+def _check_delivery_links(evidence):
+    blocking = []
+
+    def index(field, id_field):
+        rows = evidence.get(field)
+        if not isinstance(rows, list) or any(not isinstance(row, dict) for row in rows):
+            blocking.append({"kind": "delivery_invalid_collection", "field": field})
+            return {}
+        indexed = {}
+        for row in rows:
+            key = row.get(id_field)
+            if not isinstance(key, str) or not key or key in indexed:
+                blocking.append({"kind": "delivery_invalid_identifier", "field": field, "id": key})
+            else:
+                indexed[key] = row
+        return indexed
+
+    seeds = index("seeds", "id")
+    edges = index("edges", "edge_id")
+    paths = index("paths", "path_id")
+    candidates = index("candidates", "id")
+    locations = {}
+    for edge_id, edge in edges.items():
+        if not all(_evidence_key(edge)):
+            blocking.append({"kind": "delivery_edge_without_evidence", "edge_id": edge_id})
+        observations = [edge, *edge.get("locations", []), *edge.get("basis", [])]
+        locations[edge_id] = {_evidence_key(item) for item in observations if isinstance(item, dict)}
+    for path_id, path in paths.items():
+        hops = path.get("hops")
+        if (path.get("from") not in seeds or not isinstance(hops, list) or not hops
+                or len(hops) != path.get("depth") or path.get("direct") is not (len(hops) == 1)):
+            blocking.append({"kind": "delivery_invalid_path", "path_id": path_id})
+            continue
+        step = {"reference_chain": "reference", "citation_chain": "citation"}.get(path.get("path_type"))
+        cursor = path["from"]
+        for hop in hops:
+            edge_id = hop.get("edge_id")
+            edge = edges.get(edge_id, {})
+            origin = (hop.get("from"), hop.get("to"))
+            endpoints = (edge.get("from"), edge.get("to"))
+            if (step is None or hop.get("step") != step or origin[0] != cursor
+                    or edge.get("direction") not in CITATION_DIRECTIONS
+                    or origin != (endpoints if step == "reference" else endpoints[::-1])
+                    or _evidence_key(hop) not in locations.get(edge_id, ())):
+                blocking.append({"kind": "delivery_unverified_hop", "path_id": path_id, "edge_id": edge_id})
+            cursor = origin[1]
+        if cursor != path.get("to"):
+            blocking.append({"kind": "delivery_path_endpoint_mismatch", "path_id": path_id})
+
+    for candidate_id, candidate in candidates.items():
+        summary = candidate.get("path") or {}
+        path_id = summary.get("path_id")
+        path = paths.get(path_id)
+        valid_path = bool(path and path.get("to") == candidate_id
+                          and all(summary.get(key) == path.get(key) for key in
+                                  ("from", "to", "depth", "direct", "path_type"))
+                          and [hop.get("edge_id") for hop in summary.get("hops", [])]
+                          == [hop.get("edge_id") for hop in path.get("hops", [])])
+        if summary and not valid_path:
+            blocking.append({"kind": "delivery_candidate_path_mismatch", "candidate": candidate_id,
+                             "path_id": path_id})
+        valid_related = False
+        for link in candidate.get("related_links", []):
+            edge_id = link.get("edge_id")
+            edge = edges.get(edge_id, {})
+            if (edge.get("direction") == "related" and edge.get("relation_type") == link.get("relation_type")
+                    and {edge.get("from"), edge.get("to")} == {candidate_id, link.get("other")}):
+                valid_related = True
+            else:
+                blocking.append({"kind": "delivery_candidate_related_edge_mismatch", "candidate": candidate_id,
+                                 "edge_id": edge_id})
+        if not (valid_path or valid_related):
+            blocking.append({"kind": "delivery_candidate_without_link", "candidate": candidate_id})
+        for citation in candidate.get("provenance", []):
+            edge_id = citation.get("edge_id")
+            if edge_id and _evidence_key(citation) not in locations.get(edge_id, ()):
+                blocking.append({"kind": "delivery_candidate_evidence_mismatch", "candidate": candidate_id,
+                                 "edge_id": edge_id})
+    if not isinstance(evidence.get("coverage"), dict):
+        blocking.append({"kind": "delivery_missing_coverage"})
+    return blocking
+
+
+def audit_delivery(result_path, evidence_path, case, mapping, receipt_path=None):
+    """Verify the saved contract result and its evidence, using the actual serialized files."""
+    result, result_file = _artifact(result_path)
+    evidence, evidence_file = _artifact(evidence_path)
+    files = {"result": result_file, "evidence": evidence_file}
+    case_id = case_input.case_identifier(case)
+    status = evidence.get("status")
+    blocking = []
+    if result.get("case_id") != case_id or evidence.get("case_id") != case_id:
+        blocking.append({"kind": "delivery_case_id_mismatch", "expected": case_id})
+    if status not in VALID_STATUS:
+        blocking.append({"kind": "delivery_invalid_status", "status": status})
+    spec = case_input.output_contract(case)
+    try:
+        expected, missing, issues = contract.render(evidence, spec, mapping) if spec else (evidence, [], [])
+        if missing or issues:
+            blocking.append({"kind": "delivery_contract_incompatible", "unresolved_fields": missing,
+                             "issues": issues})
+        if result != expected:
+            fields = sorted(key for key in result.keys() | expected.keys()
+                            if key not in result or key not in expected or result[key] != expected[key])
+            blocking.append({"kind": "delivery_projection_mismatch", "fields": fields})
+    except (ValueError, TypeError, KeyError) as exc:
+        blocking.append({"kind": "delivery_contract_unusable", "detail": str(exc)})
+    try:
+        blocking.extend(_check_delivery_links(evidence))
+    except (TypeError, AttributeError, KeyError) as exc:
+        blocking.append({"kind": "delivery_malformed_evidence", "detail": str(exc)})
+    if receipt_path is not None:
+        receipt, _ = _artifact(receipt_path)
+        saved = receipt.get("delivery") or {}
+        if receipt.get("case_id") != case_id or saved.get("files") != files or saved.get("status") != status:
+            blocking.append({"kind": "delivery_receipt_mismatch"})
+        if receipt.get("ok") is not True or saved.get("ok") is not True or not (receipt.get("source_audit") or {}).get("ok"):
+            blocking.append({"kind": "delivery_original_audit_failed"})
+    return {"ok": not blocking, "case_id": case_id, "status": status, "files": files, "blocking": blocking}
 
 
 def main(argv=None):

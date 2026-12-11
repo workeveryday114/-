@@ -636,14 +636,11 @@ def solve(case, case_path, config):
     max_depth = config.get("max_depth") or case_input.max_depth(case)
     wanted_k = config.get("k") if config.get("k") is not None else case_input.requested_k(case)
     contract_spec = case_input.output_contract(case)
-    mapping = inputs.get("contract_map") or inputs.get("output_mapping") or {}
-    if not isinstance(mapping, dict):
-        mapping = {}
-    mapping = {**mapping, **config.get("contract_map", {})}
+    mapping = case_input.contract_mapping(case, config.get("contract_map"))
     materials = []
     declarations, material_faults, all_declarations = case_input.prepare_materials(
         case, case_path, config.get("input_dir"), config.get("work_dir"),
-        auto_discover=config.get("auto_discover", True))
+        auto_discover=config.get("auto_discover", True), exclude_paths=config.get("exclude_paths", ()))
     for declaration in declarations:
         if declaration.get("inline"):
             material = sources.new_material(declaration["path"], provider=declaration.get("provider", "case inline"),
@@ -980,16 +977,13 @@ def _atomic_json(path, data):
 def dry_run(case, case_path, config):
     materials, faults, declarations = case_input.prepare_materials(
         case, case_path, config.get("input_dir"), config.get("work_dir"),
-        auto_discover=config.get("auto_discover", True))
-    inputs = case_input.unwrap(case)
-    mapping = inputs.get("contract_map") or inputs.get("output_mapping") or {}
-    if not isinstance(mapping, dict):
-        mapping = {}
+        auto_discover=config.get("auto_discover", True), exclude_paths=config.get("exclude_paths", ()))
     return {
         "status": "dry_run",
         "case_id": case_input.case_identifier(case),
         "case_path": str(case_path),
         "planned_result_path": str(config.get("out")),
+        "planned_delivery_files": [str(path) for path in config.get("delivery_files", ())],
         "direction": case_input.direction(case),
         "max_depth": case_input.max_depth(case),
         "seeds": case_input.seeds(case),
@@ -999,7 +993,7 @@ def dry_run(case, case_path, config):
         "material_faults": faults,
         "contract": contract_module.plan_contract(
             case_input.output_contract(case),
-            {**mapping, **config.get("contract_map", {})},
+            case_input.contract_mapping(case, config.get("contract_map")),
             base_result(case_input.case_identifier(case)).keys()),
         "note": "Dry run only; no result.json is written.",
     }
@@ -1018,43 +1012,77 @@ def main(argv=None):
     parser.add_argument("--k", type=int, help="optional candidate limit")
     parser.add_argument("--no-auto-discovery", action="store_true",
                         help="only read explicitly declared materials")
-    parser.add_argument("--dry-run", action="store_true", help="print the plan without writing result.json")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--dry-run", action="store_true", help="print the plan without writing outputs")
+    mode.add_argument("--verify-delivery", action="store_true", help="read and verify the existing delivery")
+    parser.add_argument("--result-only", action="store_true",
+                        help="keep the evidence and delivery audit under --work")
     args = parser.parse_args(argv)
-    started = time.time()
     try:
         case_path = case_input.locate_case(args.case)
         case = case_input.read_case(case_path)
         contract_map = json.loads(args.contract_map.read_text(encoding="utf-8")) if args.contract_map else {}
         if not isinstance(contract_map, dict):
             raise ValueError("--contract-map must contain an object")
+        result_path = args.out.resolve()
+        work_dir = args.work.resolve()
+        canonical_path = work_dir / "canonical-result.json"
+        source_audit_path = work_dir / "evidence-audit.json"
+        queue_path = work_dir / "review-queue.json"
+        final_evidence = result_path.with_name(f"{result_path.stem}.evidence.json")
+        final_receipt = result_path.with_name(f"{result_path.stem}.audit.json")
+        evidence_path = canonical_path if args.result_only else final_evidence
+        receipt_path = work_dir / "delivery-audit.json" if args.result_only else final_receipt
+        mapping = case_input.contract_mapping(case, contract_map)
+        if args.verify_delivery:
+            delivery = audit.audit_delivery(result_path, evidence_path, case, mapping, receipt_path)
+            print(json.dumps(delivery, ensure_ascii=False, indent=2))
+            return 0 if delivery["ok"] else 1
+        output_paths = [result_path, canonical_path, source_audit_path, queue_path, receipt_path]
+        if evidence_path != canonical_path:
+            output_paths.append(evidence_path)
+        extra_audit = args.audit_out.resolve() if args.audit_out else source_audit_path
+        if extra_audit != source_audit_path:
+            output_paths.append(extra_audit)
+        if case_path in output_paths or len(output_paths) != len(set(output_paths)):
+            raise ValueError("result, evidence, audit and case paths must be distinct")
         config = {
-            "out": args.out.resolve(),
-            "work_dir": args.work,
+            "out": result_path,
+            "work_dir": work_dir,
             "input_dir": args.input_dir,
             "direction": args.direction or case_input.direction(case),
             "max_depth": args.max_depth or case_input.max_depth(case),
             "k": args.k,
             "contract_map": contract_map,
             "auto_discover": not args.no_auto_discovery,
+            "exclude_paths": {*output_paths, final_evidence, final_receipt},
+            "delivery_files": [result_path] if args.result_only else [result_path, evidence_path, receipt_path],
         }
         if args.dry_run:
             print(json.dumps(dry_run(case, case_path, config), ensure_ascii=False, indent=2, default=str))
             return 0
         payload, canonical, audit_report = solve(case, case_path, config)
-        _atomic_json(args.out, payload)
-        work_dir = Path(args.work)
-        work_dir.mkdir(parents=True, exist_ok=True)
-        _atomic_json(work_dir / "canonical-result.json", canonical)
-        _atomic_json(work_dir / "evidence-audit.json", audit_report)
-        _atomic_json(work_dir / "review-queue.json", review_queue(canonical))
-        if args.audit_out:
-            _atomic_json(args.audit_out, audit_report)
+        _atomic_json(result_path, payload)
+        _atomic_json(canonical_path, canonical)
+        _atomic_json(source_audit_path, audit_report)
+        _atomic_json(queue_path, review_queue(canonical))
+        if evidence_path != canonical_path:
+            _atomic_json(evidence_path, canonical)
+        if extra_audit != source_audit_path:
+            _atomic_json(extra_audit, audit_report)
+        delivery = audit.audit_delivery(result_path, evidence_path, case, mapping)
+        passed = canonical["status"] != "error" and delivery["ok"] and audit_report["ok"]
+        _atomic_json(receipt_path, {"case_id": canonical["case_id"], "ok": passed, "source_audit": audit_report,
+                                    "delivery": delivery})
         print(f"{canonical['status']} | {len(canonical['candidates'])} candidates | "
               f"{len(canonical['edges'])} edges | {len(canonical['paths'])} paths | {args.out}")
         if audit_report["blocking"]:
             print(f"audit: {len(audit_report['blocking'])} blocking issue(s); see {work_dir / 'evidence-audit.json'}",
                   file=sys.stderr)
-        return 0 if canonical["status"] != "error" else 1
+        if not delivery["ok"]:
+            print(f"delivery audit: {len(delivery['blocking'])} blocking issue(s); see {receipt_path}",
+                  file=sys.stderr)
+        return 0 if passed else 1
     except case_input.CaseError as exc:
         print(f"case error: {exc}", file=sys.stderr)
         return 2

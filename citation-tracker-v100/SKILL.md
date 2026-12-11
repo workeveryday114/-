@@ -13,9 +13,10 @@ description: 从种子论文追踪参考文献、施引论文、两跳引文路�
    python3 -B /skills/weekly-skill/scripts/run_case.py
    ```
 
-   默认写 `/app/output/result.json`。工作目录同时保存 `review-queue.json`、`canonical-result.json` 和 `evidence-audit.json`。
+   默认在 `/app/output` 写 `result.json`、`result.evidence.json` 和 `result.audit.json`。主文件遵守案例契约，独立证据文件保留完整候选、引文边、逐跳路径和覆盖范围。如果案例明确只允许一个交付文件，加 `--result-only`。
 3. 先看 `review-queue.json`。核对每个种子的前向与后向状态、材料读取失败、契约缺项和审计阻断。回看最重要的直接引用、两跳链和关联结果的原始证据。提供多份材料时，优先核对缺少解析记录的文件和证据冲突的高排位候选。
-4. 如果有契约字段未映射，按原字段定义从 `canonical-result.json` 选择对应值，用 `--contract-map /app/work/contract-map.json` 重跑。映射值可用点分路径，例如 `{"selection_log":"coverage.candidates_omitted"}`，也可用 `{"from":"paths","items":{"origin":"from","destination":"to"}}` 映射数组。用 `--dry-run` 检查材料清单与投影计划。对确实缺证据的值保留明确的缺失原因。保留原 `case_id`，最终核对 `/app/output/result.json`。
+4. 如果有契约字段未映射，按原字段定义从 `canonical-result.json` 选择对应值，用 `--contract-map /app/work/contract-map.json` 重跑。映射值可用点分路径，例如 `{"selection_log":"coverage.candidates_omitted"}`，也可用 `{"from":"paths","items":{"origin":"from","destination":"to"}}` 映射数组。用 `--dry-run` 检查材料清单与投影计划。对确实缺证据的值保留明确的缺失原因。
+5. 交付前查看 `result.audit.json` 的 `ok` 和阻断项。重跑核验用 `python3 -B /skills/weekly-skill/scripts/run_case.py --verify-delivery`，沿用生成时的自定义映射和输出参数。
 
 ## 核对要点
 
@@ -27,4 +28,4 @@ description: 从种子论文追踪参考文献、施引论文、两跳引文路�
 
 本地示例、依赖、结果字段和常见异常见 [README.md](README.md)。算法细节见 [DESIGN.md](DESIGN.md)。样例限用于验证调用。
 
-公开只读仓库：`https://github.com/workeveryday114/-/tree/main/citation-tracker-v100`。
+v100 公开参考版本见 `https://github.com/workeveryday114/-/tree/main/citation-tracker-v100`。

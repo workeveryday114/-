@@ -145,7 +145,13 @@ PDF 是启发式：能识别 DOI 时置信度约 0.68，只有标题/年份时�
 
 ## 4. 输出
 
-默认 `/app/output/result.json`。完整规范结果另存 `/app/work/canonical-result.json`，审计报告存 `/app/work/evidence-audit.json`。
+默认在 `/app/output/` 写入三个文件。
+
+- `result.json` 按原 `output_contract` 投影，并保留 `case_id`。
+- `result.evidence.json` 保存完整候选、引文边、逐跳路径、冲突、来源与覆盖范围。契约裁掉的字段可以在这份文件中查到。
+- `result.audit.json` 保存源材料审计、交付验收、两个结果文件的 SHA-256 和阻断项。验收从已写入的文件重新加载数据，检查主结果能否由证据重现，并核对候选、路径、边及证据位置。
+
+自定义 `--out` 时，证据和报告以主文件名为前缀。工作目录保留 `canonical-result.json`、`evidence-audit.json` 与 `review-queue.json`。如果任务明确只接收一个结果文件，在干净的输出目录用 `--result-only`，本次运行的证据和验收报告会保存在工作目录。
 
 ### 4.1 顶层字段
 
@@ -364,10 +370,10 @@ score = 0.45 × connection
 cd /app/work
 python3 -B /skills/weekly-skill/scripts/run_case.py --dry-run
 python3 -B /skills/weekly-skill/scripts/run_case.py
-python3 -B /skills/weekly-skill/scripts/audit.py \
-  --result /app/output/result.json --case /input/case.json \
-  --out /app/work/evidence-audit.json
+python3 -B /skills/weekly-skill/scripts/run_case.py --verify-delivery
 ```
+
+`--verify-delivery` 重新读取最终文件，检查契约、证据链接和验收记录中的摘要。自定义了 `--out`、`--result-only` 或 `--contract-map` 时，沿用生成时的参数。如需重新对照原始材料，用 `audit.py --result /app/output/result.evidence.json`。
 
 ### 7.2 本地合成示例
 
@@ -395,10 +401,12 @@ python3 scripts/run_case.py --case examples/case.json \
 | `--k` | 案例或全部 | 候选上限（默认保留全部合格候选） |
 | `--no-auto-discovery` | 关闭 | 只读显式声明材料 |
 | `--dry-run` | 关闭 | 只打印计划，不写结果 |
+| `--verify-delivery` | 关闭 | 只读核验已有交付文件 |
+| `--result-only` | 关闭 | 证据与验收报告写入工作目录 |
 | `--audit-out` | 无 | 额外写审计报告 |
 | `--contract-map` | 无 | 用 JSON 映射补充案例要求的字段 |
 
-退出码：`0` 产出 complete/partial/empty；`1` 结果为 error；`2` 案例/参数/IO 失败。
+退出码 `0` 表示 complete、partial 或 empty 的交付通过验收。`1` 表示任务报错或审计与交付检查发现阻断项。`2` 表示案例、参数或文件读写失败。
 
 ---
 

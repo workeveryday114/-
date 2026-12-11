@@ -833,5 +833,94 @@ class EvidenceRecoveryTests(CitationCase):
         self.assertEqual(sources._pdf_reference_doi(text, {}), ("", ""))
 
 
+class DeliveryTests(CitationCase):
+    def setUp(self):
+        super().setUp()
+        seed = self.write("seed.json", crossref(
+            "10.5555/seed.delivery", "Seed", ["Jane Smith"], 2020,
+            references=[reference(doi="10.5555/target.delivery", title="Target")]))
+        self.case = {
+            "case_id": "delivery", "seed": "10.5555/seed.delivery", "direction": "backward",
+            "sources": [seed],
+            "output_contract": {
+                "type": "object", "additionalProperties": False, "required": ["case_id", "papers"],
+                "properties": {
+                    "case_id": {"type": "string"},
+                    "papers": {"type": "array", "items": {
+                        "type": "object", "additionalProperties": False, "required": ["paper_id"],
+                        "properties": {"paper_id": {"type": "string"}}}},
+                },
+            },
+        }
+        self.case_path = self.tmp / "case.json"
+        self.case_path.write_text(json.dumps(self.case), encoding="utf-8")
+        self.out = self.tmp / "result.json"
+        self.work = self.tmp / "work"
+        self.evidence = self.tmp / "result.evidence.json"
+        self.receipt = self.tmp / "result.audit.json"
+
+    def invoke(self, *options):
+        return subprocess.run(
+            [sys.executable, "-B", str(SCRIPTS / "run_case.py"),
+             "--case", str(self.case_path), "--out", str(self.out),
+             "--work", str(self.work), "--input-dir", str(self.tmp), *options],
+            capture_output=True, text=True, timeout=30,
+        )
+
+    def test_strict_contract_delivery_verifies_with_no_work_directory(self):
+        run = self.invoke()
+        self.assertEqual(run.returncode, 0, run.stderr)
+        self.assertEqual(json.loads(self.out.read_bytes()), {
+            "case_id": "delivery", "papers": [{"paper_id": "doi:10.5555/target.delivery"}],
+        })
+        evidence = json.loads(self.evidence.read_bytes())
+        candidate = evidence["candidates"][0]
+        path = evidence["paths"][0]
+        self.assertEqual(candidate["path"]["path_id"], path["path_id"])
+        self.assertEqual(path["hops"][0]["edge_id"], evidence["edges"][0]["edge_id"])
+        self.assertTrue(evidence["coverage"])
+        receipt = json.loads(self.receipt.read_bytes())
+        self.assertTrue(receipt["source_audit"]["ok"])
+        self.assertTrue(receipt["delivery"]["ok"])
+        shutil.rmtree(self.work)
+        verify = self.invoke("--verify-delivery")
+        self.assertEqual(verify.returncode, 0, verify.stdout + verify.stderr)
+
+    def test_verification_rejects_changed_output_and_untraceable_evidence(self):
+        run = self.invoke()
+        self.assertEqual(run.returncode, 0, run.stderr)
+        original = self.out.read_bytes()
+        changed = json.loads(original)
+        changed["papers"][0]["paper_id"] = "doi:10.5555/wrong"
+        self.out.write_text(json.dumps(changed), encoding="utf-8")
+        verify = self.invoke("--verify-delivery")
+        self.assertEqual(verify.returncode, 1)
+        self.assertIn("delivery_projection_mismatch", {
+            item["kind"] for item in json.loads(verify.stdout)["blocking"]
+        })
+        self.out.write_bytes(original)
+        changed_evidence = json.loads(self.evidence.read_bytes())
+        changed_evidence["paths"][0]["hops"][0]["locator"] = "/wrong"
+        self.evidence.write_text(json.dumps(changed_evidence), encoding="utf-8")
+        verify = self.invoke("--verify-delivery")
+        self.assertEqual(verify.returncode, 1)
+        self.assertIn("delivery_unverified_hop", {
+            item["kind"] for item in json.loads(verify.stdout)["blocking"]
+        })
+
+    def test_result_only_and_rerun_exclude_previous_outputs(self):
+        self.case.pop("sources")
+        self.case_path.write_text(json.dumps(self.case), encoding="utf-8")
+        for _ in range(2):
+            run = self.invoke("--result-only")
+            self.assertEqual(run.returncode, 0, run.stderr)
+        canonical = json.loads((self.work / "canonical-result.json").read_bytes())
+        self.assertEqual(len(canonical["coverage"]["source_fingerprints"]), 1)
+        self.assertFalse(self.evidence.exists())
+        self.assertFalse(self.receipt.exists())
+        verify = self.invoke("--result-only", "--verify-delivery")
+        self.assertEqual(verify.returncode, 0, verify.stdout + verify.stderr)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
