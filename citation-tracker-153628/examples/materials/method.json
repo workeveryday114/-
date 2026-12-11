@@ -1,0 +1,17 @@
+{
+  "status": "ok",
+  "message": {
+    "DOI": "10.5555/method.2018.002",
+    "title": ["A synthetic method paper"],
+    "author": [{"family": "Example", "given": "Ann"}],
+    "issued": {"date-parts": [[2018]]},
+    "container-title": ["Journal of Synthetic Methods"],
+    "type": "journal-article",
+    "reference": [
+      {
+        "DOI": "10.5555/theory.2017.003",
+        "unstructured": "Example C. A synthetic theory note. 2017. doi:10.5555/theory.2017.003"
+      }
+    ]
+  }
+}
