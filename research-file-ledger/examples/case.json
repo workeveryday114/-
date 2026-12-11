@@ -1,0 +1,20 @@
+{
+  "case_id": "demo-messy-lab-2024",
+  "case_title": "演示案例：一个混乱的实验室资料库（合成数据）",
+  "input_root": "demo-case/inbox",
+  "policy_path": "demo.policy.json",
+  "output_contract": {
+    "case_id": "string",
+    "status": "string",
+    "directory_tree": "string",
+    "migration_table": "array",
+    "metadata_table": "array",
+    "duplicate_groups": "array",
+    "version_chains": "array",
+    "archive_manifest": "array",
+    "operation_log": "array",
+    "unprocessed": "array",
+    "self_check": "object"
+  },
+  "notes": "演示案例全部为合成数据（10.5555/... 虚构 DOI、张三/李四虚构作者），仅用于验证调用，不代表平台固定案例。"
+}

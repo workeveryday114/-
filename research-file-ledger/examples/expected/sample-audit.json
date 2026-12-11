@@ -1,0 +1,96 @@
+{
+  "ok": true,
+  "checks": [
+    {
+      "id": "hash_match_all",
+      "title": "每个入库文件都能对上源文件哈希",
+      "ok": true,
+      "checked": 22,
+      "violations": [],
+      "violation_count": 0,
+      "disk_reverified": false
+    },
+    {
+      "id": "metadata_provenance",
+      "title": "每个元数据字段都有出处（文件名来源必须命中已声明规则）",
+      "ok": true,
+      "checked": 44,
+      "declared_filename_rules": [
+        "rule-doctype",
+        "rule-project",
+        "rule-year"
+      ],
+      "violations": [],
+      "violation_count": 0
+    },
+    {
+      "id": "dedup_by_content",
+      "title": "重复与版本按内容哈希判定，不按文件名判定",
+      "ok": true,
+      "duplicate_groups_checked": 2,
+      "version_chains_checked": 1,
+      "name_collisions_checked": 2,
+      "violations": [],
+      "violation_count": 0
+    },
+    {
+      "id": "unprocessed_coverage",
+      "title": "未处理清单覆盖扫描到的每一类异常（无静默跳过）",
+      "ok": true,
+      "anomalous_records": 11,
+      "listed_rows": 14,
+      "violations": [],
+      "violation_count": 0
+    },
+    {
+      "id": "no_silent_overwrite",
+      "title": "同名目标从不覆盖（一个目标只对应一份内容）",
+      "ok": true,
+      "targets": 22,
+      "violations": [],
+      "violation_count": 0
+    },
+    {
+      "id": "reproducible",
+      "title": "同一输入可复跑出同一棵目录树（运行指纹一致）",
+      "ok": true,
+      "fingerprint": "b8bbb16cb93accc37fa914e7d395d9133637e1b79b1bc25f76c68489843bceb9",
+      "policy_fingerprint": "d1128d4f4bc641bf",
+      "method": "sha256 over sorted (target_relpath, target_sha256)",
+      "expected": null,
+      "violations": [],
+      "violation_count": 0
+    },
+    {
+      "id": "archive_integrity",
+      "title": "归档包逐成员复核哈希，清单与包内容一致",
+      "ok": true,
+      "entries": 22,
+      "archive_sha256": "e192978ff0f0366249b57a3a58ac35007f335c9cde4285d28c331237228f4ba3",
+      "violations": [],
+      "violation_count": 0
+    },
+    {
+      "id": "status_honesty",
+      "title": "状态与证据一致：有失败项时绝不报告“全部完成”",
+      "ok": true,
+      "status": "partial",
+      "blocking_unprocessed": 6,
+      "failed_checks": [],
+      "violations": [],
+      "violation_count": 0
+    }
+  ],
+  "blocking": [],
+  "fingerprint": "b8bbb16cb93accc37fa914e7d395d9133637e1b79b1bc25f76c68489843bceb9",
+  "summary": {
+    "hash_match_all": "pass",
+    "metadata_provenance": "pass",
+    "dedup_by_content": "pass",
+    "unprocessed_coverage": "pass",
+    "no_silent_overwrite": "pass",
+    "reproducible": "pass",
+    "archive_integrity": "pass",
+    "status_honesty": "pass"
+  }
+}

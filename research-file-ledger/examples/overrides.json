@@ -1,0 +1,20 @@
+{
+  "entries": [
+    {
+      "match": {"relpath": "混杂/损坏的.pdf"},
+      "fields": {
+        "project_id": {
+          "value": "P1234",
+          "note": "文件损坏无法读取内嵌属性，项目号由组会确认后人工补录"
+        },
+        "data_type": {
+          "value": "扫描件",
+          "note": "人工判定为扫描件，非仪器原始数据"
+        }
+      },
+      "by": "lab-manager",
+      "at": "2024-06-01"
+    }
+  ],
+  "note": "人工补录示例：任何 manual 来源都会在 metadata.csv 中标记，不会伪装成自动抽取"
+}

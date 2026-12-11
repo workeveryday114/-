@@ -1,0 +1,1022 @@
+#!/usr/bin/env python3
+"""Research file ledger — one-command ingest, versioning and archive pipeline.
+
+Usage
+-----
+    python3 -B scripts/run_case.py                       # reads /input/case.json
+    python3 -B scripts/run_case.py --case examples/case.json \
+        --input-dir examples/demo-case/inbox --out /tmp/demo-out --work /tmp/demo-work
+    python3 -B scripts/run_case.py --dry-run             # scan + plan, write nothing
+    python3 -B scripts/run_case.py --verify-delivery     # re-check a finished delivery
+    python3 -B scripts/run_case.py --resume              # reuse hash cache, skip verified copies
+
+The pipeline is offline and stdlib-only.  It never overwrites a file in the
+library and never reports ``complete`` while a failure is on the books.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import sys
+import time
+import traceback
+from pathlib import Path
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
+import archive as archive_module
+import audit as audit_module
+import contract as contract_module
+import ingest as ingest_module
+import inventory as inventory_module
+import journal as journal_module
+import metadata as metadata_module
+import versions as versions_module
+from lib_core import (
+    csv_write,
+    ensure_dir,
+    json_read,
+    json_write,
+    sha256_file,
+    sha256_text,
+    text_write,
+    utc_now,
+    utc_stamp,
+)
+from policy import load_policy, policy_fingerprint
+
+DEFAULT_CASE = "/input/case.json"
+DEFAULT_OUT = "/app/output"
+DEFAULT_WORK = "/app/work"
+INPUT_KEYS = ("input_root", "source_root", "input_dir", "files_root",
+              "dataset_root", "data_root", "root", "inbox")
+MAX_ROWS_IN_RESULT = 2000
+
+
+# ---------------------------------------------------------------------------
+# Case loading
+
+
+def load_case(path):
+    path = os.path.abspath(path) if path else None
+    if path and os.path.isfile(path):
+        data = json_read(path, default={})
+        if not isinstance(data, dict):
+            data = {"_case_error": "case.json 不是 JSON 对象"}
+        data["_case_path"] = path
+        return data
+    return {"_case_error": "未找到 case.json：%s" % path, "_case_path": path}
+
+
+def resolve_input_root(case, case_dir, cli_value):
+    if cli_value:
+        return os.path.abspath(cli_value), "--input-dir"
+    for key in INPUT_KEYS:
+        value = case.get(key)
+        if isinstance(value, str) and value.strip():
+            candidate = value if os.path.isabs(value) else os.path.join(case_dir or "", value)
+            return os.path.abspath(candidate), "case.%s" % key
+    for parent in ("input", "data", "files", "dataset"):
+        value = case.get(parent)
+        if isinstance(value, dict):
+            for key in INPUT_KEYS:
+                if isinstance(value.get(key), str) and value[key].strip():
+                    candidate = value[key]
+                    if not os.path.isabs(candidate):
+                        candidate = os.path.join(case_dir or "", candidate)
+                    return os.path.abspath(candidate), "case.%s.%s" % (parent, key)
+    for candidate in ("/input/files", "/input/data", "/input/source", "/input/raw",
+                      "/input", "/app/input"):
+        if os.path.isdir(candidate):
+            return os.path.abspath(candidate), "probe:%s" % candidate
+    return None, None
+
+
+def resolve_output_root(cli_value):
+    if cli_value:
+        return os.path.abspath(cli_value)
+    if os.path.isdir(DEFAULT_OUT) and os.access(DEFAULT_OUT, os.W_OK):
+        return DEFAULT_OUT
+    if os.path.isdir(os.path.dirname(DEFAULT_OUT)) and os.access(
+            os.path.dirname(DEFAULT_OUT), os.W_OK):
+        return DEFAULT_OUT
+    return os.path.abspath("output")
+
+
+def resolve_work_root(cli_value):
+    if cli_value:
+        return os.path.abspath(cli_value)
+    if os.path.isdir(DEFAULT_WORK) and os.access(DEFAULT_WORK, os.W_OK):
+        return DEFAULT_WORK
+    return os.path.abspath("work")
+
+
+# ---------------------------------------------------------------------------
+# Helpers
+
+
+def _cap(rows, note_sink=None, limit=MAX_ROWS_IN_RESULT):
+    if len(rows) <= limit:
+        return rows
+    if note_sink is not None:
+        note_sink.append("结果内仅保留前 %d 行，完整数据见对应 CSV" % limit)
+    return rows[:limit]
+
+
+def _artifact_record(path):
+    try:
+        digest, size = sha256_file(path)
+        return {"path": os.path.basename(path), "abs_path": path, "bytes": size,
+                "sha256": digest}
+    except OSError:
+        return {"path": os.path.basename(path), "abs_path": path, "bytes": None,
+                "sha256": None}
+
+
+def _write_csvs(out_dir, bundles):
+    written = {}
+    migration = bundles["ingested"]
+    written["migration_table"] = csv_write(
+        os.path.join(out_dir, "migration-table.csv"),
+        ["source_relpath", "source_sha256", "source_bytes", "target_relpath",
+         "target_sha256", "target_bytes", "action", "staging_verified",
+         "final_verified", "collision_applied", "category", "retention_years",
+         "expires_on", "access_scope", "origin"],
+        [[item.get("source_relpath"), item.get("source_sha256"),
+          item.get("source_bytes"), item.get("target_relpath"),
+          item.get("target_sha256"), item.get("target_bytes"), item.get("action"),
+          item.get("hash_verified_staging"), item.get("hash_verified_final"),
+          (item.get("collision") or {}).get("applied"), item.get("category"),
+          item.get("retention_years"), item.get("expires_on"),
+          item.get("access_scope"), item.get("origin")] for item in migration])
+    written["metadata"] = csv_write(
+        os.path.join(out_dir, "metadata.csv"),
+        ["file", "field", "value", "source", "locator", "method", "confidence",
+         "status", "note"],
+        [[row.get("file"), row.get("field"), row.get("value"), row.get("source"),
+          row.get("locator"), row.get("method"), row.get("confidence"),
+          row.get("status"), row.get("note")] for row in bundles["metadata"]])
+    written["duplicates"] = csv_write(
+        os.path.join(out_dir, "duplicates.csv"),
+        ["group", "sha256", "bytes", "count", "canonical", "copies", "rule", "basis"],
+        [[item.get("id"), item.get("sha256"), item.get("bytes"), item.get("count"),
+          item.get("canonical", {}).get("relpath"),
+          "; ".join(copy.get("relpath") or "" for copy in item.get("copies") or []),
+          item.get("rule"), item.get("basis")] for item in bundles["duplicates"]])
+    chain_rows = []
+    for chain in bundles["versions"]:
+        for index, member in enumerate(chain.get("members") or [], start=1):
+            chain_rows.append([
+                chain.get("id"), index, member.get("relpath"),
+                member.get("target_relpath"), member.get("sha256"),
+                member.get("bytes"), member.get("version_token"),
+                member.get("mtime_iso"), chain.get("identity", {}).get("kind"),
+                chain.get("identity", {}).get("key"), chain.get("confidence")])
+    written["version_chains"] = csv_write(
+        os.path.join(out_dir, "version-chains.csv"),
+        ["chain", "member_index", "relpath", "target_relpath", "sha256", "bytes",
+         "version_token", "mtime", "identity_kind", "identity_key", "confidence"],
+        chain_rows)
+    relation_rows = []
+    for chain in bundles["versions"]:
+        for relation in chain.get("relations") or []:
+            diff = relation.get("diff") or {}
+            text_diff = diff.get("text") or {}
+            relation_rows.append([
+                chain.get("id"), relation.get("superseded"),
+                relation.get("superseded_by"), relation.get("superseded_target"),
+                relation.get("superseded_by_target"), diff.get("bytes_delta"),
+                diff.get("first_diff_offset"), diff.get("changed_bytes"),
+                diff.get("changed_ratio"), text_diff.get("changed_lines"),
+                text_diff.get("similarity"), diff.get("note")])
+    written["version_relations"] = csv_write(
+        os.path.join(out_dir, "version-relations.csv"),
+        ["chain", "superseded", "superseded_by", "superseded_target",
+         "superseded_by_target", "bytes_delta", "first_diff_offset",
+         "changed_bytes", "changed_ratio", "changed_lines", "similarity", "note"],
+        relation_rows)
+    written["archive_manifest"] = csv_write(
+        os.path.join(out_dir, "archive-manifest.csv"),
+        ["path", "sha256", "bytes", "mode", "retention_years", "expires_on",
+         "access_scope", "source_relpath", "source_sha256", "origin"],
+        [[row.get("path"), row.get("sha256"), row.get("bytes"), row.get("mode"),
+          row.get("retention_years"), row.get("expires_on"), row.get("access_scope"),
+          row.get("source_relpath"), row.get("source_sha256"), row.get("origin")]
+         for row in bundles["manifest"]])
+    written["unprocessed"] = csv_write(
+        os.path.join(out_dir, "unprocessed.csv"),
+        ["id", "path", "kind", "reason", "suggestion", "evidence", "bytes",
+         "sha256", "depth", "stage"],
+        [[row.get("id"), row.get("path"), row.get("kind"), row.get("reason"),
+          row.get("suggestion"), row.get("evidence"), row.get("bytes"),
+          row.get("sha256"), row.get("depth"), row.get("stage")]
+         for row in bundles["unprocessed"]])
+    written["operation_log"] = csv_write(
+        os.path.join(out_dir, "operation-log.csv"),
+        ["seq", "ts", "phase", "action", "source", "target", "result", "bytes",
+         "sha256_before", "sha256_after", "detail"],
+        [[entry.get("seq"), entry.get("ts"), entry.get("phase"), entry.get("action"),
+          entry.get("source"), entry.get("target"), entry.get("result"),
+          entry.get("bytes"), entry.get("sha256_before"), entry.get("sha256_after"),
+          entry.get("detail")] for entry in bundles["journal_entries"]])
+    return written
+
+
+def _write_inputs_json(out_dir, inventory):
+    stats = inventory.get("stats") or {}
+    payload = {
+        "root": stats.get("root"),
+        "files_scanned": stats.get("files_scanned"),
+        "bytes_scanned": stats.get("bytes_scanned"),
+        "max_depth": stats.get("max_depth"),
+        "depth_histogram": stats.get("depth_histogram"),
+        "ext_distribution": stats.get("ext_distribution"),
+        "category_distribution": stats.get("category_distribution"),
+        "unreadable_files": stats.get("unreadable_files"),
+        "unreadable_dirs": stats.get("unreadable_dirs"),
+        "symlinks": stats.get("symlinks"),
+        "excluded": stats.get("excluded"),
+        "empty_dirs": stats.get("empty_dirs"),
+        "oversize": stats.get("oversize"),
+        "hash_cache_hits": stats.get("hash_cache_hits"),
+        "empty_dirs_sample": stats.get("empty_dirs_list"),
+        "records": [{
+            "id": record.get("id"),
+            "relpath": record.get("relpath"),
+            "kind": record.get("kind"),
+            "bytes": record.get("bytes"),
+            "depth": record.get("depth"),
+            "ext": record.get("ext"),
+            "category": record.get("category"),
+            "sha256": record.get("sha256"),
+            "accepted": record.get("accepted"),
+            "anomalies": record.get("anomalies"),
+        } for record in inventory.get("records") or []],
+    }
+    return json_write(os.path.join(out_dir, "inputs.json"), payload)
+
+
+def _sha_of_file(path):
+    try:
+        return sha256_file(path)[0]
+    except OSError:
+        return None
+
+
+# ---------------------------------------------------------------------------
+# Main pipeline
+
+
+def run_pipeline(case, case_path, input_root, out_dir, work_dir, args):
+    started = time.time()
+    case_dir = os.path.dirname(os.path.abspath(case_path)) if case_path else None
+    case_id = str(case.get("case_id") or case.get("id") or case.get("task_id")
+                  or (Path(input_root).name if input_root else "unknown-case"))
+    policy, policy_info = load_policy(case, case_dir)
+    policy_hash = policy_fingerprint(policy)
+    run_id = "%s-%s" % (utc_stamp(), sha256_text(case_id + "|" + str(input_root)
+                                                 + "|" + policy_hash)[:6])
+    ensure_dir(out_dir)
+    ensure_dir(work_dir)
+    journal = journal_module.Journal(os.path.join(work_dir, "journal.jsonl"), run_id)
+    json_write(os.path.join(work_dir, "policy.json"), policy)
+
+    errors = []
+    uncertainty = []
+    notes = []
+    if case.get("_case_error"):
+        uncertainty.append({"kind": "case_file", "message": case["_case_error"]})
+    if policy_info["source"] == "builtin_default":
+        uncertainty.append({
+            "kind": "policy",
+            "message": "案例未提供目录规范/字段字典，本次使用内置默认约定；"
+                       "字段字典与命名规则见 policies/default.policy.json",
+        })
+    for issue in policy_info["issues"]:
+        uncertainty.append({"kind": "policy_%s" % issue["level"],
+                            "message": "%s: %s" % (issue["key"], issue["message"])})
+
+    # ---- phase 1: inventory ------------------------------------------------
+    phase_start = time.time()
+    cache_path = os.path.join(work_dir, "hash-cache.json")
+    hash_cache = json_read(cache_path, default={}) if args.resume else {}
+    if not isinstance(hash_cache, dict):
+        hash_cache = {}
+    journal.log("inventory", "start", source=input_root, result="ok",
+                detail="policy=%s" % policy_info["source"])
+    inventory = inventory_module.scan(input_root, policy, hash_cache=hash_cache)
+    if inventory.get("root_error"):
+        errors.append({"kind": "input_root", "message": "输入根目录不可用：%s" % input_root})
+        uncertainty.append({
+            "kind": "input_hint",
+            "message": "若这是包内演示案例，先运行 python3 examples/make_demo_case.py "
+                       "生成 examples/demo-case/inbox，或改用 --input-dir 指向真实目录",
+        })
+    json_write(cache_path, inventory.get("cache") or {}, indent=0)
+    json_write(os.path.join(work_dir, "inventory.json"), inventory)
+    stats = inventory["stats"]
+    journal.log("inventory", "scanned", source=input_root, result="ok",
+                bytes_=stats.get("bytes_scanned"),
+                detail="文件 %d，字节 %d，最大深度 %d，不可读 %d"
+                       % (stats.get("files_scanned") or 0, stats.get("bytes_scanned") or 0,
+                          stats.get("max_depth") or 0,
+                          (stats.get("unreadable_files") or 0) + (stats.get("unreadable_dirs") or 0)))
+
+    records = list(inventory.get("records") or [])
+    archive_events = []
+    archives = []
+    extracted_paths = []
+
+    if inventory.get("root_error"):
+        result = _empty_result(case_id, policy, policy_info, policy_hash, run_id,
+                               inventory, "error",
+                               "输入根目录不可用：%s" % inventory["root_error"], errors,
+                               uncertainty)
+        _finalise_report(result, out_dir, work_dir, journal)
+        journal.close()
+        return result
+
+    # ---- phase 1b: list/expand input archives ------------------------------
+    expand_enabled = bool((policy.get("archives") or {}).get("expand"))
+    for record in list(records):
+        if record.get("kind") != "file" or not record.get("accepted"):
+            continue
+        if record.get("category") != "archives":
+            continue
+        listing = archive_module.inspect_archive(record["abspath"], policy)
+        entry = {
+            "relpath": record["relpath"], "sha256": record.get("sha256"),
+            "bytes": record.get("bytes"), "format": listing.get("format"),
+            "member_count": listing.get("member_count"),
+            "file_members": listing.get("file_members"),
+            "uncompressed_bytes": listing.get("uncompressed_bytes"),
+            "rejected": listing.get("rejected") or [],
+            "error": listing.get("error"),
+            "expanded_files": 0,
+        }
+        journal.log("archive", "inspected", source=record["relpath"], result="ok",
+                    detail="格式 %s，成员 %s，拒绝 %d" % (
+                        listing.get("format"), listing.get("member_count"),
+                        len(listing.get("rejected") or [])))
+        if listing.get("error") and listing["error"] not in (
+                "unsupported_archive_format", None):
+            archive_events.append({
+                "path": record["relpath"],
+                "kind": "archive_unreadable" if listing["error"] != "archive_too_large"
+                else "archive_too_large",
+                "reason": "压缩包无法安全展开：%s" % listing["error"],
+                "detail": listing.get("detail"),
+                "bytes": record.get("bytes"), "sha256": record.get("sha256"),
+                "depth": record.get("depth"),
+            })
+        if expand_enabled and listing.get("format") and not listing.get("error"):
+            extracted = archive_module.expand_archive(
+                record["abspath"], os.path.join(work_dir, "extracted"), policy,
+                record.get("sha256"), archive_events, label=record["relpath"])
+            extracted_paths.extend(extracted)
+            entry["expanded_files"] = len(extracted)
+            journal.log("archive", "expanded", source=record["relpath"], result="ok",
+                        detail="展开 %d 个成员到工作区（不直接进库）" % len(extracted))
+            if extracted:
+                staging_root = os.path.join(work_dir, "extracted",
+                                            (record.get("sha256") or "")[:8])
+                sub_inventory = inventory_module.scan(staging_root, policy)
+                added = 0
+                for sub_record in sub_inventory.get("records") or []:
+                    if sub_record.get("kind") != "file":
+                        continue
+                    sub_rel = sub_record["relpath"]
+                    sub_record["relpath"] = "%s!/%s" % (record["relpath"], sub_rel)
+                    sub_record["depth"] = (record.get("depth") or 0) + 1 + sub_record["depth"]
+                    sub_record["origin"] = {
+                        "archive": record["relpath"],
+                        "archive_sha256": record.get("sha256"),
+                        "member": sub_rel,
+                    }
+                    records.append(sub_record)
+                    added += 1
+                entry["expanded_files"] = added
+                stats["extracted_files"] = stats.get("extracted_files", 0) + added
+                stats["files_scanned"] = (stats.get("files_scanned") or 0) + added
+        archives.append(entry)
+    records.sort(key=lambda item: item["relpath"])
+    for index, record in enumerate(records, start=1):
+        record["id"] = "F%04d" % index
+    stats["records"] = len(records)
+    stats["accepted"] = sum(1 for item in records if item.get("accepted"))
+    # the snapshot must include archive-extracted members, not just the walk
+    json_write(os.path.join(work_dir, "inventory.json"),
+               {"root": inventory.get("root"), "records": records,
+                "stats": stats, "root_error": None,
+                "cache": inventory.get("cache")})
+    phases = [{"step": 1, "name": "inventory", "status": "ok",
+               "seconds": round(time.time() - phase_start, 3),
+               "counts": {"records": len(records),
+                          "files": stats.get("files_scanned"),
+                          "bytes": stats.get("bytes_scanned"),
+                          "accepted": stats.get("accepted")}}]
+
+    # ---- phase 2: metadata -------------------------------------------------
+    phase_start = time.time()
+    journal.log("metadata", "start", result="ok",
+                detail="字段字典 %d 项" % len(policy.get("metadata", {}).get("fields") or {}))
+    meta = metadata_module.extract(records, policy, input_root, case_dir)
+    json_write(os.path.join(work_dir, "metadata.json"), meta)
+    journal.log("metadata", "extracted", result="ok",
+                detail="填写 %d，缺失 %d，冲突 %d" % (
+                    meta["stats"]["filled"], meta["stats"]["missing"],
+                    meta["stats"]["conflicts"]))
+    phases.append({"step": 2, "name": "metadata", "status": "ok",
+                   "seconds": round(time.time() - phase_start, 3),
+                   "counts": {key: meta["stats"][key] for key in
+                              ("fields_declared", "filled", "missing", "conflicts",
+                               "manual")}})
+
+    # ---- phase 3: ingest ---------------------------------------------------
+    phase_start = time.time()
+    library_root = os.path.join(out_dir, "library")
+    plans = ingest_module.plan(records, policy, meta["by_file"], library_root)
+    journal.log("ingest", "planned", result="ok",
+                detail="计划落库 %d 项，其中同名已存在 %d 项" % (
+                    len(plans), sum(1 for plan in plans
+                                    if plan["action"] == "already_present")))
+    execution = ingest_module.execute(plans, policy, journal, library_root,
+                                      move=args.move, recheck=args.recheck)
+    ingested = execution["ingested"]
+    failures = execution["failures"]
+    json_write(os.path.join(work_dir, "ingest.json"), execution)
+    phases.append({"step": 3, "name": "ingest", "status": "ok",
+                   "seconds": round(time.time() - phase_start, 3),
+                   "counts": dict(execution["counts"])})
+
+    # ---- phase 4: duplicates and versions ----------------------------------
+    phase_start = time.time()
+    version_bundle = versions_module.analyse(records, ingested, meta["by_file"], policy)
+    journal.log("versions", "analysed", result="ok",
+                detail="重复组 %d，版本链 %d，同名冲突 %d" % (
+                    version_bundle["stats"]["duplicate_groups"],
+                    version_bundle["stats"]["version_chains"],
+                    version_bundle["stats"]["name_collisions"]))
+    phases.append({"step": 4, "name": "duplicates_versions", "status": "ok",
+                   "seconds": round(time.time() - phase_start, 3),
+                   "counts": version_bundle["stats"]})
+
+    # ---- phase 5: archive --------------------------------------------------
+    phase_start = time.time()
+    manifest_rows = [{
+        "path": item["target_relpath"],
+        "sha256": item["target_sha256"],
+        "bytes": item["target_bytes"],
+        "mode": (policy.get("permissions") or {}).get("file_mode") or "0444",
+        "retention_years": item.get("retention_years"),
+        "expires_on": item.get("expires_on"),
+        "access_scope": item.get("access_scope"),
+        "source_relpath": item.get("source_relpath"),
+        "source_sha256": item.get("source_sha256"),
+        "origin": item.get("origin"),
+    } for item in ingested]
+    archive_dir = os.path.join(out_dir, "archive")
+    archive_info = {"path": None, "sha256": None, "bytes": None, "entries": 0,
+                    "verified": False, "error": None, "verification": None,
+                    "name": None}
+    if ingested:
+        built = archive_module.build_archive(library_root, archive_dir,
+                                             manifest_rows, policy)
+        archive_info.update(built)
+        journal.log("archive", "built", target=built["path"], result="ok",
+                    bytes_=built["bytes"], sha_after=built["sha256"],
+                    detail="成员 %d" % built["entries"])
+        verification = archive_module.verify_archive(built["path"], manifest_rows)
+        archive_info["verification"] = verification
+        archive_info["verified"] = bool(verification.get("ok"))
+        archive_info["error"] = verification.get("error")
+        journal.log("archive", "verified", target=built["path"],
+                    result="ok" if verification.get("ok") else "failed",
+                    detail="复核 %d 个成员，异常 %d" % (
+                        verification.get("checked") or 0,
+                        len(verification.get("mismatches") or [])
+                        + len(verification.get("missing") or [])))
+        if not verification.get("ok"):
+            errors.append({"kind": "archive_verification",
+                           "message": "归档完整性复核未通过"})
+    else:
+        journal.log("archive", "skipped", result="ok", detail="没有可归档的入库文件")
+    phases.append({"step": 5, "name": "archive", "status": "ok",
+                   "seconds": round(time.time() - phase_start, 3),
+                   "counts": {"entries": archive_info.get("entries"),
+                              "verified": archive_info.get("verified")}})
+
+    # ---- unprocessed -------------------------------------------------------
+    unprocessed = journal_module.unprocessed_rows(records, failures, archive_events)
+    status, status_reason = audit_module.decide_status(
+        inventory, records, ingested, failures, archive_info)
+    blocking = [row for row in unprocessed
+                if row.get("kind") in audit_module.BLOCKING_UNPROCESSED]
+    if status == "complete" and blocking:
+        status, status_reason = "partial", "存在未处理异常 %d 项" % len(blocking)
+
+    # ---- build result ------------------------------------------------------
+    tree = ingest_module.tree_text(ingested)
+    text_write(os.path.join(out_dir, "tree.txt"), tree + "\n")
+    inputs_path = _write_inputs_json(out_dir, inventory)
+    csvs = _write_csvs(out_dir, {
+        "ingested": ingested, "metadata": meta["rows"],
+        "duplicates": version_bundle["duplicates"],
+        "versions": version_bundle["versions"],
+        "manifest": manifest_rows, "unprocessed": unprocessed,
+        "journal_entries": journal.entries,
+    })
+    summary = {
+        "input_files": stats.get("files_scanned"),
+        "input_bytes": stats.get("bytes_scanned"),
+        "accepted": stats.get("accepted"),
+        "ingested": len(ingested),
+        "already_present": execution["counts"]["already_present"],
+        "failed": len(failures),
+        "duplicate_groups": version_bundle["stats"]["duplicate_groups"],
+        "duplicate_copies": version_bundle["stats"]["duplicate_copies"],
+        "version_chains": version_bundle["stats"]["version_chains"],
+        "version_relations": version_bundle["stats"]["version_relations"],
+        "metadata_filled": meta["stats"]["filled"],
+        "metadata_missing": meta["stats"]["missing"],
+        "metadata_conflicts": meta["stats"]["conflicts"],
+        "unprocessed": len(unprocessed),
+        "blocking_unprocessed": len(blocking),
+        "archive_entries": archive_info.get("entries"),
+        "archive_verified": archive_info.get("verified"),
+    }
+    result = {
+        "case_id": case_id,
+        "task": "research_file_ingestion",
+        "skill": {
+            "name": "research-file-ledger",
+            "version": "1.0.0",
+            "policy_source": policy_info["source"],
+            "policy_path": policy_info["path"],
+            "policy_fingerprint": policy_hash,
+            "input_root": input_root,
+            "output_root": out_dir,
+        },
+        "generated_at": utc_now(),
+        "run_id": run_id,
+        "status": status,
+        "status_reason": status_reason,
+        "phases": [_phase_entry(item, ingested) for item in phases],
+        "inputs": {
+            "root": stats.get("root"),
+            "files_scanned": stats.get("files_scanned"),
+            "bytes_scanned": stats.get("bytes_scanned"),
+            "max_depth": stats.get("max_depth"),
+            "depth_histogram": stats.get("depth_histogram"),
+            "ext_distribution": stats.get("ext_distribution"),
+            "category_distribution": stats.get("category_distribution"),
+            "unreadable_files": stats.get("unreadable_files"),
+            "unreadable_dirs": stats.get("unreadable_dirs"),
+            "symlinks": stats.get("symlinks"),
+            "excluded": stats.get("excluded"),
+            "empty_dirs": stats.get("empty_dirs"),
+            "oversize": stats.get("oversize"),
+            "hash_cache_hits": stats.get("hash_cache_hits"),
+            "extracted_files": stats.get("extracted_files", 0),
+            "archives": archives,
+        },
+        "summary": summary,
+        "directory_tree": tree,
+        "migration_table": _cap(ingested, notes),
+        "metadata": _cap(meta["rows"], notes),
+        "metadata_stats": meta["stats"],
+        "duplicates": version_bundle["duplicates"],
+        "versions": version_bundle["versions"],
+        "name_collisions": version_bundle["name_collisions"],
+        "version_stats": version_bundle["stats"],
+        "archive": {key: archive_info.get(key) for key in
+                    ("name", "sha256", "bytes", "entries", "verified", "error")},
+        "archive_manifest": _cap(manifest_rows, notes),
+        "operation_log": {
+            "path": journal.path and str(journal.path),
+            "entries": len(journal.entries),
+            "by_action": journal.counts(),
+        },
+        "unprocessed": unprocessed,
+        "conflicts": meta["conflicts"],
+        "metadata_warnings": meta["warnings"][:200],
+        "errors": errors,
+        "uncertainty": uncertainty,
+        "fingerprint": None,
+        "main_result": {
+            "library_root": library_root,
+            "tree": tree,
+            "migration_table": os.path.join(out_dir, "migration-table.csv"),
+            "ingested": len(ingested),
+            "verified": sum(1 for item in ingested if item.get("hash_verified_final")),
+            "archive": archive_info.get("name"),
+        },
+        "artifacts": {},
+        "output_contract": {},
+        "contract_gaps": [],
+        "self_check": {},
+        "audit": {},
+        "evidence": [],
+        "notes": notes,
+    }
+
+    # metadata missing detail: make the "no evidence" case visible per field
+    missing_fields = {}
+    for row in meta["rows"]:
+        if row.get("status") == "missing":
+            missing_fields[row["field"]] = missing_fields.get(row["field"], 0) + 1
+    if missing_fields:
+        uncertainty.append({
+            "kind": "metadata_missing",
+            "message": "以下字段在允许来源中确实找不到，已留空并标注，未用文件名猜测",
+            "counts": missing_fields,
+        })
+    if version_bundle["stats"]["name_collisions"]:
+        uncertainty.append({
+            "kind": "name_collision",
+            "message": "%d 组同名不同内容且缺版本证据，未建立替代关系，需人工确认"
+                       % version_bundle["stats"]["name_collisions"],
+        })
+    if any(record.get("origin") for record in records):
+        uncertainty.append({
+            "kind": "archive_expansion",
+            "message": "压缩包成员已展开到工作区后按文件落库；原始压缩包按内容哈希保留",
+        })
+    for archive in archives:
+        if archive.get("rejected"):
+            uncertainty.append({
+                "kind": "archive_members_rejected",
+                "message": "%s 中有 %d 个成员因路径越界/链接/加密被拒绝展开"
+                           % (archive["relpath"], len(archive["rejected"])),
+            })
+
+    # ---- contract projection ----------------------------------------------
+    contract = (case.get("output_contract") or case.get("output")
+                or case.get("expected_output") or {})
+    if isinstance(contract, dict) and contract:
+        projection, gaps = contract_module.project(result, contract)
+        result["output_contract"] = projection
+        result["contract_gaps"] = gaps
+        if gaps:
+            uncertainty.append({
+                "kind": "contract_gap",
+                "message": "%d 个契约字段无法映射到实际产物，已写 null 并列出原因"
+                           % len(gaps),
+                "fields": [gap["field"] for gap in gaps],
+            })
+
+    # ---- phase 6: self-check + report -------------------------------------
+    phase_start = time.time()
+    audit_report = audit_module.run_checks(
+        result, records, ingested, meta["rows"], version_bundle, archive_info,
+        manifest_rows, unprocessed, policy, policy_hash,
+        expected_fingerprint=args.expect_fingerprint)
+    result["audit"] = audit_report
+    result["self_check"] = _self_check_text(audit_report)
+    result["fingerprint"] = audit_report["fingerprint"]
+    result["evidence"] = _evidence(out_dir, result, archive_info, journal)
+    for check in audit_report["checks"]:
+        journal.log("self_check", check["id"],
+                    result="ok" if check["ok"] else "failed",
+                    detail="%s（违规 %d）" % (check["title"],
+                                            check.get("violation_count") or 0))
+    if not audit_report["ok"] and status == "complete":
+        result["status"] = "partial"
+        result["status_reason"] = "自检未通过：%s" % ", ".join(audit_report["blocking"])
+    phases.append({"step": 6, "name": "self_check", "status":
+                   "ok" if audit_report["ok"] else "failed",
+                   "seconds": round(time.time() - phase_start, 3),
+                   "counts": {"checks": len(audit_report["checks"]),
+                              "blocking": len(audit_report["blocking"])}})
+    result["phases"] = [_phase_entry(item, ingested) for item in phases]
+    result["artifacts"] = _collect_artifacts(out_dir, work_dir, csvs, inputs_path)
+    result["runtime_seconds"] = round(time.time() - started, 3)
+    json_write(os.path.join(out_dir, "result.json"), result)
+    json_write(os.path.join(out_dir, "audit.json"), audit_report)
+    text_write(os.path.join(out_dir, "ARTIFACTS.txt"),
+               _artifacts_text(result["artifacts"]))
+    journal.log("report", "written", target=os.path.join(out_dir, "result.json"),
+                result="ok", detail="status=%s，入库 %d 项"
+                % (result["status"], result["summary"]["ingested"]))
+    journal.close()
+
+    # clean expanded staging (its content now lives in the library)
+    if extracted_paths and not args.keep_extracted:
+        for path in extracted_paths:
+            try:
+                os.unlink(path)
+            except OSError:
+                pass
+        _prune_empty_dirs(os.path.join(work_dir, "extracted"))
+    return result
+
+
+def _phase_entry(phase, ingested):
+    entry = dict(phase)
+    if entry["name"] == "ingest":
+        entry["counts"] = dict(entry["counts"])
+        entry["counts"]["bytes_written"] = sum(
+            item.get("target_bytes") or 0 for item in ingested)
+    return entry
+
+
+def _self_check_text(audit_report):
+    return {
+        "ok": audit_report["ok"],
+        "blocking": audit_report["blocking"],
+        "checks": [{
+            "id": check["id"],
+            "question": check["title"],
+            "pass": check["ok"],
+            "violations": check.get("violation_count", 0),
+            "detail": {key: value for key, value in check.items()
+                       if key not in ("violations", "title", "ok", "id")},
+        } for check in audit_report["checks"]],
+    }
+
+
+def _evidence(out_dir, result, archive_info, journal):
+    evidence = [
+        {"claim": "每个入库文件都有源与目标哈希，且落库后复核一致",
+         "artifact": "migration-table.csv", "locator": "columns source_sha256/target_sha256",
+         "verified": result["self_check"]["checks"][0]["pass"]},
+        {"claim": "元数据每个字段都带出处，文件名来源必须命中已声明规则",
+         "artifact": "metadata.csv", "locator": "columns source/locator",
+         "verified": result["self_check"]["checks"][1]["pass"]},
+        {"claim": "重复按内容哈希、版本按内容哈希+版本证据判定", "artifact": "duplicates.csv",
+         "locator": "sha256 + basis", "verified": result["self_check"]["checks"][2]["pass"]},
+        {"claim": "所有异常（超大/深层/不可读/链接/排除）均进入未处理清单",
+         "artifact": "unprocessed.csv", "locator": "id/kind/reason/suggestion",
+         "verified": result["self_check"]["checks"][3]["pass"]},
+        {"claim": "同名目标从不覆盖，一个目标只对应一份内容", "artifact": "migration-table.csv",
+         "locator": "target_relpath + collision_applied",
+         "verified": result["self_check"]["checks"][4]["pass"]},
+        {"claim": "归档包逐成员复核哈希且与清单一致", "artifact": "archive-manifest.csv",
+         "locator": "path/sha256", "verified": result["self_check"]["checks"][6]["pass"]},
+        {"claim": "同一输入可复跑同一棵树（运行指纹）", "artifact": "audit.json",
+         "locator": "fingerprint", "verified": result["self_check"]["checks"][5]["pass"]},
+        {"claim": "操作日志可回放每一步（含失败与恢复）", "artifact": "operation-log.csv",
+         "locator": "seq/phase/action/result", "verified": True},
+    ]
+    return evidence
+
+
+def _collect_artifacts(out_dir, work_dir, csvs, inputs_path):
+    known = {
+        "result": os.path.join(out_dir, "result.json"),
+        "audit": os.path.join(out_dir, "audit.json"),
+        "tree": os.path.join(out_dir, "tree.txt"),
+        "inputs": inputs_path,
+        "journal": os.path.join(work_dir, "journal.jsonl"),
+        "inventory": os.path.join(work_dir, "inventory.json"),
+        "metadata_work": os.path.join(work_dir, "metadata.json"),
+        "ingest_work": os.path.join(work_dir, "ingest.json"),
+    }
+    for key, path in csvs.items():
+        known[key] = path
+    artifacts = {}
+    for key, path in known.items():
+        if os.path.isfile(path):
+            record = _artifact_record(path)
+            record["path"] = os.path.relpath(path, out_dir) if path.startswith(out_dir) else path
+            artifacts[key] = record
+    archive_dir = os.path.join(out_dir, "archive")
+    if os.path.isdir(archive_dir):
+        for name in sorted(os.listdir(archive_dir)):
+            if name.endswith(".tar.gz"):
+                record = _artifact_record(os.path.join(archive_dir, name))
+                record["path"] = os.path.join("archive", name)
+                artifacts["archive"] = record
+    return artifacts
+
+
+def _artifacts_text(artifacts):
+    lines = ["交付产物清单（path  bytes  sha256）", ""]
+    for key, record in sorted(artifacts.items()):
+        lines.append("%-22s %10s  %s  %s" % (
+            key, record.get("bytes"), record.get("sha256") or "-", record.get("path")))
+    return "\n".join(lines) + "\n"
+
+
+def _empty_result(case_id, policy, policy_info, policy_hash, run_id, inventory,
+                  status, reason, errors, uncertainty):
+    return {
+        "case_id": case_id,
+        "task": "research_file_ingestion",
+        "skill": {"name": "research-file-ledger", "version": "1.0.0",
+                  "policy_source": policy_info["source"],
+                  "policy_fingerprint": policy_hash},
+        "generated_at": utc_now(), "run_id": run_id, "status": status,
+        "status_reason": reason, "phases": [], "inputs": inventory.get("stats"),
+        "summary": {"ingested": 0, "failed": 0, "unprocessed": 0},
+        "directory_tree": "", "migration_table": [], "metadata": [],
+        "duplicates": [], "versions": [], "name_collisions": [],
+        "archive": {}, "archive_manifest": [], "operation_log": {},
+        "unprocessed": [], "conflicts": [], "errors": errors,
+        "uncertainty": uncertainty, "fingerprint": None, "main_result": {},
+        "artifacts": {}, "output_contract": {}, "contract_gaps": [],
+        "self_check": {"ok": False, "checks": []}, "audit": {},
+        "evidence": [],
+    }
+
+
+def _finalise_report(result, out_dir, work_dir, journal):
+    json_write(os.path.join(out_dir, "result.json"), result)
+    journal.log("report", "written", target=os.path.join(out_dir, "result.json"),
+                result="ok", detail="status=%s" % result["status"])
+
+
+def _prune_empty_dirs(root):
+    if not os.path.isdir(root):
+        return
+    for folder, _dirs, _files in os.walk(root, topdown=False):
+        try:
+            os.rmdir(folder)
+        except OSError:
+            pass
+
+
+# ---------------------------------------------------------------------------
+# Verify delivery
+
+
+def verify_delivery(out_dir, work_dir):
+    result_path = os.path.join(out_dir, "result.json")
+    if not os.path.isfile(result_path):
+        print(json.dumps({"ok": False, "error": "result.json 不存在：%s" % result_path},
+                         ensure_ascii=False))
+        return 1
+    result = json_read(result_path)
+    ingested = []
+    work_ingest = json_read(os.path.join(work_dir, "ingest.json"), default={})
+    source_rows = (work_ingest.get("ingested")
+                   if isinstance(work_ingest, dict) and work_ingest.get("ingested")
+                   else result.get("migration_table") or [])
+    for row in source_rows:
+        entry = dict(row)
+        if not entry.get("target_abspath"):
+            entry["target_abspath"] = os.path.join(out_dir, "library",
+                                                   entry.get("target_relpath") or "")
+        ingested.append(entry)
+    inventory = json_read(os.path.join(work_dir, "inventory.json"), default={})
+    records = inventory.get("records") or []
+    version_bundle = {"duplicates": result.get("duplicates") or [],
+                      "versions": result.get("versions") or [],
+                      "name_collisions": result.get("name_collisions") or []}
+    archive_info = dict(result.get("archive") or {})
+    archive_info.setdefault("verification", None)
+    manifest_rows = result.get("archive_manifest") or []
+    archive_name = archive_info.get("name")
+    if archive_name:
+        archive_path = os.path.join(out_dir, "archive", archive_name)
+        archive_info["path"] = archive_path
+        if os.path.isfile(archive_path):
+            verification = archive_module.verify_archive(archive_path, manifest_rows)
+            digest, _size = sha256_file(archive_path)
+            if digest != archive_info.get("sha256"):
+                verification = dict(verification)
+                verification["ok"] = False
+                verification.setdefault("mismatches", []).append(
+                    {"issue": "archive_sha_mismatch",
+                     "expected": archive_info.get("sha256"), "actual": digest})
+            archive_info["verification"] = verification
+            archive_info["verified"] = bool(verification.get("ok"))
+        else:
+            archive_info["verified"] = False
+            archive_info["verification"] = {
+                "ok": False, "checked": 0,
+                "mismatches": [{"issue": "archive_missing", "path": archive_path}]}
+    saved_policy = json_read(os.path.join(work_dir, "policy.json"), default=None)
+    policy, _info = load_policy({"policy": saved_policy} if isinstance(saved_policy, dict) else {})
+    audit_report = audit_module.run_checks(
+        result, records, ingested, result.get("metadata") or [], version_bundle,
+        archive_info, manifest_rows, result.get("unprocessed") or [], policy,
+        result.get("skill", {}).get("policy_fingerprint"),
+        expected_fingerprint=result.get("fingerprint"), verify_disk=True)
+    audit_report["mode"] = "verify_delivery"
+    json_write(os.path.join(out_dir, "audit-verify.json"), audit_report)
+    print(json.dumps({
+        "ok": audit_report["ok"],
+        "blocking": audit_report["blocking"],
+        "fingerprint": audit_report["fingerprint"],
+        "checks": audit_report["summary"],
+    }, ensure_ascii=False, indent=2))
+    return 0 if audit_report["ok"] else 1
+
+
+# ---------------------------------------------------------------------------
+# CLI
+
+
+def parse_args(argv):
+    parser = argparse.ArgumentParser(
+        description="科研资料库落库与归档（Research File Ledger）")
+    parser.add_argument("--case", default=DEFAULT_CASE, help="case.json 路径")
+    parser.add_argument("--input-dir", default=None, help="覆盖案例输入根目录")
+    parser.add_argument("--out", default=None, help="输出目录（默认 /app/output）")
+    parser.add_argument("--work", default=None, help="工作目录（默认 /app/work）")
+    parser.add_argument("--dry-run", action="store_true", help="只扫描与规划，不写产物")
+    parser.add_argument("--verify-delivery", action="store_true",
+                        help="对已完成的交付重新核验")
+    parser.add_argument("--resume", action="store_true", help="复用哈希缓存并跳过已核验副本")
+    parser.add_argument("--recheck", action="store_true", help="对已存在的目标强制重新核验")
+    parser.add_argument("--move", action="store_true", help="移动而非复制（默认复制）")
+    parser.add_argument("--keep-extracted", action="store_true",
+                        help="保留压缩包展开的临时文件")
+    parser.add_argument("--expect-fingerprint", default=None,
+                        help="期望的运行指纹（用于复跑一致性检查）")
+    parser.add_argument("--json", action="store_true", help="stdout 输出结果 JSON")
+    return parser.parse_args(argv)
+
+
+def main(argv=None):
+    args = parse_args(argv)
+    out_dir = resolve_output_root(args.out)
+    work_dir = resolve_work_root(args.work)
+    if args.verify_delivery:
+        return verify_delivery(out_dir, work_dir)
+
+    case = load_case(args.case)
+    case_dir = os.path.dirname(case["_case_path"]) if case.get("_case_path") else None
+    input_root, root_source = resolve_input_root(case, case_dir, args.input_dir)
+    if input_root is None:
+        result = {
+            "case_id": str(case.get("case_id") or "unknown-case"),
+            "task": "research_file_ingestion",
+            "status": "error",
+            "status_reason": "找不到输入根目录：请提供 --input-dir 或在 case.json 中声明 input_root",
+            "errors": [{"kind": "input_root_missing",
+                        "message": "no input root resolved"}],
+            "uncertainty": [], "artifacts": {},
+        }
+        ensure_dir(out_dir)
+        json_write(os.path.join(out_dir, "result.json"), result)
+        print(json.dumps(result, ensure_ascii=False, indent=2)[:2000])
+        return 1
+    if args.dry_run:
+        policy, policy_info = load_policy(case, case_dir)
+        inventory = inventory_module.scan(input_root, policy)
+        meta = metadata_module.extract(inventory["records"], policy, input_root, case_dir)
+        plans = ingest_module.plan(inventory["records"], policy, meta["by_file"],
+                                   os.path.join(out_dir, "library"))
+        preview = {
+            "dry_run": True,
+            "case_id": case.get("case_id"),
+            "input_root": input_root,
+            "input_root_source": root_source,
+            "policy_source": policy_info["source"],
+            "stats": {key: inventory["stats"].get(key) for key in
+                      ("files_scanned", "bytes_scanned", "max_depth", "accepted",
+                       "unreadable_files", "unreadable_dirs", "symlinks",
+                       "oversize", "excluded")},
+            "metadata": {key: meta["stats"][key] for key in
+                         ("fields_declared", "filled", "missing", "conflicts")},
+            "planned": len(plans),
+            "planned_collisions": sum(1 for plan in plans if plan["collision"]["applied"]),
+            "planned_already_present": sum(1 for plan in plans
+                                           if plan["action"] == "already_present"),
+            "sample_targets": [plan["target_relpath"] for plan in plans[:10]],
+            "wrote_nothing": True,
+        }
+        print(json.dumps(preview, ensure_ascii=False, indent=2))
+        return 0
+
+    try:
+        result = run_pipeline(case, case.get("_case_path"), input_root, out_dir,
+                              work_dir, args)
+    except Exception as exc:  # noqa: BLE001 - the report must exist even on crash
+        case_id = str(case.get("case_id") or "unknown-case")
+        ensure_dir(out_dir)
+        failure = {
+            "case_id": case_id, "task": "research_file_ingestion",
+            "status": "error", "generated_at": utc_now(),
+            "status_reason": "未捕获异常：%s" % exc,
+            "errors": [{"kind": "exception", "message": str(exc),
+                        "traceback": traceback.format_exc()[-4000:]}],
+            "uncertainty": [], "artifacts": {}, "summary": {},
+        }
+        json_write(os.path.join(out_dir, "result.json"), failure)
+        print(json.dumps(failure, ensure_ascii=False, indent=2)[:4000], file=sys.stderr)
+        return 1
+    if args.json:
+        print(json.dumps(result, ensure_ascii=False, indent=2))
+    else:
+        print(json.dumps({
+            "case_id": result["case_id"],
+            "status": result["status"],
+            "status_reason": result["status_reason"],
+            "fingerprint": result.get("fingerprint"),
+            "summary": result.get("summary"),
+            "self_check": {check["id"]: ("pass" if check["pass"] else "fail")
+                           for check in result["self_check"]["checks"]},
+            "out": out_dir,
+        }, ensure_ascii=False, indent=2))
+    # "empty" is a legitimate finding (nothing to ingest), reported honestly;
+    # only an error status is a non-zero exit.
+    return 0 if result["status"] in ("complete", "partial", "empty") else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

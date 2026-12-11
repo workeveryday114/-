@@ -1,0 +1,35 @@
+library/
+├── archives/
+│   └── zip/
+│       └── 补充材料.zip
+├── documents/
+│   ├── docx/
+│   │   ├── 会议纪要.docx
+│   │   ├── 会议纪要__c2.docx
+│   │   ├── 结题报告_v1.docx
+│   │   ├── 结题报告_v2.docx
+│   │   └── 结题报告_终稿副本.docx
+│   ├── md/
+│   │   └── 说明.md
+│   ├── pdf/
+│   │   ├── 10.5555_j.demo.2023.001.pdf
+│   │   └── 损坏的.pdf
+│   └── txt/
+│       ├── badname.txt
+│       ├── note.txt
+│       └── 空文件.txt
+├── images/
+│   └── pdf/
+│       └── 其实是PNG的.pdf
+└── spreadsheets/
+    ├── csv/
+    │   ├── P1234_2023_uvvis - 副本.csv
+    │   ├── P1234_2023_uvvis.csv
+    │   ├── P1234_2023_uvvis_raw.csv
+    │   ├── P1234_2023_uvvis_副本2.csv
+    │   ├── metadata.csv
+    │   ├── metadata__c2.csv
+    │   ├── 数据（最终版）#2 [修订].csv
+    │   └── 补充数据.csv
+    └── xlsx/
+        └── 元数据.xlsx
