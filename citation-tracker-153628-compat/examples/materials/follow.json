@@ -1,0 +1,17 @@
+{
+  "status": "ok",
+  "message": {
+    "DOI": "10.5555/follow.2022.004",
+    "title": ["A synthetic follow-up study"],
+    "author": [{"family": "Example", "given": "Cara"}],
+    "issued": {"date-parts": [[2022]]},
+    "container-title": ["Journal of Synthetic Examples"],
+    "type": "journal-article",
+    "reference": [
+      {
+        "DOI": "10.5555/seed.2020.001",
+        "unstructured": "Example J. A synthetic seed study. J Synth Ex. 2020. doi:10.5555/seed.2020.001"
+      }
+    ]
+  }
+}

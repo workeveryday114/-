@@ -1,0 +1,21 @@
+{
+  "status": "ok",
+  "message": {
+    "DOI": "10.5555/seed.2020.001",
+    "title": ["A synthetic seed study"],
+    "author": [{"family": "Example", "given": "Jane"}],
+    "issued": {"date-parts": [[2020]]},
+    "container-title": ["Journal of Synthetic Examples"],
+    "type": "journal-article",
+    "reference-count": 2,
+    "reference": [
+      {
+        "DOI": "10.5555/method.2018.002",
+        "unstructured": "Example A. A synthetic method paper. J Synth Methods. 2018. doi:10.5555/method.2018.002"
+      },
+      {
+        "unstructured": "Example B. A synthetic data release. 2019."
+      }
+    ]
+  }
+}
