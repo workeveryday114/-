@@ -255,7 +255,8 @@ python3 scripts/run_case.py run \
 ```json
 {
   "case_id": "SYNTH-9DOC-001",
-  "status": "complete",
+  "status": "success",
+  "internal_status": "complete",
   "answers": [{
     "question_id": "Q1",
     "answer": "《Project P-2026-17 Proposal v2》的 sample_size 为 60 [E0001]；02_proposal_v2.md 取代 01_proposal_v1.md [E0003]。",

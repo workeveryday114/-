@@ -66,6 +66,19 @@ python3 validation/run_synthetic.py
 | `duplicate_evidence` | 0 | 1 |
 | `status_honest` | 0 | 1 |
 
+### 契约形状检查
+
+正式案例常见的 `output_contract` 是 9 个键的字典（`answers`、`citations`、
+`supporting_passages`、`evidence_gaps`、`conflicts`、`index`、`versions`、
+`duplicates`、`status`）。测试 `test_compact_nine_key_contract` 逐键检查：
+
+- 9 个键都出现在 `result.json` 顶层；
+- `status` 属于 `success/partial/insufficient_input/failed`；
+- `citations` 含 `file`、`quote`、`quote_sha256`；
+- `index`、`supporting_passages` 非空；
+- `evidence_gaps`、`conflicts`、`duplicates` 是数组；
+- `contract_extras.unknown_fields` 为空。
+
 ### 怎么读
 
 - 基线的 `citation_valid=1.0` 是因为它只引用自己刚抄下的那一句；这句话确实逐字来自文件。但它没有 locator、没有版本、没有权限、没有缺证判断。引用“真”不等于“可定位”。

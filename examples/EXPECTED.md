@@ -7,7 +7,8 @@ It must not be used as an answer for any official case.
 ```json
 {
   "case_id": "SYNTH-9DOC-001",
-  "status": "complete",
+  "status": "success",
+  "internal_status": "complete",
   "answers": [
     {
       "question_id": "Q1",

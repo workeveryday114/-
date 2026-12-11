@@ -137,7 +137,8 @@ python3 scripts/run_case.py run \
 ```json
 {
   "case_id": "...",
-  "status": "complete|partial|empty|error",
+  "status": "success|partial|insufficient_input|failed",
+  "internal_status": "complete|partial|empty|error",
   "answers": [
     {
       "question_id": "Q1",
