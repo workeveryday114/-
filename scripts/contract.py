@@ -15,15 +15,21 @@ from common import as_list, json_dumps
 
 ALIASES = {
     "caseid": "case_id", "taskid": "case_id", "id": "case_id",
-    "status": "status", "runstatus": "status", "resultstatus": "status",
-    "answers": "answers", "answer": "answers", "qa": "answers", "qas": "answers",
-    "questions": "answers", "responses": "answers", "results": "answers",
-    "answerlist": "answers", "qa_pairs": "answers", "main_result": "answers",
-    "deliverable": "answers", "answer_list": "answers", "knowledge": "answers",
-    "evidence": "evidence", "evidences": "evidence", "citations": "evidence",
-    "sources": "evidence", "sourcetable": "evidence", "evidencetable": "evidence",
-    "references": "evidence", "quotes": "evidence", "source_table": "evidence",
-    "evidence_table": "evidence",
+    "status": "contract_status", "runstatus": "contract_status",
+    "resultstatus": "contract_status", "internalstatus": "status",
+    "answers": "answers", "answerlist": "answers", "qa_pairs": "answers",
+    "main_result": "answers", "deliverable": "answers", "answer_list": "answers",
+    "knowledge": "answers", "responses": "answers", "qa": "answers", "qas": "answers",
+    "answer": "answer", "final_answer": "answer",
+    "evidence": "evidence", "evidences": "evidence", "run_evidence": "run_evidence",
+    "citations": "citations", "citation": "citations", "sources": "citations",
+    "sourcetable": "citations", "source_table": "citations",
+    "references": "citations", "quotes": "citations", "evidence_table": "evidence",
+    "supporting_passages": "supporting_passages", "passages": "supporting_passages",
+    "evidence_gaps": "evidence_gaps", "gaps": "evidence_gaps",
+    "missing_evidence": "evidence_gaps",
+    "conflicts": "conflicts", "conflict": "conflicts",
+    "index": "index", "file_index": "index",
     "library": "library", "corpus": "library", "knowledgebase": "library",
     "inventory": "inventory", "files": "inventory", "filelist": "inventory",
     "inventory_table": "inventory", "file_list": "inventory",
@@ -31,20 +37,30 @@ ALIASES = {
     "metadata": "metadata_fields", "metadatafields": "metadata_fields",
     "metadata_table": "metadata_fields", "file_types": "file_types",
     "directories": "directories", "directorytree": "directories", "tree": "directories",
-    "duplicates": "duplicates", "duplicatefiles": "duplicates", "dupgroups": "duplicates",
-    "versions": "versions", "versionchains": "versions", "versionclusters": "versions",
-    "version_chains": "versions", "directory_tree": "directories",
-    "permissions": "permissions", "access": "permissions", "permissiontable": "permissions",
-    "permission_table": "permissions",
+    "directory_tree": "directories",
+    "duplicates": "duplicates", "duplicatefiles": "duplicates",
+    "duplicate_groups": "duplicate_groups", "dupgroups": "duplicate_groups",
+    "versions": "versions", "versiongroups": "versions",
+    "version_chains": "version_chains", "versionchains": "version_chains",
+    "versionclusters": "version_chains",
+    "permissions": "permissions", "access": "permissions",
+    "permissiontable": "permissions", "permission_table": "permissions",
     "searchlog": "search_log", "retrievallog": "search_log", "searchrecord": "search_log",
     "operations": "operations", "operationslog": "operations", "changelog": "operations",
-    "failures": "failures", "errors": "failures", "skipped": "failures",
-    "uncertainty": "uncertainty", "uncertainties": "uncertainty", "gaps": "uncertainty",
+    "failures": "failures", "errors": "failures",
+    "skipped": "skipped", "unprocessed": "skipped",
+    "uncertainty": "limitations", "uncertainties": "limitations",
+    "limitations": "limitations", "answer_uncertainty": "uncertainty",
     "coverage": "coverage", "scope": "coverage", "searchscope": "coverage",
     "repairs": "repairs", "repairplan": "repairs", "recovery": "recovery",
     "process": "process", "runinfo": "process",
-    "qualityreview": "quality_review", "audit": "quality_review", "selfcheck": "self_check",
-    "stats": "stats",
+    "qualityreview": "quality_review", "audit": "quality_review",
+    "selfcheck": "self_check", "stats": "stats", "summary": "summary",
+    "run_log": "run_log", "contract_notes": "contract_notes",
+    "contract_extras": "contract_extras",
+    "needs_human_confirmation": "needs_human_confirmation",
+    "human_review": "needs_human_confirmation",
+    "confidence": "confidence", "result": "result",
 }
 
 SECTION_ALIASES = {
@@ -64,6 +80,10 @@ SECTION_ALIASES = {
 
 def _key(value: str) -> str:
     return re.sub(r"[^a-z0-9]+", "", str(value or "").casefold())
+
+
+# Contract keys are normalised (case/underscores/hyphens are ignored).
+ALIASES = {_key(key): value for key, value in ALIASES.items()}
 
 
 def canonical_value(canonical: dict, field: str) -> Any:
@@ -100,6 +120,14 @@ def contract_fields(contract: Any) -> tuple[list[str], Any]:
             return [str(item) for item in contract["fields"]], contract
         if isinstance(contract.get("result"), dict):
             return contract_fields(contract["result"])[0], contract
+        for wrapper in ("schema", "json_schema", "output"):
+            if isinstance(contract.get(wrapper), dict):
+                nested, _ = contract_fields(contract[wrapper])
+                if nested:
+                    return nested, contract
+        # The organizer's compact contract is {field: description}.
+        return [str(key) for key in contract.keys()
+                if not str(key).startswith("_")], contract
     return [], contract
 
 
@@ -144,28 +172,72 @@ def _shape_evidence(record: dict) -> dict:
     return output
 
 
+def _cannot_determine(field: str) -> dict:
+    return {
+        "status": "cannot_determine",
+        "reason": "no producer or source-backed value for this contract key",
+        "contract_key": field,
+    }
+
+
+def _contract_status(canonical: dict) -> str:
+    return str(canonical.get("contract_status") or {
+        "complete": "success",
+        "partial": "partial",
+        "empty": "insufficient_input",
+        "error": "failed",
+    }.get(canonical.get("status"), "partial"))
+
+
 def project(canonical: dict, contract: Any) -> dict:
     fields, schema = contract_fields(contract)
     if not fields:
         return _default_result(canonical)
     output = {}
     for field in fields:
-        value = canonical_value(canonical, field)
-        if value is None and _key(field) not in {_key(item) for item in ALIASES}:
-            output[field] = None
-            continue
-        output[field] = value
-    # Always retain the identity and status even if the contract omits them.
+        key = _key(field)
+        if key in ("caseid", "taskid", "id"):
+            value = canonical.get("case_id")
+        elif key in ("status", "runstatus", "resultstatus"):
+            value = _contract_status(canonical)
+        else:
+            value = canonical_value(canonical, field)
+        output[field] = _cannot_determine(field) if value is None else value
+    # Identity and status are never allowed to be overwritten by the contract.
     output.setdefault("case_id", canonical.get("case_id"))
-    output.setdefault("status", canonical.get("status"))
-    return _decorate(output, canonical)
+    output.setdefault("status", _contract_status(canonical))
+    output["internal_status"] = canonical.get("status")
+    output = _decorate(output, canonical)
+    for key in ("answer", "confidence", "skipped", "needs_human_confirmation",
+                "result", "run_evidence", "limitations", "stats", "summary",
+                "run_log", "contract_notes", "contract_extras"):
+        if key not in output and canonical.get(key) is not None:
+            output[key] = canonical[key]
+    return output
 
 
 def _default_result(canonical: dict) -> dict:
     return _decorate({
         "case_id": canonical.get("case_id"),
-        "status": canonical.get("status"),
+        "status": _contract_status(canonical),
+        "internal_status": canonical.get("status"),
         "answers": canonical.get("answers", []),
+        "citations": canonical.get("citations", []),
+        "supporting_passages": canonical.get("supporting_passages", []),
+        "evidence_gaps": canonical.get("evidence_gaps", []),
+        "conflicts": canonical.get("conflicts", []),
+        "index": canonical.get("index", []),
+        "answer": canonical.get("answer", ""),
+        "confidence": canonical.get("confidence"),
+        "skipped": canonical.get("skipped", []),
+        "needs_human_confirmation": canonical.get("needs_human_confirmation", []),
+        "run_evidence": canonical.get("run_evidence", {}),
+        "limitations": canonical.get("limitations", []),
+        "stats": canonical.get("stats", {}),
+        "summary": canonical.get("summary", ""),
+        "run_log": canonical.get("run_log", []),
+        "contract_notes": canonical.get("contract_notes", []),
+        "contract_extras": canonical.get("contract_extras", {}),
         "evidence": canonical.get("evidence", []),
         "library": canonical.get("library", {}),
         "inventory": canonical.get("inventory", []),
@@ -173,7 +245,9 @@ def _default_result(canonical: dict) -> dict:
         "metadata": canonical.get("metadata_fields"),
         "directories": canonical.get("directories", []),
         "duplicates": canonical.get("duplicates", []),
+        "duplicate_groups": canonical.get("duplicate_groups", []),
         "versions": canonical.get("versions", []),
+        "version_chains": canonical.get("version_chains", []),
         "permissions": canonical.get("permissions", []),
         "search_log": canonical.get("search_log", []),
         "operations": canonical.get("operations", []),
@@ -213,6 +287,14 @@ def _decorate(output: dict, canonical: dict) -> dict:
             output[alias] = output[alias]
     if "quality_review" not in output and canonical.get("quality_review"):
         output["quality_review"] = canonical["quality_review"]
+    if "evidence" not in output and canonical.get("evidence"):
+        output["evidence"] = canonical["evidence"]
+    if "uncertainty" not in output and canonical.get("limitations"):
+        output["uncertainty"] = canonical["limitations"]
+    if "contract_report" not in output and canonical.get("contract_report"):
+        output["contract_report"] = canonical["contract_report"]
+    output.setdefault("status", _contract_status(canonical))
+    output.setdefault("internal_status", canonical.get("status"))
     if "uncertainty" not in output and canonical.get("uncertainty"):
         output["uncertainty"] = canonical["uncertainty"]
     return output

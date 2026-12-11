@@ -672,9 +672,10 @@ class Case:
             return "control"
         if SUSPICIOUS.search(name):
             return "excluded"
-        if re.search(r"(?i)alias|version|revision|history|changelog|change[-_]?log|manifest|"
-                     r"catalog|metadata|readme|notes?|permission|access|index|"
-                     r"版本|别名|说明|目录|索引|权限|清单", lowered):
+        if re.search(r"(?i)alias|version[-_ ]?notes?|version[-_ ]?history|release[-_ ]?notes?|"
+                     r"changelog|change[-_]?log|manifest|catalog|metadata|readme|"
+                     r"permission|access|index|版本说明|版本记录|别名|权限|清单|目录|索引",
+                     lowered):
             return "admin"
         return "document"
 

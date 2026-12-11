@@ -360,12 +360,20 @@ def audit_result(result: dict, case, library: dict, documents: list[dict],
                    "status will be partial")
     if audit.blocking and result.get("status") == "complete":
         audit.warn("status_will_be_downgraded", "blocking defects require partial status")
+    answer_levels = {(answer.get("uncertainty") or {}).get("level")
+                     for answer in answers}
+    has_gap_or_conflict = bool(
+        answer_levels & {"insufficient", "conflicting", "unreadable", "permission_limited"}
+        or any(answer.get("conflicts") for answer in answers)
+        or any(answer.get("abstained") for answer in answers)
+    )
     recommendation = result.get("status")
     if no_docs:
         recommendation = "empty" if not audit.blocking else "error"
     elif no_questions:
-        recommendation = "empty"
-    elif audit.blocking or included_unreadable:
+        recommendation = "partial" if any(record.get("role") in ("document", "admin")
+                                          for record in files) else "empty"
+    elif audit.blocking or included_unreadable or has_gap_or_conflict:
         recommendation = "partial"
     elif recommendation not in ("partial", "empty", "error"):
         recommendation = "complete"

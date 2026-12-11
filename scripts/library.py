@@ -569,7 +569,15 @@ class LibraryBuilder:
                     "method": "case_manifest",
                     "confidence": SOURCE_WEIGHT["case_manifest"],
                 })
-            # Title fallback is a filename hint, not a verified title.
+            # A heading is better evidence than a filename hint.
+            if not fields.get("title") and doc.get("title"):
+                fields["title"].append({
+                    "value": doc["title"],
+                    "source": doc["path"],
+                    "method": "content_heading",
+                    "confidence": 0.72,
+                })
+            # Last resort: filename stem, explicitly low confidence.
             if not fields.get("title"):
                 fields["title"].append({
                     "value": Path(doc["name"]).stem,
@@ -929,17 +937,17 @@ class LibraryBuilder:
 
     @staticmethod
     def _choose_canonical(members: list[dict]) -> dict:
-        def score(doc: dict) -> tuple:
+        def key(doc: dict) -> tuple:
             metadata_count = sum(1 for value in (doc.get("metadata") or {}).values()
                                  if value.get("value") not in (None, "", []))
             return (
-                1 if doc.get("is_current") else 0,
-                1 if doc.get("role") == "document" else 0,
-                metadata_count,
-                -len(Path(doc["path"]).parts),
+                -int(bool(doc.get("is_current"))),
+                -int(doc.get("role") == "document"),
+                -metadata_count,
+                len(Path(doc["path"]).parts),
                 doc["path"],
             )
-        return max(members, key=score)
+        return sorted(members, key=key)[0]
 
     # ------------------------------------------------------------------
     # Versions
@@ -951,10 +959,46 @@ class LibraryBuilder:
         for doc in self.documents:
             # Administrative sidecars (metadata.csv, version_note.md) describe
             # documents but are not members of a document version chain.
-            if doc.get("role") != "document":
+            # Duplicate copies are also excluded; they are recorded separately.
+            if doc.get("role") != "document" or doc.get("duplicate_of"):
                 continue
             family = self._family_key(doc)
             families[family].append(doc)
+        # Explicit version notes are authoritative even when the filenames use
+        # different stems (draft1.md -> final_version.md).  Union their families.
+        if explicit:
+            by_name = {}
+            for doc in self.documents:
+                for key in (doc.get("name", ""), Path(doc.get("name", "")).stem,
+                            doc.get("path", "")):
+                    if key:
+                        by_name[key.casefold()] = doc
+            parent = {family: family for family in families}
+
+            def find(item: str) -> str:
+                while parent.get(item, item) != item:
+                    parent[item] = parent.get(parent[item], parent[item])
+                    item = parent[item]
+                return item
+
+            def union(left: str, right: str) -> None:
+                left_root, right_root = find(left), find(right)
+                if left_root != right_root:
+                    parent[right_root] = left_root
+
+            for relation in explicit:
+                left_doc = by_name.get(Path(str(relation.get("from_name", ""))).name.casefold())
+                right_doc = by_name.get(Path(str(relation.get("to_name", ""))).name.casefold())
+                if not left_doc or not right_doc or left_doc is right_doc:
+                    continue
+                left_family = self._family_key(left_doc)
+                right_family = self._family_key(right_doc)
+                if left_family in parent and right_family in parent:
+                    union(left_family, right_family)
+            regrouped: dict[str, list[dict]] = defaultdict(list)
+            for family, members in families.items():
+                regrouped[find(family)].extend(members)
+            families = regrouped
         chains = []
         chain_index = 0
         for family, members in sorted(families.items(), key=lambda item: item[0]):
@@ -968,9 +1012,12 @@ class LibraryBuilder:
             for index, doc in enumerate(ordered):
                 doc["chain_id"] = chain_id
                 doc["version_order"] = index
+                year_match = re.search(r"\b(19\d{2}|20\d{2})\b", doc["name"])
+                year_label = f"year:{year_match.group(1)}" if year_match else None
                 doc["version"] = first_nonempty(
                     doc.get("version"), doc.get("metadata_flat", {}).get("version"),
-                    version_token(doc["name"], )["label"] if version_token(doc["name"]) else None,
+                    version_token(doc["name"])["label"] if version_token(doc["name"]) else None,
+                    year_label,
                     f"v{index + 1}",
                 )
                 doc["version_label"] = str(doc["version"])
@@ -1041,7 +1088,10 @@ class LibraryBuilder:
             return f"title:{stripped_title}"
         stem = self._strip_version(doc.get("name", ""))
         if len(stem) >= 4:
-            return f"stem:{stem}"
+            parent = Path(doc.get("path", "")).parent.as_posix()
+            first = re.split(r"[^a-z0-9\u4e00-\u9fff]+", stem)
+            first = next((part for part in first if len(part) >= 3), stem[:12])
+            return f"file:{parent}/{first}"
         doi = (doc.get("metadata_flat") or {}).get("doi")
         if doi:
             return f"doi:{str(doi).casefold()}"
@@ -1049,11 +1099,18 @@ class LibraryBuilder:
 
     @staticmethod
     def _strip_version(value: Any) -> str:
-        text = _norm_name(str(value or ""))
-        text = re.sub(r"(?:v|ver|version|rev|revision|draft|final|old|new)\s*\d{0,3}", "", text)
-        text = re.sub(r"第[一二三四五六七八九十百零〇\d]{1,3}版", "", text)
-        text = re.sub(r"current|latest|现行|最新", "", text)
-        text = re.sub(r"^\d+", "", text)
+        name = Path(str(value or "")).name
+        name = re.sub(r"\.[A-Za-z0-9]{1,8}$", "", name).casefold()
+        text = re.sub(r"[\s_\-]+", " ", name)
+        text = re.sub(r"[()\[\]{}]", " ", text)
+        text = re.sub(r"(?:19|20)\d{2}", " ", text)
+        # Longest alternatives first: "revision" must not be eaten by "rev".
+        text = re.sub(r"(?i)(?:^|[-_.\s])(?:revision|revised|version|rev|v|draft|final|"
+                      r"copy|backup|old|new)\s*\d{0,3}", " ", text)
+        text = re.sub(r"第[一二三四五六七八九十百零〇\d]{1,3}版", " ", text)
+        text = re.sub(r"(?i)current|latest|现行|最新", " ", text)
+        text = re.sub(r"^\d+", " ", text)
+        text = re.sub(r"\s+", "", text)
         return text.strip("-_") or _norm_name(str(value or ""))
 
     def _plausible_chain(self, members: list[dict], explicit: dict) -> bool:

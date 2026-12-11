@@ -8,7 +8,7 @@ import json
 import os
 import platform
 import sys
-from collections import Counter
+from collections import Counter, defaultdict
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -22,6 +22,7 @@ from common import (
     write_json,
     write_text,
 )
+import compat
 from contract import contract_report, project
 from validate import apply_status
 
@@ -154,7 +155,50 @@ def build_canonical(case, library: dict, answers_result: dict, audit: dict,
         "process": _process(case, library_public, started_at, seconds),
         "quality_review": audit,
     }
+    # Compatibility sections for the organizer's compact QA contract
+    # (answers/citations/supporting_passages/evidence_gaps/conflicts/index/
+    # versions/duplicates/status).  The richer sections stay available.
+    compat_sections = compat.build(case, library, canonical)
+    canonical["version_chains"] = canonical.get("versions", [])
+    canonical["duplicate_groups"] = canonical.get("duplicates", [])
+    canonical["versions"] = compat_sections["versions"]
+    canonical["duplicates"] = compat_sections["duplicates"]
+    canonical["citations"] = compat_sections["citations"]
+    canonical["supporting_passages"] = compat_sections["supporting_passages"]
+    canonical["evidence_gaps"] = compat_sections["evidence_gaps"]
+    canonical["conflicts"] = compat_sections["conflicts"]
+    canonical["index"] = compat_sections["index"]
+    canonical["answer"] = compat_sections["answer"]
+    canonical["confidence"] = compat_sections["confidence"]
+    canonical["skipped"] = compat_sections["skipped"]
+    canonical["needs_human_confirmation"] = compat_sections["needs_human_confirmation"]
+    canonical["result"] = compat_sections["result"]
+    canonical["run_evidence"] = compat_sections["evidence"]
+    canonical["limitations"] = compat_sections["uncertainty"]
+    canonical["errors"] = canonical.get("failures", [])
+    canonical["stats"] = compat_sections["stats"]
+    canonical["summary"] = compat_sections["summary"]
+    canonical["run_log"] = compat_sections["run_log"]
+    canonical["contract_status"] = compat_sections["status"]
+    canonical["contract_notes"] = compat_sections["contract_notes"]
+    canonical["contract_extras"] = compat_sections["contract_extras"]
+    # Per-answer compatibility fields used by the compact contract readers.
+    passages_by_question = defaultdict(list)
+    for passage in canonical.get("supporting_passages", []):
+        passages_by_question[passage.get("question_id")].append(passage)
+    for answer in canonical.get("answers", []):
+        qid = answer.get("question_id")
+        answer.setdefault("supporting_passages", passages_by_question.get(qid, []))
+        answer.setdefault("confidence", canonical.get("confidence"))
+        missing = (answer.get("uncertainty") or {}).get("missing") or []
+        terms = []
+        for item in missing:
+            if isinstance(item, dict):
+                terms.extend(str(term) for term in item.get("terms", []) or [])
+        answer.setdefault("missing_terms", list(dict.fromkeys(terms))[:20])
     canonical = apply_status(canonical, audit)
+    canonical["contract_status"] = compat.contract_status(
+        canonical, bool((canonical.get("library") or {}).get("documents")))
     canonical["contract_report"] = contract_report(project(canonical, case.contract), case.contract)
     return canonical
 
@@ -242,7 +286,13 @@ def write_outputs(case, canonical: dict, work: Path, out: Path,
     write_json(out / "search-log.json", canonical.get("search_log", []))
     write_json(out / "operations-log.json", canonical.get("operations", []))
     write_json(out / "duplicates.json", canonical.get("duplicates", []))
+    write_json(out / "duplicate-groups.json", canonical.get("duplicate_groups", []))
     write_json(out / "versions.json", canonical.get("versions", []))
+    write_json(out / "version-chains.json", canonical.get("version_chains", []))
+    write_json(out / "citations.json", canonical.get("citations", []))
+    write_json(out / "supporting-passages.json", canonical.get("supporting_passages", []))
+    write_json(out / "evidence-gaps.json", canonical.get("evidence_gaps", []))
+    write_json(out / "conflicts.json", canonical.get("conflicts", []))
     write_json(out / "permissions.json", canonical.get("permissions", []))
     write_json(out / "failures.json", canonical.get("failures", []))
     write_json(out / "uncertainty.json", canonical.get("uncertainty", []))
@@ -314,6 +364,10 @@ Files
 - manifest.json          library manifest: files, hashes, permissions, duplicates, versions
 - catalog.json           document metadata + source for each field
 - evidence.json          E# -> file / version / locator / exact quote
+- citations.json         contract-ready citation records (label/file/line/quote_sha256)
+- supporting-passages.json ranked passages per question
+- evidence-gaps.json     questions without above-threshold evidence
+- conflicts.json         cross-source numeric/condition conflicts
 - search-log.json        every subquery, hit count and miss reason
 - operations-log.json    read-only operations and repair plan
 - duplicates.json        content-hash duplicate groups

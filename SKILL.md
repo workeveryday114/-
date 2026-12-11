@@ -60,8 +60,18 @@ description: >-
 | 字段 | 内容 |
 |---|---|
 | `case_id` | 原样保留 |
-| `status` | `complete` / `partial` / `empty` / `error` |
-| `answers` | 每题：`question_id`、`question`、`answer`（含 `[E#]`）、`claims`、`citations`、`uncertainty`、`conflicts`、`coverage` |
+| `status` | 投影为 `success` / `partial` / `insufficient_input` / `failed`（与题目契约一致）；内部状态在 `internal_status`（`complete` / `partial` / `empty` / `error`） |
+| `answers` | 每题：`question_id`、`question`、`answer`（含 `[E#]`）、`claims`、`citations`、`supporting_passages`、`uncertainty`、`conflicts`、`coverage` |
+| `citations` | 契约就绪的引用表：`label`、`file`、`section`、`page`、`line_start/end`、`char_start/end`、`quote`、`quote_sha256`、`version_label`、`version_year` |
+| `supporting_passages` | 排序后的支撑段落，含 `rank`、`score`、`matched_terms`、`citation` |
+| `evidence_gaps` | 无充分依据的问题：缺失词、原因、检索范围 |
+| `conflicts` | 跨来源/跨版本的数值或条件冲突：`left` / `right` / `resolution` |
+| `index` | 契约就绪的文件清单：哈希、字节、字符、权限、标题、年份、版本标签 |
+| `answer` | 第一个问题的答案（兼容单问题契约） |
+| `confidence` | `moderate_lexical_support` / `low_lexical_support` / `no_evidence` / `no_question` / `no_material` |
+| `skipped` | 不可读/无文本层/不支持的文件与原因 |
+| `needs_human_confirmation` | 冲突、缺证、不可读的人工确认项 |
+| `contract_notes` / `contract_extras` | 契约键映射、未知键、额外键说明 |
 | `evidence` | `E#` → 文件、版本、页/段/行/字符区间、`quote`、`quote_full`、`doc_sha256`、`ocr` |
 | `library` | 文件清单、目录、元数据字段、重复组、版本链、权限、六维摘要 |
 | `inventory` / `documents` | 扁平清单与逻辑文档（含元数据出处） |
@@ -70,6 +80,8 @@ description: >-
 | `duplicates` | 内容哈希重复组、主副本、处理动作 |
 | `versions` | 版本链、当前版本、`supersedes` 关系、相邻版本差异 |
 | `permissions` | 访问范围、只读/受限/不可读、来源 |
+| `version_chains` | 完整版本链、当前版本、`supersedes` 关系、相邻版本差异 |
+| `duplicate_groups` | 内容哈希重复组、主副本、处理动作 |
 | `search_log` | 每个子查询、命中/未命中、覆盖文件 |
 | `operations` / `failures` / `repairs` | 操作日志、失败项、只读修复计划 |
 | `uncertainty` | 逐题五档不确定性与缺证说明 |
@@ -77,7 +89,9 @@ description: >-
 | `quality_review` | 审计 blocking/warnings/self-check |
 | `process` | 运行时间、文件数、模型/网络请求数（确定性流程为 0/0） |
 
-同时生成：`manifest.json`、`catalog.json`、`evidence.json`、`search-log.json`、`operations-log.json`、`duplicates.json`、`versions.json`、`permissions.json`、`inventory.csv`、`index.jsonl`、`qa-report.md`、`audit.json`、`six-dimensions.json`、`process.json`。
+同时生成：`manifest.json`、`catalog.json`、`evidence.json`、`citations.json`、`supporting-passages.json`、`evidence-gaps.json`、`conflicts.json`、`search-log.json`、`operations-log.json`、`duplicates.json`、`duplicate-groups.json`、`versions.json`、`version-chains.json`、`permissions.json`、`inventory.csv`、`index.jsonl`、`qa-report.md`、`audit.json`、`six-dimensions.json`、`process.json`。
+
+> 状态词汇：题目契约常要求 `success/partial/insufficient_input/failed`。`result.json` 的 `status` 使用契约词汇，`internal_status` 保留本 Skill 的 `complete/partial/empty/error`，二者由同一审计结果映射，不会出现“内部 partial、对外 success”。
 
 ## 快速开始（推荐先跑这一条）
 

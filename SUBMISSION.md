@@ -44,7 +44,9 @@
 - 默认读 `/input/case.json`；材料路径按 case 目录或 `library_root` 解析；
 - 默认写 `/app/output/result.json`，并在 `/app/work` 保留 `canonical-result.json`、`qa_pack.md`、`evidence_pool.json`；
 - 同时写 `manifest.json`、`catalog.json`、`evidence.json`、`search-log.json`、`operations-log.json`、`duplicates.json`、`versions.json`、`permissions.json`、`inventory.csv`、`index.jsonl`、`qa-report.md`、`audit.json`、`six-dimensions.json`；
-- `result.json` 保留 `case_id`、`status`、`answers`、`evidence`、`library`、`inventory`、`documents`、`metadata_fields`、`directories`、`duplicates`、`versions`、`permissions`、`search_log`、`operations`、`failures`、`uncertainty`、`coverage`、`quality_review`；
+- `result.json` 对题目常见的 9 键契约逐键产出：`answers`、`citations`、`supporting_passages`、`evidence_gaps`、`conflicts`、`index`、`versions`、`duplicates`、`status`；
+- 同时保留 `case_id`、`internal_status`、`evidence`、`library`、`inventory`、`documents`、`metadata_fields`、`directories`、`version_chains`、`duplicate_groups`、`permissions`、`search_log`、`operations`、`failures`、`uncertainty`、`coverage`、`quality_review`、`contract_notes`、`contract_extras`；
+- `status` 映射为 `success/partial/insufficient_input/failed`；`internal_status` 保留 `complete/partial/empty/error`，二者由同一审计结果映射，不会“内部 partial、对外 success”；
 - 有 `output_contract` 时按字段/别名投影；缺失的必需字段写 `null` 并降级状态，不编造。
 
 ### 适用条件与边界
@@ -123,7 +125,7 @@ python3 scripts/run_case.py finalize --case /input/case.json
 python3 -m unittest discover -s tests -v
 ```
 
-当前 22 项测试全部通过，覆盖：
+当前 23 项测试全部通过，覆盖：
 
 - 内容哈希去重（不同文件名、同内容）；
 - 版本链、当前版本、版本差异（显式说明与文件名标记）；
@@ -152,7 +154,7 @@ python3 scripts/run_case.py audit --case /input/case.json --out /app/output --wo
 | `scripts/` | 实际运行的 Python 脚本（无网络、无模型调用） |
 | `templates/` | 元数据字段字典、答案草稿模板 |
 | `examples/` | 合成案例、README、示例输出说明（明确标为示例） |
-| `tests/` | 22 项离线回归测试 |
+| `tests/` | 23 项离线回归测试 |
 | `validation/` | 合成对照脚本与实测报告 |
 | `README.md` | 安装、调用、字段、故障排查、维护 |
 | `DESIGN.md` | 架构、数据模型、算法与取舍 |

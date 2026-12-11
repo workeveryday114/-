@@ -179,7 +179,10 @@ def split_sentences(text: str, max_len: int = 420) -> list[dict]:
             if nxt.isspace():
                 prefix = text[max(0, index - 12):index].strip().rstrip(".").lower()
                 last = re.split(r"[\s(]", prefix)[-1] if prefix else ""
-                is_abbrev = last in _ABBREV or (len(last) == 1 and last.isalpha())
+                # Single-letter temperature/unit endings ("4 C.", "pH 7.")
+                # are sentence ends, not initials.  Only treat "a"/"i" as
+                # likely initials.
+                is_abbrev = last in _ABBREV or last in ("a", "i")
                 if not is_abbrev:
                     end = index + 1
                     spans.append((start, end))

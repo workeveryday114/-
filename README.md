@@ -211,6 +211,10 @@ python3 scripts/run_case.py run \
 | `permissions.json` | 访问范围与受限文件 |
 | `inventory.csv` | 扁平清单（Excel 可开） |
 | `index.jsonl` | 段落级索引（doc/path/version/block/locator/text） |
+| `citations.json` | 契约就绪的引用表（file/line/char/quote/quote_sha256） |
+| `supporting-passages.json` | 每题排序后的支撑段落 |
+| `evidence-gaps.json` | 无充分依据的问题与缺失词 |
+| `conflicts.json` | 跨来源/跨版本冲突 |
 | `qa-report.md` | 人读版答案 + 证据表 |
 | `audit.json` | blocking / warnings / self-check |
 | `six-dimensions.json` | 文件类型/元数据/目录/重复/版本/权限 |
@@ -219,12 +223,14 @@ python3 scripts/run_case.py run \
 
 ### 4.3 状态语义
 
-| 状态 | 含义 |
-|---|---|
-| `complete` | 所有包含文件可读（或已明确无文本层并单独标记）、所有问题作答、无 blocking；有 warning 仍可 complete |
-| `partial` | 有可交付结果，但存在不可读/无文本层文件、blocking、契约缺失或失败项 |
-| `empty` | 没有可回答的问题，或没有可用文档 |
-| `error` | case 不可读/无法处理；仍写 `case_id` 与错误说明 |
+| 内部状态 | 契约 `status` | 含义 |
+|---|---|---|
+| `complete` | `success` | 所有包含文件可读（或已明确无文本层并单独标记）、所有问题有 sufficient 证据、无冲突、无 blocking |
+| `partial` | `partial` | 有可交付结果，但存在不可读/无文本层文件、缺证、冲突、blocking、契约缺失或失败项 |
+| `empty` | `insufficient_input`（无可读文档）/ `partial`（有文档但无问题） | 没有可回答的问题，或没有可用文档 |
+| `error` | `failed` | case 不可读/无法处理；仍写 `case_id` 与错误说明 |
+
+`result.json` 的 `status` 使用契约词汇；`internal_status` 保留内部状态。两者由同一审计结果映射。
 
 **不会**因为“想好看”把 `partial` 改成 `complete`。
 

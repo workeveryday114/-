@@ -80,7 +80,7 @@ python3 validation/run_synthetic.py
 python3 -m unittest discover -s tests -v
 ```
 
-当前 **22 项全部通过**：
+当前 **23 项全部通过**：
 
 1. case_id/status；
 2. 契约字段；
@@ -103,7 +103,8 @@ python3 -m unittest discover -s tests -v
 19. prepare/finalize；
 20. 契约 list；
 21. 无文本层 PDF；
-22. 跨文档数值冲突（两个独立文件给出不同 p 值）。
+22. 跨文档数值冲突（两个独立文件给出不同 p 值）；
+23. 9 键紧凑契约（answers/citations/supporting_passages/evidence_gaps/conflicts/index/versions/duplicates/status）。
 
 ## 5. 局限
 

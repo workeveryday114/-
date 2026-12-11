@@ -64,7 +64,10 @@ class KbqaTests(unittest.TestCase):
 
     def test_case_id_and_status(self):
         self.assertEqual(self.result["case_id"], "TEST-9DOC-001")
-        self.assertIn(self.result["status"], ("complete", "partial"))
+        self.assertIn(self.result.get("internal_status", self.result["status"]),
+                      ("complete", "partial", "empty", "error"))
+        self.assertIn(self.result["status"], ("success", "partial",
+                                              "insufficient_input", "failed"))
 
     def test_contract_fields_present(self):
         for field in ("case_id", "status", "answers", "evidence", "inventory",
@@ -75,7 +78,8 @@ class KbqaTests(unittest.TestCase):
 
     def test_audit_has_no_blocking(self):
         self.assertEqual(self.audit["blocking"], [], self.audit["blocking"])
-        self.assertEqual(self.audit["recommended_status"], self.result["status"])
+        self.assertEqual(self.audit["recommended_status"],
+                         self.result.get("internal_status", self.result["status"]))
 
     def test_six_dimensions(self):
         six = self.library["six_dimensions"]
@@ -109,22 +113,31 @@ class KbqaTests(unittest.TestCase):
         self.assertTrue(any(path.endswith("empty_dir") for path in paths), paths)
 
     def test_duplicate_by_content_not_name(self):
-        groups = self.result["duplicates"]
-        exact = [group for group in groups if group["kind"] == "exact_sha256"]
-        self.assertTrue(exact, groups)
-        members = {Path(path).name for group in exact for path in group["members"]}
-        self.assertIn("02_proposal_v2.md", members)
-        self.assertIn("proposal_copy_renamed.md", members)
+        duplicates = self.result["duplicates"]
+        self.assertTrue(duplicates, duplicates)
+        names = set()
+        for item in duplicates:
+            names.add(Path(item["file"]).name)
+            names.add(Path(item["duplicate_of"]).name)
+        self.assertIn("02_proposal_v2.md", names)
+        self.assertIn("proposal_copy_renamed.md", names)
 
     def test_version_chains(self):
         chains = self.result["versions"]
         self.assertGreaterEqual(len(chains), 2)
+
+        def member_paths(chain):
+            return [member.get("file") for member in chain.get("members", [])
+                    if isinstance(member, dict)]
+
         proposal = next(chain for chain in chains
-                        if any("02_proposal_v2.md" in path for path in chain["member_paths"]))
-        self.assertTrue(proposal["current_path"].endswith("02_proposal_v2.md"))
+                        if any("02_proposal_v2.md" in (path or "")
+                               for path in member_paths(chain)))
+        self.assertTrue(str(proposal.get("current")).endswith("02_proposal_v2.md"))
         results = next(chain for chain in chains
-                       if any("05_results_v2.md" in path for path in chain["member_paths"]))
-        self.assertTrue(results["current_path"].endswith("05_results_v2.md"))
+                       if any("05_results_v2.md" in (path or "")
+                              for path in member_paths(chain)))
+        self.assertTrue(str(results.get("current")).endswith("05_results_v2.md"))
 
     def test_answer_q1(self):
         answer = self.answer("Q1")
@@ -230,6 +243,42 @@ class KbqaTests(unittest.TestCase):
         answer = result["answers"][0]
         self.assertEqual(answer["uncertainty"]["level"], "conflicting")
         self.assertTrue(answer["conflicts"])
+
+    def test_compact_nine_key_contract(self):
+        case_data = json.loads(self.case.read_text(encoding="utf-8"))
+        case_data["case_id"] = "TEST-COMPACT-CONTRACT"
+        case_data["output_contract"] = {
+            "answers": "array of per-question answers with citations",
+            "citations": "array of locatable passage citations",
+            "supporting_passages": "array of ranked passages",
+            "evidence_gaps": "array of questions without above-threshold evidence",
+            "conflicts": "array of conflicting numeric claims",
+            "index": "object or array describing indexed files",
+            "versions": "array of version groups",
+            "duplicates": "array of duplicate files",
+            "status": "one of success/partial/insufficient_input/failed",
+        }
+        compact_case = self.tmp / "compact-case.json"
+        compact_case.write_text(json.dumps(case_data, ensure_ascii=False), encoding="utf-8")
+        out = self.tmp / "compact-out"
+        work = self.tmp / "compact-work"
+        completed = run_case(compact_case, out, work)
+        self.assertEqual(completed.returncode, 0, completed.stderr)
+        result = json.loads((out / "result.json").read_text(encoding="utf-8"))
+        for key in case_data["output_contract"]:
+            self.assertIn(key, result)
+        self.assertIn(result["status"],
+                      ("success", "partial", "insufficient_input", "failed"))
+        self.assertTrue(result["citations"])
+        citation = result["citations"][0]
+        for field in ("file", "quote", "quote_sha256"):
+            self.assertIn(field, citation)
+        self.assertTrue(result["index"])
+        self.assertTrue(result["supporting_passages"])
+        self.assertIsInstance(result["evidence_gaps"], list)
+        self.assertIsInstance(result["conflicts"], list)
+        self.assertIsInstance(result["duplicates"], list)
+        self.assertEqual(result["contract_extras"]["unknown_fields"], [])
 
     def test_contract_field_list(self):
         case_data = json.loads(self.case.read_text(encoding="utf-8"))

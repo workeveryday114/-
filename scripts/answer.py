@@ -370,7 +370,11 @@ def mentioned_versions(question: str) -> list[str]:
 def _filter_passages(passages: list[dict], question: str, documents: list[dict],
                      intent: str) -> tuple[list[dict], list[dict]]:
     doc_ids = mentioned_doc_ids(question, documents)
+    explicit_doc = bool(re.search(
+        r"(?i)\bin (this|the|that) (file|document|protocol|paper|report)\b|"
+        r"根据(这份|该|本)(文件|资料|文档|方案|报告)|该文件|本文件", question))
     versions = mentioned_versions(question)
+    requested_years = re.findall(r"\b(19\d{2}|20\d{2})\b", question)
     wants_versions = intent in ("version", "comparison") or bool(
         re.search(r"(?i)change|difference|compare|版本|修订|差异|变化", question))
     selected = []
@@ -379,9 +383,9 @@ def _filter_passages(passages: list[dict], question: str, documents: list[dict],
         doc = next((item for item in documents if item["doc_id"] == passage["doc_id"]), None)
         if not doc:
             continue
-        if doc_ids and doc["doc_id"] not in doc_ids:
-            # Keep a different version of a mentioned document if it is part of
-            # the version question; otherwise filter it out.
+        if explicit_doc and doc_ids and doc["doc_id"] not in doc_ids:
+            # Keep a different version of an explicitly mentioned document if
+            # it is part of the version question; otherwise filter it out.
             if not (wants_versions and doc.get("chain_id") and any(
                     other.get("chain_id") == doc.get("chain_id") and other["doc_id"] in doc_ids
                     for other in documents)):
@@ -400,7 +404,17 @@ def _filter_passages(passages: list[dict], question: str, documents: list[dict],
             # questions, not for substantive scientific answers.
             continue
         if not wants_versions and doc.get("is_current") is False:
-            historical.append(passage)
+            # A question that names a year/version explicitly must keep that
+            # version as evidence; otherwise the old version is still retained
+            # for conflict detection, but not used as the current answer.
+            labels = " ".join(str(value) for value in (
+                doc.get("version_label"), doc.get("version"), doc.get("name"),
+                (doc.get("metadata_flat") or {}).get("year"),
+            ) if value)
+            if requested_years and any(year in labels for year in requested_years):
+                selected.append(passage)
+            else:
+                historical.append(passage)
             continue
         selected.append(passage)
     # Tables are useful for explicit data questions, but a stray CSV row should
@@ -1087,11 +1101,16 @@ def _merge_search(pool: EvidencePool, question: dict, index: SearchIndex,
                   documents: list[dict], intent: str) -> tuple[list[dict], list[dict], list[dict]]:
     qid = question["question_id"]
     doc_ids = mentioned_doc_ids(question["question"], documents)
+    explicit_doc = bool(re.search(
+        r"(?i)\bin (this|the|that) (file|document|protocol|paper|report)\b|"
+        r"根据(这份|该|本)(文件|资料|文档|方案|报告)|该文件|本文件",
+        question["question"]))
+    search_doc_ids = doc_ids if explicit_doc else None
     fused: dict[str, dict] = {}
     logs = []
     queries = subqueries(question["question"])
     for query_index, query in enumerate(queries):
-        hits = index.search(query["query"], top_k=16, doc_ids=doc_ids or None)
+        hits = index.search(query["query"], top_k=16, doc_ids=search_doc_ids)
         logs.append(index.search_log_entry(query, hits))
         for rank, hit in enumerate(hits):
             key = hit["passage_id"]
@@ -1134,6 +1153,47 @@ def _target_numbers(question: str, text: str) -> list[float]:
     return []
 
 
+_UNIT_RE = re.compile(
+    r"(?<![A-Za-z0-9])(\d+(?:\.\d+)?)\s*"
+    r"(mM|µM|μM|nM|mg|kg|g|mL|ml|L|min|minutes?|h|hours?|days?|%|°C|C)\b"
+)
+
+
+def _condition_conflict(selected: list[dict], documents: list[dict]) -> list[dict]:
+    docs = {doc["doc_id"]: doc for doc in documents}
+    room = []
+    explicit = []
+    for sentence in selected:
+        doc = docs.get(sentence["doc_id"])
+        if not doc:
+            continue
+        if re.search(r"(?i)room temperature|ambient temperature|室温", sentence["text"]):
+            room.append((doc, sentence))
+        elif re.search(r"(?<![A-Za-z0-9])\d+\s*°?\s*C\b", sentence["text"]):
+            explicit.append((doc, sentence))
+    if room and explicit:
+        left_doc, left_sentence = room[0]
+        right_doc, right_sentence = explicit[0]
+        if left_doc["doc_id"] != right_doc["doc_id"]:
+            return [{
+                "kind": "condition_conflict",
+                "field": "temperature",
+                "unit": "°C",
+                "positions": [
+                    {"doc_id": left_doc["doc_id"], "path": left_doc["path"],
+                     "version": left_doc.get("version"),
+                     "quote": truncate(left_sentence["text"], 180),
+                     "value": "room temperature"},
+                    {"doc_id": right_doc["doc_id"], "path": right_doc["path"],
+                     "version": right_doc.get("version"),
+                     "quote": truncate(right_sentence["text"], 180),
+                     "value": "explicit temperature"},
+                ],
+                "note": "室温与显式温度条件并置；并列呈现，不擅自裁决",
+            }]
+    return []
+
+
 def _detect_conflicts(selected: list[dict], question: str, documents: list[dict],
                       intent: str) -> list[dict]:
     if len(selected) < 2:
@@ -1168,64 +1228,73 @@ def _detect_conflicts(selected: list[dict], question: str, documents: list[dict]
                 "positions": targets[:5],
                 "note": "不同文件给出不同数值；并列呈现，不擅自选边",
             })
-    # Numeric conflicts across different versions of one chain.
-    numeric: dict[str, list[dict]] = defaultdict(list)
+    # Unit-aware numeric conflicts: compare the same unit across different
+    # documents.  A sentence that merely has more numbers is not a conflict.
+    def canonical_unit(unit: str) -> str:
+        unit = unit.casefold().replace("μ", "µ")
+        return {
+            "minutes": "min", "minute": "min", "hours": "h", "hour": "h",
+            "days": "day", "°c": "c", "c": "c", "ml": "ml", "l": "l",
+        }.get(unit, unit)
+
+    unit_groups: dict[str, dict[str, list[dict]]] = defaultdict(lambda: defaultdict(list))
     for sentence in selected:
-        numbers = extract_numbers(sentence["text"])
-        if not numbers:
-            continue
         doc = docs.get(sentence["doc_id"])
         if not doc:
             continue
-        key = doc.get("chain_id") or doc["doc_id"]
-        numeric[key].append({
-            "doc_id": doc["doc_id"],
-            "path": doc["path"],
-            "version": doc.get("version"),
-            "values": [item["value"] for item in numbers],
-            "text": sentence["text"],
-            "sentence": sentence,
-        })
-    for key, entries in numeric.items():
-        values = {tuple(sorted(entry["values"])) for entry in entries}
-        if len(entries) >= 2 and len(values) > 1:
-            # Only call it a conflict when the question is numeric or the
-            # values are explicitly about the same field-like context.
-            if intent in ("count", "metadata", "version", "comparison") or re.search(
-                    r"(?i)sample|size|n\s*=|p\s*[=<>]|percent|rate|数量|样本|比例|显著", question):
-                conflicts.append({
-                    "kind": "numeric_disagreement",
-                    "group": key,
-                    "positions": [
-                        {"doc_id": entry["doc_id"], "path": entry["path"],
-                         "version": entry["version"], "values": entry["values"],
-                         "quote": truncate(entry["text"], 180)}
-                        for entry in entries
-                    ],
-                    "note": "不同文件/版本给出不同数值；不擅自选边",
-                })
-    # Simple negation conflict.
-    positive = re.compile(
-        r"(?i)\b(there (?:is|are|was|were)|included|we (?:did|used|conducted)|"
-        r"the study (?:had|included|used)|shows?|found|reported)\b|存在|纳入|采用|发现|报告"
-    )
-    negative = re.compile(
-        r"(?i)\b(no|not|none|never|without|absent|isn't|aren't|doesn't|didn't|"
-        r"no evidence|not significant)\b|不|无|未|没有|不存在"
-    )
-    pos = [item for item in selected if positive.search(item["text"])
-           and not negative.search(item["text"])]
-    neg = [item for item in selected if negative.search(item["text"])]
-    if pos and neg:
-        conflicts.append({
-            "kind": "polarity_disagreement",
-            "positions": [
-                {"doc_id": item["doc_id"], "quote": truncate(item["text"], 180)}
-                for item in (pos[:2] + neg[:2])
-            ],
-            "note": "证据中出现肯定与否定两种表述；并列呈现，不擅自选边",
-        })
+        for value, unit in _UNIT_RE.findall(sentence["text"]):
+            unit_groups[canonical_unit(unit)][doc["doc_id"]].append({
+                "doc_id": doc["doc_id"],
+                "path": doc["path"],
+                "version": doc.get("version"),
+                "value": value,
+                "quote": truncate(sentence["text"], 180),
+            })
+    for unit, by_doc in unit_groups.items():
+        value_sets = {frozenset(entry["value"] for entry in entries)
+                      for entries in by_doc.values()}
+        if len(by_doc) >= 2 and len(value_sets) > 1:
+            entries = [entries[0] for entries in by_doc.values()]
+            conflicts.append({
+                "kind": "numeric_value_conflict",
+                "field": unit,
+                "unit": unit,
+                "positions": entries[:4],
+                "note": f"同一单位 {unit} 下不同文件给出不同数值；并列呈现，不擅自选边",
+            })
+    for conflict in _condition_conflict(selected, documents):
+        if not any(item.get("kind") == conflict.get("kind") for item in conflicts):
+            conflicts.append(conflict)
     return conflicts
+
+
+def _add_conflict_claims(claims: list[dict], conflicts: list[dict], documents: list[dict],
+                        pool: EvidencePool, question_id: str) -> None:
+    docs = {doc["doc_id"]: doc for doc in documents}
+    existing = {(record.get("doc_id"), record.get("quote_full"))
+                for record in pool.records}
+    for conflict in conflicts:
+        for position in conflict.get("positions", [])[:4]:
+            doc = docs.get(position.get("doc_id") or "")
+            quote = position.get("quote") or ""
+            if not doc or not quote:
+                continue
+            if any(evidence.get("doc_id") == doc["doc_id"]
+                   and evidence.get("quote_full") == quote for evidence in pool.records):
+                continue
+            evidence = pool.add_quote(doc, quote, question_id=question_id)
+            if not evidence:
+                continue
+            claim_id = pool.new_claim_id()
+            evidence["claim_ids"].append(claim_id)
+            claims.append({
+                "claim_id": claim_id,
+                "question_id": question_id,
+                "text": f"（冲突来源：{doc.get('name')} / {doc.get('version') or '未标注版本'}）{quote}",
+                "evidence_ids": [evidence["evidence_id"]],
+                "support": "direct",
+                "confidence": 0.7,
+            })
 
 
 def _answer_general(question: dict, library: dict, documents: list[dict],
@@ -1238,7 +1307,16 @@ def _answer_general(question: dict, library: dict, documents: list[dict],
         return _abstain(question, library, documents, index, "permission_limited",
                         restricted=restricted)
     missing_query_terms = _missing_terms(question["question"], index)
-    if len(missing_query_terms) >= 2 and not any(term in index.df for term in missing_query_terms):
+    generic_terms = {"result", "results", "sample", "samples", "study", "data",
+                     "value", "values", "file", "files", "document", "documents",
+                     "report", "information", "evidence"}
+    key_terms = [term for term in content_terms(question["question"])
+                 if term not in generic_terms]
+    missing_key = [term for term in missing_query_terms if term in key_terms]
+    # Only abstain before retrieval when every *specific* query term is absent.
+    # A question can still be answerable when some words (e.g. "centrifuge",
+    # "speed") are paraphrased by the source text.
+    if key_terms and len(missing_key) >= len(key_terms):
         return _abstain(question, library, documents, index, "terms_not_in_library",
                         unreadable=unreadable, restricted=restricted)
     passages, historical, logs = _merge_search(pool, question, index, documents, intent)
@@ -1262,7 +1340,9 @@ def _answer_general(question: dict, library: dict, documents: list[dict],
     if not claims:
         return _abstain(question, library, documents, index, "no_claims",
                         unreadable=unreadable, restricted=restricted)
-    conflicts = _detect_conflicts(selected, question["question"], documents, intent)
+    conflicts = _detect_conflicts(selected + historical, question["question"], documents, intent)
+    if conflicts:
+        _add_conflict_claims(claims, conflicts, documents, pool, qid)
     version_mixing = []
     chains = defaultdict(set)
     for sentence in selected:
