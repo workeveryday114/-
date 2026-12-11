@@ -210,7 +210,12 @@ def project(canonical: dict, contract: Any) -> dict:
     output = _decorate(output, canonical)
     for key in ("answer", "confidence", "skipped", "needs_human_confirmation",
                 "result", "run_evidence", "limitations", "stats", "summary",
-                "run_log", "contract_notes", "contract_extras"):
+                "run_log", "contract_notes", "contract_extras", "library",
+                "inventory", "documents", "metadata_fields", "directories",
+                "permissions", "version_chains", "duplicate_groups", "search_log",
+                "operations", "failures", "coverage", "process", "six_dimensions",
+                "file_types", "directory_hierarchy", "version_differences",
+                "permissions_sources"):
         if key not in output and canonical.get(key) is not None:
             output[key] = canonical[key]
     return output

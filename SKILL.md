@@ -77,14 +77,14 @@ description: >-
 | `inventory` / `documents` | 扁平清单与逻辑文档（含元数据出处） |
 | `metadata_fields` | 字段字典、填充率、字段来源 |
 | `directories` | 目录层级、深度、文件数、空目录 |
-| `duplicates` | 内容哈希重复组、主副本、处理动作 |
-| `versions` | 版本链、当前版本、`supersedes` 关系、相邻版本差异 |
+| `duplicates` | 契约就绪的重复文件列表（`file` / `duplicate_of` / `sha256`） |
+| `versions` | 契约就绪的版本组（成员、年份/版本标签、是否内容不同） |
 | `permissions` | 访问范围、只读/受限/不可读、来源 |
 | `version_chains` | 完整版本链、当前版本、`supersedes` 关系、相邻版本差异 |
 | `duplicate_groups` | 内容哈希重复组、主副本、处理动作 |
 | `search_log` | 每个子查询、命中/未命中、覆盖文件 |
 | `operations` / `failures` / `repairs` | 操作日志、失败项、只读修复计划 |
-| `uncertainty` | 逐题五档不确定性与缺证说明 |
+| `uncertainty` | 运行限制（字符串数组）；逐题五档在 `answers[].uncertainty` |
 | `coverage` | 题目、文件、版本、重复、不可读、受限的覆盖统计 |
 | `quality_review` | 审计 blocking/warnings/self-check |
 | `process` | 运行时间、文件数、模型/网络请求数（确定性流程为 0/0） |
