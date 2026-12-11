@@ -1,0 +1,26 @@
+{
+  "case_id": "example-synthetic-001",
+  "title": "Synthetic citation-tracking interface example",
+  "seeds": [
+    {"doi": "10.5555/seed.2020.001", "title": "A synthetic seed study"}
+  ],
+  "direction": "both",
+  "max_depth": 2,
+  "sources": [
+    "materials/seed.json",
+    "materials/method.json",
+    "materials/theory.json",
+    "materials/follow.json"
+  ],
+  "output_contract": {
+    "case_id": "original",
+    "seeds": "seed papers",
+    "citation_edges": "edges with direction and evidence",
+    "papers": "ranked candidates",
+    "citation_paths": "hop-by-hop routes",
+    "versions": "version clusters",
+    "coverage": "coverage and gaps",
+    "status": "complete | partial | empty | error",
+    "uncertainty": "limits"
+  }
+}

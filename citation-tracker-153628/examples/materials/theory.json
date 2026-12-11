@@ -1,0 +1,11 @@
+{
+  "status": "ok",
+  "message": {
+    "DOI": "10.5555/theory.2017.003",
+    "title": ["A synthetic theory note"],
+    "author": [{"family": "Example", "given": "Bob"}],
+    "issued": {"date-parts": [[2017]]},
+    "container-title": ["Synthetic Theory"],
+    "type": "journal-article"
+  }
+}
