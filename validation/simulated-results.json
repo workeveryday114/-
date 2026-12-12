@@ -1,0 +1,162 @@
+[
+  {
+    "case": "reference",
+    "case_id": "SIM-REF-001",
+    "status": "partial",
+    "internal_status": "partial",
+    "exit": 0,
+    "seconds": 0.22,
+    "checks": 70,
+    "failed": 0,
+    "failures": [],
+    "baseline": {
+      "answers": 2,
+      "status": "success",
+      "with_citations": 2
+    }
+  },
+  {
+    "case": "messy",
+    "case_id": "SIM-MESSY-001",
+    "status": "partial",
+    "internal_status": "partial",
+    "exit": 0,
+    "seconds": 4.64,
+    "checks": 164,
+    "failed": 0,
+    "failures": [],
+    "baseline": {
+      "answers": 11,
+      "status": "success",
+      "with_citations": 7
+    }
+  },
+  {
+    "case": "contract_list",
+    "case_id": "SIM-LIST-001",
+    "status": "partial",
+    "internal_status": "partial",
+    "exit": 0,
+    "seconds": 0.19,
+    "checks": 66,
+    "failed": 0,
+    "failures": [],
+    "baseline": {
+      "answers": 2,
+      "status": "success",
+      "with_citations": 2
+    }
+  },
+  {
+    "case": "contract_schema",
+    "case_id": "SIM-SCHEMA-001",
+    "status": "partial",
+    "internal_status": "partial",
+    "exit": 0,
+    "seconds": 0.19,
+    "checks": 54,
+    "failed": 0,
+    "failures": [],
+    "baseline": {
+      "answers": 2,
+      "status": "success",
+      "with_citations": 2
+    }
+  },
+  {
+    "case": "nested",
+    "case_id": "SIM-NESTED-001",
+    "status": "partial",
+    "internal_status": "partial",
+    "exit": 0,
+    "seconds": 0.19,
+    "checks": 66,
+    "failed": 0,
+    "failures": [],
+    "baseline": {
+      "answers": 2,
+      "status": "success",
+      "with_citations": 2
+    }
+  },
+  {
+    "case": "no_questions",
+    "case_id": "SIM-NOQ-001",
+    "status": "partial",
+    "internal_status": "empty",
+    "exit": 1,
+    "seconds": 0.17,
+    "checks": 23,
+    "failed": 0,
+    "failures": [],
+    "baseline": {
+      "answers": 0,
+      "status": "success",
+      "with_citations": 0
+    }
+  },
+  {
+    "case": "no_docs",
+    "case_id": "SIM-EMPTY-001",
+    "status": "insufficient_input",
+    "internal_status": "empty",
+    "exit": 1,
+    "seconds": 0.16,
+    "checks": 17,
+    "failed": 0,
+    "failures": [],
+    "baseline": {
+      "answers": 1,
+      "status": "success",
+      "with_citations": 0
+    }
+  },
+  {
+    "case": "deep",
+    "case_id": "SIM-DEEP-001",
+    "status": "success",
+    "internal_status": "complete",
+    "exit": 0,
+    "seconds": 0.18,
+    "checks": 49,
+    "failed": 0,
+    "failures": [],
+    "baseline": {
+      "answers": 1,
+      "status": "success",
+      "with_citations": 1
+    }
+  },
+  {
+    "case": "conflict",
+    "case_id": "SIM-CONFLICT-001",
+    "status": "partial",
+    "internal_status": "partial",
+    "exit": 0,
+    "seconds": 0.27,
+    "checks": 41,
+    "failed": 0,
+    "failures": [],
+    "baseline": {
+      "answers": 1,
+      "status": "success",
+      "with_citations": 1
+    }
+  },
+  {
+    "case": "invalid",
+    "case_id": "case",
+    "status": "failed",
+    "internal_status": "error",
+    "exit": 1,
+    "seconds": 0.15,
+    "checks": 2,
+    "failed": 0,
+    "failures": [],
+    "baseline": {
+      "answers": 0,
+      "status": "n/a",
+      "with_citations": 0
+    }
+  }
+]

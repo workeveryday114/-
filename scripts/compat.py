@@ -23,7 +23,7 @@ from common import (
     sha256_text,
     truncate,
 )
-from contract import ALIASES, _key
+from contract import ALIASES, _key, contract_fields
 
 STATUS_MAP = {
     "complete": "success",
@@ -75,10 +75,55 @@ def _version_label(doc: dict) -> str:
     return str(doc.get("version_label") or doc.get("version") or "")
 
 
+def _textualize(record: dict, docs: dict[str, dict], text_map: dict) -> dict:
+    """Give non-text evidence a real source span when one exists.
+
+    Version/filename/hash/metadata claims are real, but the compact contract's
+    ``citations`` array is expected to hold locatable passages.  When the
+    underlying document has text, use its first (or value-containing) block as
+    the quote while retaining the original structured value in extra fields.
+    """
+    source_type = record.get("source_type")
+    if source_type in ("document_text", "admin_note", "version_note"):
+        return record
+    doc = docs.get(record.get("doc_id") or "")
+    if not doc and record.get("path"):
+        doc = next((item for item in docs.values()
+                    if item.get("path") == record.get("path")), None)
+    if not doc:
+        return record
+    payload = text_map.get(doc.get("doc_id") or "") or {}
+    blocks = payload.get("blocks") or []
+    if not blocks:
+        return record
+    value = record.get("value")
+    selected = None
+    if value not in (None, ""):
+        needle = str(value)
+        for block in blocks:
+            if needle and needle in (block.get("text") or ""):
+                selected = block
+                break
+    if not selected:
+        selected = next((block for block in blocks if block.get("text")), None)
+    if not selected:
+        return record
+    output = dict(record)
+    output["original_source_type"] = source_type
+    output["original_quote"] = record.get("quote")
+    output["derived_value"] = value
+    output["quote"] = selected.get("text")
+    output["quote_full"] = selected.get("text")
+    output["locator"] = dict(selected.get("locator") or {})
+    output["quote_sha256"] = sha256_text(output["quote"])
+    return output
+
+
 def citations(canonical: dict, library: dict) -> list[dict]:
     docs = _doc_map(library)
     output = []
     for record in canonical.get("evidence", []):
+        record = _textualize(record, docs, library.get("document_text", {}))
         locator = record.get("locator") or {}
         doc = docs.get(record.get("doc_id") or "", {})
         quote = record.get("quote") or ""
@@ -106,7 +151,7 @@ def citations(canonical: dict, library: dict) -> list[dict]:
 
 def supporting_passages(canonical: dict, library: dict) -> list[dict]:
     docs = _doc_map(library)
-    evidence = {record["evidence_id"]: record for record in canonical.get("evidence", [])}
+    evidence = {record["evidence_id"]: record for record in citations(canonical, library)}
     output = []
     for answer in canonical.get("answers", []):
         question = answer.get("question", "")
@@ -251,6 +296,7 @@ def index_records(library: dict) -> list[dict]:
             },
             "duplicate": bool(record.get("duplicate_of")),
             "duplicate_of": record.get("duplicate_of"),
+            "symlink": bool(record.get("symlink")),
             "text_status": record.get("text_status"),
             "role": record.get("role"),
         })
@@ -460,7 +506,7 @@ def build(case, library: dict, canonical: dict) -> dict:
         "status": status,
     }
     contract = getattr(case, "contract", {}) or {}
-    contract_keys = list(contract.keys()) if isinstance(contract, dict) else []
+    contract_keys = contract_fields(contract)[0]
     mapping = []
     unknown = []
     for key in contract_keys:

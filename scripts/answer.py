@@ -89,6 +89,18 @@ def detect_intent(question: str) -> str:
         return "permission"
     if FIELD_PATTERNS["duplicates"].search(question):
         return "duplicate"
+    if re.search(r"(?i)\b(file type|file types|extension|extensions|format|formats)\b|"
+                 r"文件类型|扩展名|格式", question):
+        return "file_types"
+    if re.search(r"(?i)\b(directory|directories|folder|folders|depth|hierarchy)\b|"
+                 r"目录|文件夹|层级|深度", question):
+        return "directory"
+    if re.search(r"(?i)\b(which files|what files|file list|list files|inventory)\b|"
+                 r"哪些文件|有哪些文件|文件清单|文件列表", question):
+        return "inventory"
+    if re.search(r"(?i)\b(metadata field|metadata fields|field dictionary)\b|"
+                 r"元数据字段|字段字典", question):
+        return "metadata_fields"
     if re.search(r"(?i)\b(how many|number of|count|total)\b|多少个|多少份|多少条|"
                  r"数量|总数|几个|几份", question):
         return "count"
@@ -303,7 +315,8 @@ def _quote_info(sentence: dict, passage: dict) -> dict:
 # Generic title words do not identify a particular document.
 _GENERIC_DOC_WORDS = frozenset(
     "project study report data current final version draft paper document research "
-    "method methods library file files result results".split()
+    "method methods library file files result results sample samples size note notes "
+    "deep hidden".split()
 )
 
 CN_FIELD_WORDS = {
@@ -333,12 +346,23 @@ def _doc_matches_question(doc: dict, question: str) -> bool:
     name = doc.get("name", "").casefold()
     stem = Path(name).stem.casefold()
     title = str(doc.get("title") or "").casefold()
-    if name and name in text:
+    if name and name in text and "/" not in text:
         return True
-    if stem and len(stem) >= 4 and stem in text:
+    if stem and len(stem) >= 4 and stem in text and "/" not in text:
         return True
     if title and len(title) >= 6 and title in text:
         return True
+    normalized_path = str(doc.get("path") or "").replace("\\", "/").casefold()
+    if normalized_path:
+        if normalized_path in text:
+            return True
+        if "/" in text:
+            # Match a path suffix, not every file with the same basename.
+            path_token = re.search(r"[\w.-]+(?:/[\w.-]+)+", text)
+            if path_token and normalized_path.endswith("/" + path_token.group(0)):
+                return True
+        elif normalized_path.rsplit("/", 1)[-1] in text:
+            return True
     question_tokens = _identifier_tokens(question)
     # A CSV header is not a title; do not let columns such as "authors" or
     # "method" make a table look like the document a question is about.
@@ -372,7 +396,8 @@ def _filter_passages(passages: list[dict], question: str, documents: list[dict],
     doc_ids = mentioned_doc_ids(question, documents)
     explicit_doc = bool(re.search(
         r"(?i)\bin (this|the|that) (file|document|protocol|paper|report)\b|"
-        r"根据(这份|该|本)(文件|资料|文档|方案|报告)|该文件|本文件", question))
+        r"根据(这份|该|本)(文件|资料|文档|方案|报告)|该文件|本文件|"
+        r"[\w.-]+/[\w.-]+|\.(?:md|txt|pdf|csv|tsv|docx|xlsx|pptx)\b", question))
     versions = mentioned_versions(question)
     requested_years = re.findall(r"\b(19\d{2}|20\d{2})\b", question)
     wants_versions = intent in ("version", "comparison") or bool(
@@ -510,6 +535,9 @@ def _missing_terms(question: str, index: SearchIndex) -> list[str]:
     for term in terms:
         if term in index.df:
             continue
+        # A path/filename term matches a longer indexed path token.
+        if "/" in term and any(key.endswith("/" + term) or key == term for key in index.df):
+            continue
         # A Chinese character may be indexed through a bigram.
         if any(term in key for key in index.df if len(term) == 1):
             continue
@@ -557,11 +585,20 @@ def _claim_from_sentence(pool: EvidencePool, doc: dict, sentence: dict, passage:
     }
 
 
+def _claim_markers(claim: dict, pool: EvidencePool) -> str:
+    markers = "".join(f"[{evidence_id}]" for evidence_id in claim["evidence_ids"])
+    versions = []
+    for evidence_id in claim["evidence_ids"]:
+        record = pool.by_id.get(evidence_id) or {}
+        version = record.get("version")
+        if version and str(version) not in claim.get("text", ""):
+            versions.append(str(version))
+    suffix = f"（版本：{' / '.join(dict.fromkeys(versions))}）" if versions else ""
+    return markers + suffix
+
+
 def _compose_answer(claims: list[dict], pool: EvidencePool, *, prefix: str = "") -> str:
-    parts = []
-    for claim in claims:
-        markers = "".join(f"[{evidence_id}]" for evidence_id in claim["evidence_ids"])
-        parts.append(f"{claim['text']}{markers}")
+    parts = [f"{claim['text']}{_claim_markers(claim, pool)}" for claim in claims]
     body = "；\n".join(parts)
     return (prefix + body) if prefix else body
 
@@ -641,6 +678,80 @@ def _abstain(question: dict, library: dict, documents: list[dict], index: Search
     }
 
 
+def _answer_library(question: dict, library: dict, documents: list[dict],
+                    pool: EvidencePool) -> dict | None:
+    qid = question["question_id"]
+    text = question["question"]
+    intent = detect_intent(text)
+    six = library.get("six_dimensions") or {}
+    claim_text = ""
+    value = None
+    section = intent
+    if intent == "file_types":
+        counts = (six.get("file_types") or {}).get("counts") or {}
+        value = counts
+        claim_text = "库内文件类型：" + "；".join(f"{key}={count}"
+                                                    for key, count in sorted(counts.items()))
+    elif intent == "directory":
+        hierarchy = six.get("directory_hierarchy") or {}
+        value = hierarchy
+        claim_text = (f"目录数={hierarchy.get('directories')}；"
+                      f"最大深度={hierarchy.get('max_depth')}；"
+                      f"空目录={len(hierarchy.get('empty_dirs') or [])}")
+    elif intent == "metadata_fields":
+        fields = six.get("metadata_fields") or {}
+        value = fields
+        filled = {key: item for key, item in (fields.get("fields") or {}).items()
+                  if item.get("filled")}
+        claim_text = "已填充元数据字段：" + "；".join(
+            f"{key}={item.get('filled')}/{item.get('total')}"
+            for key, item in sorted(filled.items())) or "没有已填充字段"
+    elif intent == "inventory":
+        files = [record for record in library.get("files", [])
+                 if record.get("role") in ("document", "admin")]
+        value = [{"file": record.get("path"), "role": record.get("role"),
+                  "readable": record.get("readable"),
+                  "text_status": record.get("text_status")}
+                 for record in files]
+        claim_text = f"库内共 {len(files)} 个文件：" + "；".join(
+            record.get("path") or "" for record in files[:20])
+    else:
+        return None
+    evidence = pool.add_structured(
+        path="manifest.json", source_type="generated_manifest", value=value,
+        locator={"section": section}, quote=claim_text,
+        question_id=qid, confidence=0.95,
+    )
+    claim_id = pool.new_claim_id()
+    evidence["claim_ids"].append(claim_id)
+    claim = {
+        "claim_id": claim_id,
+        "question_id": qid,
+        "text": claim_text,
+        "evidence_ids": [evidence["evidence_id"]],
+        "support": "direct",
+        "confidence": 0.95,
+    }
+    return {
+        "question_id": qid,
+        "question": text,
+        "intent": intent,
+        "answer": f"{claim_text}[{evidence['evidence_id']}]",
+        "answer_short": claim_text,
+        "claims": [claim],
+        "citations": [evidence["evidence_id"]],
+        "evidence": [evidence],
+        "uncertainty": {"level": "sufficient", "score": 0.95, "reasons": [],
+                        "missing": [], "next_steps": []},
+        "conflicts": [],
+        "coverage": _coverage(library, documents, text),
+        "abstained": False,
+        "historical_evidence": [],
+        "search_log": [{"kind": "inventory_lookup", "query": text,
+                        "hit_count": 1, "miss_reason": None}],
+    }
+
+
 def _answer_metadata(question: dict, library: dict, documents: list[dict],
                      pool: EvidencePool) -> dict | None:
     qid = question["question_id"]
@@ -652,6 +763,21 @@ def _answer_metadata(question: dict, library: dict, documents: list[dict],
     docs = [doc for doc in documents if not doc_ids or doc["doc_id"] in doc_ids]
     if not docs:
         return None
+    # A question that names v2/version 2 must not pull v1 or an unversioned
+    # lookalike into the metadata answer.
+    requested_versions = mentioned_versions(question["question"])
+    if requested_versions:
+        filtered = []
+        for doc in docs:
+            labels = " ".join(str(value) for value in (
+                doc.get("version_label"), doc.get("version"), doc.get("name"),
+                (doc.get("metadata_flat") or {}).get("version")) if value)
+            if any(str(version).casefold() in labels.casefold()
+                   or f"v{version}".casefold() in labels.casefold()
+                   for version in requested_versions):
+                filtered.append(doc)
+        if filtered:
+            docs = filtered
     # Duplicate copies are one logical document; do not list them as separate
     # metadata facts unless the question is specifically about duplicates.
     docs = [doc for doc in docs if not doc.get("duplicate_of")]
@@ -969,10 +1095,17 @@ def _answer_permissions(question: dict, library: dict, documents: list[dict],
     restricted = [entry for entry in relevant if entry.get("restricted")]
     unreadable = [entry for entry in relevant if not entry.get("readable")]
     level = "sufficient"
+    missing = []
     if restricted:
         level = "permission_limited"
+        missing.append({"kind": "permission_limited",
+                        "paths": [entry["path"] for entry in restricted],
+                        "detail": "相关文件被权限策略限制，需所有者授权"})
     elif unreadable:
         level = "unreadable"
+        missing.append({"kind": "unreadable_files",
+                        "paths": [entry["path"] for entry in unreadable],
+                        "detail": "相关文件不可读，需可读副本或 OCR"})
     return {
         "question_id": qid,
         "question": text,
@@ -987,7 +1120,7 @@ def _answer_permissions(question: dict, library: dict, documents: list[dict],
             "score": 0.8,
             "reasons": (["存在权限受限文件"] if restricted else
                         ["存在不可读文件"] if unreadable else []),
-            "missing": [],
+            "missing": missing,
             "next_steps": ["向资料所有者申请权限"] if restricted else [],
         },
         "conflicts": [],
@@ -1103,7 +1236,8 @@ def _merge_search(pool: EvidencePool, question: dict, index: SearchIndex,
     doc_ids = mentioned_doc_ids(question["question"], documents)
     explicit_doc = bool(re.search(
         r"(?i)\bin (this|the|that) (file|document|protocol|paper|report)\b|"
-        r"根据(这份|该|本)(文件|资料|文档|方案|报告)|该文件|本文件",
+        r"根据(这份|该|本)(文件|资料|文档|方案|报告)|该文件|本文件|"
+        r"[\w.-]+/[\w.-]+|\.(?:md|txt|pdf|csv|tsv|docx|xlsx|pptx)\b",
         question["question"]))
     search_doc_ids = doc_ids if explicit_doc else None
     fused: dict[str, dict] = {}
@@ -1356,8 +1490,7 @@ def _answer_general(question: dict, library: dict, documents: list[dict],
     if conflicts:
         prefix = "知识库中存在冲突，以下并列呈现，不擅自选边："
         answer = prefix + "\n" + "；\n".join(
-            f"{claim['text']}{''.join(f'[{eid}]' for eid in claim['evidence_ids'])}"
-            for claim in claims
+            f"{claim['text']}{_claim_markers(claim, pool)}" for claim in claims
         )
         level = "conflicting"
         score = 0.55
@@ -1427,6 +1560,11 @@ def answer_question(question: dict, library: dict, documents: list[dict],
     text = question["question"]
     intent = detect_intent(text)
     fields = requested_fields(text)
+    if intent in ("file_types", "directory", "inventory", "metadata_fields"):
+        answer = _answer_library(question, library, documents, pool)
+        if answer:
+            return answer
+        return _answer_general(question, library, documents, index, pool)
     if intent == "count":
         answer = _answer_count(question, library, documents, pool)
         if answer:

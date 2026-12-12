@@ -39,6 +39,7 @@ from common import (
     extract_year,
     file_mode,
     first_nonempty,
+    is_relative_to,
     json_dumps,
     minhash_signature,
     mime_of,
@@ -123,6 +124,13 @@ def _norm_path(value: str) -> str:
     return text.strip("/").casefold()
 
 
+def _sanitize_error(value: Any) -> str:
+    text = str(value or "")
+    text = re.sub(r"[A-Za-z]:\\[^'\"\s]+", "<path>", text)
+    text = re.sub(r"(?<![\w/])/(?:[^'\"\s]+/)+([^'\"\s/]+)", r"\1", text)
+    return text
+
+
 def _as_text_list(value: Any) -> list[str]:
     if value is None:
         return []
@@ -181,7 +189,7 @@ class LibraryBuilder:
         except PermissionError:
             return None, "permission_denied"
         except OSError as exc:
-            return None, f"hash_error:{exc}"
+            return None, f"hash_error:{_sanitize_error(exc)}"
 
     def _readable(self, path: str) -> tuple[bool, str | None]:
         try:
@@ -191,22 +199,33 @@ class LibraryBuilder:
         except PermissionError:
             return False, "permission_denied"
         except OSError as exc:
-            return False, f"read_error:{exc}"
+            return False, f"read_error:{_sanitize_error(exc)}"
+
+    def _public_symlink_target(self, target: str | None) -> str | None:
+        if not target:
+            return None
+        if is_relative_to(target, self.case.root):
+            return relpath(target, self.case.root)
+        return "<outside_case>"
 
     def _inventory(self) -> None:
         for index, item in enumerate(self.case.files, start=1):
             path = item["abs_path"]
             try:
-                stat_result = os.stat(path)
+                stat_result = os.lstat(path)
             except OSError as exc:
                 self.failures.append({
                     "kind": "stat_error",
                     "path": item.get("rel_path", path),
-                    "detail": str(exc),
+                    "detail": _sanitize_error(exc),
                 })
                 continue
             size = int(stat_result.st_size)
-            readable, read_error = self._readable(path)
+            is_link = stat.S_ISLNK(stat_result.st_mode)
+            if is_link:
+                readable, read_error = False, "symlink_not_followed"
+            else:
+                readable, read_error = self._readable(path)
             digest, hash_error = self._safe_hash(path, size) if readable else (None, read_error)
             mode = stat_result.st_mode
             record = {
@@ -235,8 +254,8 @@ class LibraryBuilder:
                 "declared_title": item.get("declared_title"),
                 "declared_version": item.get("declared_version"),
                 "source": "declared" if item.get("declared") else "filesystem_scan",
-                "symlink": bool(item.get("symlink")),
-                "symlink_target": item.get("symlink_target") or None,
+                "symlink": bool(item.get("symlink") or is_link),
+                "symlink_target": self._public_symlink_target(item.get("symlink_target")),
                 "included_in_index": item.get("role") in ("document", "admin") and readable,
                 "exclusion_reason": item.get("exclusion_reason"),
                 "doc_id": None,
@@ -246,9 +265,9 @@ class LibraryBuilder:
                 "version_label": None,
                 "chain_id": None,
                 "is_current": None,
-                "extraction_status": None,
-                "text_status": None,
-                "text_available": None,
+                "extraction_status": "denied" if is_link else None,
+                "text_status": "denied" if is_link else None,
+                "text_available": False if is_link else None,
                 "chars": 0,
                 "pages": 0,
                 "ocr": False,
@@ -261,7 +280,7 @@ class LibraryBuilder:
                 record["chars"] = extraction.get("chars", 0)
                 record["pages"] = extraction.get("pages") or 0
                 record["ocr"] = bool(extraction.get("ocr"))
-                record["error"] = extraction.get("error")
+                record["error"] = _sanitize_error(extraction.get("error"))
                 record["text_available"] = bool(
                     extraction.get("full_text", "").strip()
                     and extraction.get("status") in ("ok", "ocr", "binary_strings")
@@ -272,7 +291,7 @@ class LibraryBuilder:
                                                 "unsupported_binary", "empty"):
                     if extraction.get("status") == "denied":
                         record["readable"] = False
-                        record["read_error"] = extraction.get("error")
+                        record["read_error"] = _sanitize_error(extraction.get("error"))
                         record["included_in_index"] = False
                     if extraction.get("status") == "error":
                         self.failures.append({
@@ -362,7 +381,7 @@ class LibraryBuilder:
             try:
                 children = sorted(directory.iterdir(), key=lambda item: item.name.casefold())
             except (PermissionError, OSError) as exc:
-                entries[str(directory)]["error"] = str(exc)
+                entries[str(directory)]["error"] = _sanitize_error(exc)
                 self.failures.append({"kind": "directory_unreadable",
                                       "path": relative, "detail": str(exc)})
                 return
@@ -440,7 +459,7 @@ class LibraryBuilder:
                 "status": extraction.get("status", "empty"),
                 "text_status": extraction.get("status", "empty"),
                 "text_available": bool(extraction.get("full_text", "").strip()),
-                "error": extraction.get("error"),
+                "error": _sanitize_error(extraction.get("error")),
                 "pages": extraction.get("pages"),
                 "chars": extraction.get("chars", 0),
                 "ocr": bool(extraction.get("ocr")),
@@ -696,11 +715,18 @@ class LibraryBuilder:
                 })
         if not fields.get("sample_size"):
             match = re.search(
-                r"(?i)\b(?:sample size|n\s*=|participants?|subjects?|样本量|样本数|受试者)\D{0,20}"
+                r"(?i)\b(?:sample size|n\s*=|participants?|subjects?|样本量|样本数|受试者)\D{0,24}"
                 r"(\d{1,6})\b", text)
+            if not match:
+                # "60 participants" / "30 人" (number before the noun) is
+                # extremely common and must not be missed.
+                match = re.search(
+                    r"(?i)\b(\d{1,6})\s*(?:participants?|subjects?|samples?|"
+                    r"人|名|例)\b", text)
             if match:
+                value = int(match.group(1))
                 fields["sample_size"].append({
-                    "value": int(match.group(1)),
+                    "value": value,
                     "source": doc["path"],
                     "method": "content_pattern",
                     "confidence": SOURCE_WEIGHT["content_pattern"],
@@ -1376,7 +1402,6 @@ class LibraryBuilder:
                     "note": "left empty; not guessed from filename",
                 })
         self.operations.extend({
-            "time": self.generated_at,
             "action": repair["action"],
             "source": repair["source"],
             "target": repair["target"],
@@ -1478,8 +1503,7 @@ class LibraryBuilder:
         readable = sum(1 for record in self.inventory if record["readable"])
         total_bytes = sum(record["size"] for record in self.inventory)
         return {
-            "generated_at": self.generated_at,
-            "root": str(self.case.library_root),
+            "root": relpath(self.case.library_root, self.case.root),
             "relative_root": relpath(self.case.library_root, self.case.root),
             "stats": {
                 "files": all_files,

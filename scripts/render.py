@@ -6,7 +6,6 @@ import csv
 import io
 import json
 import os
-import platform
 import sys
 from collections import Counter, defaultdict
 from datetime import datetime, timezone
@@ -98,19 +97,16 @@ def _coverage(case, library: dict, answers: list[dict]) -> dict:
     }
 
 
-def _process(case, library: dict, started_at: str, seconds: float) -> dict:
+def _process(case, library: dict) -> dict:
+    # Deliberately no timestamp, elapsed time, cwd or platform string: the
+    # delivered result must be byte-identical for identical input.
     return {
-        "started_at": started_at,
-        "finished_at": datetime.now(timezone.utc).replace(microsecond=0).isoformat(),
-        "seconds": round(seconds, 3),
         "model_requests": 0,
         "network_requests": 0,
         "files_inventoried": len(library.get("files", [])),
         "documents_indexed": len(library.get("documents", [])),
         "questions": len(case.questions),
         "python": sys.version.split()[0],
-        "platform": platform.platform(),
-        "cwd": os.getcwd(),
         "skill": {"name": SKILL_NAME, "version": SKILL_VERSION},
         "deterministic": True,
         "notes": "The deterministic pipeline makes no model or network calls. "
@@ -128,7 +124,6 @@ def build_canonical(case, library: dict, answers_result: dict, audit: dict,
         "skill": {"name": SKILL_NAME, "version": SKILL_VERSION},
         "case_id": case.case_id,
         "status": "complete" if library_public.get("documents") and case.questions else "empty",
-        "generated_at": datetime.now(timezone.utc).replace(microsecond=0).isoformat(),
         "answers": answers,
         "evidence": evidence,
         "library": library_public,
@@ -152,7 +147,7 @@ def build_canonical(case, library: dict, answers_result: dict, audit: dict,
         "directory_hierarchy": (library_public.get("six_dimensions") or {}).get("directory_hierarchy", {}),
         "version_differences": (library_public.get("six_dimensions") or {}).get("version_differences", {}),
         "permissions_sources": (library_public.get("six_dimensions") or {}).get("permissions_sources", {}),
-        "process": _process(case, library_public, started_at, seconds),
+        "process": _process(case, library_public),
         "quality_review": audit,
     }
     # Compatibility sections for the organizer's compact QA contract

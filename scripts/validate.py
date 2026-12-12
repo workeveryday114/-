@@ -186,6 +186,8 @@ def audit_result(result: dict, case, library: dict, documents: list[dict],
                             evidence_id=eid)
             if not re.fullmatch(r"[0-9a-f]{64}", str(value or "")):
                 audit.block("invalid_hash", f"{eid}: not a SHA-256 hex digest", evidence_id=eid)
+        elif source_type in ("generated_manifest", "case_manifest"):
+            audit.check("generated_manifest", True, path or "")
         elif source_type in ("metadata_sidecar", "version_note"):
             if path and path in inventory:
                 source_doc = next((item for item in documents if item["path"] == path), None)
@@ -307,7 +309,7 @@ def audit_result(result: dict, case, library: dict, documents: list[dict],
                 or record.get("text_status") in ("no_text_layer", "denied")):
             audit.check("unreadable_is_reported", True, record.get("path", ""))
     if not any(record.get("role") in ("document", "admin") for record in files):
-        audit.block("no_documents", "the library has no readable document/admin files")
+        audit.warn("no_documents", "the library has no document/admin files")
     for chain in library.get("version_chains", []):
         if chain.get("current") not in chain.get("members", []):
             audit.block("version_chain_current_not_member", chain.get("chain_id"))

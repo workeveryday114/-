@@ -589,7 +589,7 @@ class Case:
                 else:
                     target = ""
                 files.append({
-                    "abs_path": str(path.resolve()),
+                    "abs_path": str(path if path.is_symlink() else path.resolve()),
                     "rel_path": relpath(path, self.root),
                     "name": name,
                     "size": stat.st_size,
@@ -618,8 +618,8 @@ class Case:
                             stat = child.lstat()
                         except OSError:
                             continue
-                        merged[str(child.resolve())] = {
-                            "abs_path": str(child.resolve()),
+                        merged[str(child if child.is_symlink() else child.resolve())] = {
+                            "abs_path": str(child if child.is_symlink() else child.resolve()),
                             "rel_path": relpath(child, self.root),
                             "name": name,
                             "size": stat.st_size,

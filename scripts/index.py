@@ -133,6 +133,7 @@ class SearchIndex:
                             (doc.get("metadata_flat") or {}).get("title", ""), str) else "",
                         block.get("section", ""),
                         doc.get("name", ""),
+                        doc.get("path", ""),
                         " ".join(str(value) for key, value in (doc.get("metadata_flat") or {}).items()
                                  if key in ("tags", "keywords", "project", "method", "data_type")),
                     ])

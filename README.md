@@ -332,6 +332,7 @@ python3 scripts/run_case.py finalize --case /input/case.json \
 ```bash
 python3 -m unittest discover -s tests -v
 python3 validation/run_synthetic.py
+python3 validation/simulated_eval.py
 ```
 
 测试覆盖：
@@ -413,6 +414,7 @@ research-kb-qa/
 ```bash
 python3 -m unittest discover -s tests -v
 python3 validation/run_synthetic.py
+python3 validation/simulated_eval.py
 ```
 
 ---

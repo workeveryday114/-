@@ -93,7 +93,7 @@ python3 validation/run_synthetic.py
 python3 -m unittest discover -s tests -v
 ```
 
-当前 **23 项全部通过**：
+当前 **28 项全部通过**：
 
 1. case_id/status；
 2. 契约字段；
@@ -117,7 +117,30 @@ python3 -m unittest discover -s tests -v
 20. 契约 list；
 21. 无文本层 PDF；
 22. 跨文档数值冲突（两个独立文件给出不同 p 值）；
-23. 9 键紧凑契约（answers/citations/supporting_passages/evidence_gaps/conflicts/index/versions/duplicates/status）。
+23. 9 键紧凑契约（answers/citations/supporting_passages/evidence_gaps/conflicts/index/versions/duplicates/status）；
+24. 两次运行 `result.json` 字节一致；
+25. 结果中无 `/home/`、`/tmp/` 等绝对路径；
+26. 符号链接不被跟随、写入 skipped；
+27. 文件类型/目录层级问题有专用回答；
+28. 非法 case 输出 `failed` 与错误说明。
+
+## 4.1 对抗评测（模拟平台契约）
+
+`validation/simulated_eval.py` 用 10 个合成案例模拟平台契约检查，共 **552 项检查**：
+
+| 检查族 | 内容 |
+|---|---|
+| 契约 | 9 键是否齐全、`status` 枚举、`contract_extras.unknown_fields` |
+| 引用 | 每条 citation 的 file/quote/quote_sha256、line/char 定位、逐字回查 |
+| 答案 | 每题是否有答案、弃权是否写缺失、冲突是否记录 |
+| 清单 | index 文件数/哈希、duplicates 哈希、versions 当前成员 |
+| 六维 | 文件类型、元数据、目录、重复、版本、权限/来源 |
+| 卫生 | 无绝对路径、无密钥、确定性、运行时间 |
+| 异常 | 无文档、无问题、非法 case、schema/list/nested 契约、符号链接 |
+
+实测 **552/552 通过**。这轮测试发现并修复了 10 个真实问题（时间戳导致非确定性、
+绝对路径、symlink 跟随、数字在前的样本量、permission missing、文件类型/目录
+handler、schema 契约、非文本 citation、路径 basename 误匹配、无文档状态）。
 
 ## 5. 局限
 

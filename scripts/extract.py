@@ -71,6 +71,10 @@ def extract_document(path: str | os.PathLike, limits: dict | None = None) -> dic
     suffix = path.suffix.lower()
     result = _empty_result(path)
     try:
+        if path.is_symlink():
+            result.update(status="denied", error="symlink_not_followed",
+                          warnings=["symbolic links are recorded but never followed"])
+            return result
         if path.stat().st_size > limits["max_bytes"]:
             result.update(status="error", error="file_too_large",
                           warnings=[f"size {path.stat().st_size} exceeds {limits['max_bytes']}"])
@@ -1146,6 +1150,16 @@ def extract_all(files: list[dict], limits: dict | None = None,
         if item.get("role") == "excluded" or item.get("role") == "control":
             continue
         if item.get("role") not in ("document", "admin"):
+            continue
+        if item.get("symlink") or os.path.islink(item["abs_path"]):
+            output[item["abs_path"]] = {
+                "path": item["abs_path"], "name": item.get("name"),
+                "suffix": Path(item.get("name", "")).suffix.lower(),
+                "mime": "inode/symlink", "status": "denied",
+                "error": "symlink_not_followed", "blocks": [], "full_text": "",
+                "pages": None, "metadata": {}, "warnings": ["symlink_not_followed"],
+                "ocr": False, "ocr_engine": None, "truncated": False, "chars": 0,
+            }
             continue
         output[item["abs_path"]] = extract_document(item["abs_path"], shared)
     return output

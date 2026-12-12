@@ -280,6 +280,7 @@ python3 scripts/run_case.py run \
 ```bash
 python3 -m unittest discover -s tests -v
 python3 validation/run_synthetic.py
+python3 validation/simulated_eval.py
 python3 scripts/run_case.py audit --case /input/case.json --out /app/output --work /app/work
 ```
 

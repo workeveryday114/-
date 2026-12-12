@@ -280,6 +280,100 @@ class KbqaTests(unittest.TestCase):
         self.assertIsInstance(result["duplicates"], list)
         self.assertEqual(result["contract_extras"]["unknown_fields"], [])
 
+    def test_result_is_deterministic_and_relative(self):
+        out_a = self.tmp / "det-a"
+        work_a = self.tmp / "det-wa"
+        out_b = self.tmp / "det-b"
+        work_b = self.tmp / "det-wb"
+        for out, work in ((out_a, work_a), (out_b, work_b)):
+            completed = run_case(self.case, out, work)
+            self.assertEqual(completed.returncode, 0, completed.stderr)
+        raw_a = (out_a / "result.json").read_bytes()
+        raw_b = (out_b / "result.json").read_bytes()
+        self.assertEqual(raw_a, raw_b)
+        text = raw_a.decode("utf-8")
+        self.assertNotIn("/home/", text)
+        self.assertNotIn("/tmp/", text)
+
+    def test_symlink_is_not_followed(self):
+        root = self.tmp / "symlink"
+        (root / "library").mkdir(parents=True)
+        outside = root / "outside.txt"
+        outside.write_text("OUTSIDE_SECRET_SHOULD_NOT_BE_READ\n", encoding="utf-8")
+        os.symlink(outside, root / "library" / "link.md")
+        (root / "case.json").write_text(json.dumps({
+            "case_id": "TEST-SYMLINK", "library_root": "library",
+            "questions": [{"id": "q1", "question": "What is in link.md?"}],
+            "output_contract": {"answers": "array", "citations": "array",
+                                "index": "array", "status": "enum"},
+        }), encoding="utf-8")
+        out = self.tmp / "symlink-out"
+        work = self.tmp / "symlink-work"
+        completed = run_case(root / "case.json", out, work)
+        self.assertIn(completed.returncode, (0, 1), completed.stderr)
+        text = (out / "result.json").read_text(encoding="utf-8")
+        self.assertNotIn("OUTSIDE_SECRET_SHOULD_NOT_BE_READ", text)
+        result = json.loads(text)
+        self.assertEqual(result["status"], "insufficient_input")
+        self.assertTrue(any("link" in str(item.get("reason", "")).lower()
+                            or "symlink" in str(item.get("file", "")).lower()
+                            for item in result.get("skipped", [])))
+        entry = next((item for item in result.get("index", []) if "link.md" in item.get("file", "")), None)
+        self.assertIsNotNone(entry)
+        self.assertIsNone(entry.get("sha256"))
+
+    def test_no_documents_status(self):
+        root = self.tmp / "nodocs"
+        (root / "library").mkdir(parents=True)
+        (root / "case.json").write_text(json.dumps({
+            "case_id": "TEST-NODOCS", "library_root": "library",
+            "questions": [{"id": "q1", "question": "What is X?"}],
+        }), encoding="utf-8")
+        out = self.tmp / "nodocs-out"
+        work = self.tmp / "nodocs-work"
+        completed = run_case(root / "case.json", out, work)
+        self.assertEqual(completed.returncode, 1, completed.stderr)
+        result = json.loads((out / "result.json").read_text(encoding="utf-8"))
+        self.assertEqual(result["status"], "insufficient_input")
+
+    def test_file_type_and_directory_answers(self):
+        root = self.tmp / "library-meta"
+        (root / "library" / "sub").mkdir(parents=True)
+        (root / "library" / "a.md").write_text("# A\n\nvalue one\n", encoding="utf-8")
+        (root / "library" / "sub" / "b.csv").write_text("x,y\n1,2\n", encoding="utf-8")
+        (root / "case.json").write_text(json.dumps({
+            "case_id": "TEST-LIBMETA", "library_root": "library",
+            "questions": [
+                {"id": "q1", "question": "Which file types are in the library?"},
+                {"id": "q2", "question": "What is the directory depth of the library?"},
+            ],
+            "output_contract": {"answers": "array", "citations": "array",
+                                "status": "enum"},
+        }), encoding="utf-8")
+        out = self.tmp / "libmeta-out"
+        work = self.tmp / "libmeta-work"
+        completed = run_case(root / "case.json", out, work)
+        self.assertEqual(completed.returncode, 0, completed.stderr)
+        result = json.loads((out / "result.json").read_text(encoding="utf-8"))
+        answers = {item["question_id"]: item for item in result["answers"]}
+        self.assertIn(".md", answers["q1"]["answer"])
+        self.assertIn(".csv", answers["q1"]["answer"])
+        self.assertNotEqual(answers["q2"]["uncertainty"]["level"], "insufficient")
+        self.assertTrue(any(char.isdigit() for char in answers["q2"]["answer"]))
+
+    def test_invalid_case_writes_failed(self):
+        root = self.tmp / "invalid"
+        root.mkdir()
+        case = root / "case.json"
+        case.write_text("{not valid", encoding="utf-8")
+        out = self.tmp / "invalid-out"
+        work = self.tmp / "invalid-work"
+        completed = run_case(case, out, work)
+        self.assertEqual(completed.returncode, 1)
+        result = json.loads((out / "result.json").read_text(encoding="utf-8"))
+        self.assertEqual(result["status"], "failed")
+        self.assertTrue(result.get("error"))
+
     def test_contract_field_list(self):
         case_data = json.loads(self.case.read_text(encoding="utf-8"))
         case_data["case_id"] = "TEST-CONTRACT-LIST"

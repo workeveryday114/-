@@ -125,7 +125,7 @@ python3 scripts/run_case.py finalize --case /input/case.json
 python3 -m unittest discover -s tests -v
 ```
 
-当前 23 项测试全部通过，覆盖：
+当前 28 项测试全部通过，覆盖：
 
 - 内容哈希去重（不同文件名、同内容）；
 - 版本链、当前版本、版本差异（显式说明与文件名标记）；
@@ -136,10 +136,35 @@ python3 -m unittest discover -s tests -v
 - 权限受限的五档不确定性；
 - 契约字段投影、`prepare/finalize`、审计无 blocking。
 
+### 对抗评测（本地模拟平台契约）
+
+除了单元测试，还写了一套 **10 个合成案例 / 552 项检查** 的本地评测器
+`validation/simulated_eval.py`，模拟平台常见的 9 键契约检查：契约键、状态枚举、
+引用逐字回查、line/char 定位、版本组、重复哈希、六维、绝对路径、确定性、密钥与
+异常输入。
+
+实测结果：**552 项检查 0 失败**。这轮测试发现并修复了以下真实问题：
+
+1. `result.json` 里的时间戳/耗时/cwd 导致同输入两次运行**不是字节一致**；
+2. `library.root`、不可读文件错误信息、symlink target 里带**绝对路径**；
+3. 符号链接被跟随，可能读到库外文件；
+4. `60 participants` 这类“数字在前”的样本量没有被元数据抽取；
+5. `permission_limited` 答案没有写 `missing` 原因；
+6. 文件类型/目录层级问题没有专用 handler，被当成普通检索弃权；
+7. schema 形态的 `output_contract` 被误当成字段名；
+8. 文件名/哈希/旁表证据直接进 `citations`，quote 不是原文片段；
+9. 路径式问题（`ddddddd/doc.md`）被 basename 误匹配到所有同名文件；
+10. 无文档/无问题/非法 case 的状态与契约字段不一致。
+
+修复后，参考 5 文档 demo 和 9+ 文档 messy case 都能输出
+`answers / citations / supporting_passages / evidence_gaps / conflicts / index /
+versions / duplicates / status`，且 `status`、`conflicts`、`evidence_gaps` 自洽。
+
 ### 可复核入口
 
 ```bash
 python3 validation/run_synthetic.py
+python3 validation/simulated_eval.py
 python3 -m unittest discover -s tests -v
 python3 scripts/run_case.py audit --case /input/case.json --out /app/output --work /app/work
 ```
@@ -154,7 +179,7 @@ python3 scripts/run_case.py audit --case /input/case.json --out /app/output --wo
 | `scripts/` | 实际运行的 Python 脚本（无网络、无模型调用） |
 | `templates/` | 元数据字段字典、答案草稿模板 |
 | `examples/` | 合成案例、README、示例输出说明（明确标为示例） |
-| `tests/` | 23 项离线回归测试 |
+| `tests/` | 28 项离线回归测试 |
 | `validation/` | 合成对照脚本与实测报告 |
 | `README.md` | 安装、调用、字段、故障排查、维护 |
 | `DESIGN.md` | 架构、数据模型、算法与取舍 |
