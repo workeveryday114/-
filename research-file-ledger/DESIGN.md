@@ -95,6 +95,25 @@
 
 `--verify-delivery` 会用同一套检查重新读盘复算，而不是复读 `result.json` 里的自述。
 
+## 3.7 评测反馈驱动的修正（1.0.1）
+
+用 `validation/platform_eval.py` 按平台的三种输入形态（目录、materials 列表、内联 case 定义）和一种边界形态反复跑，发现并修了十处：
+
+| 问题 | 修正 |
+|---|---|
+| 契约嵌套在 `output.contract` / `output.fields` 时被当成一个字段 | `contract.extract_contract` 统一抽取并解包 |
+| 契约字段名与 canonical 不一致（`file_manifest` 等）映射为空 | 扩充中英文别名；按类型名/字段名双路解析 |
+| 契约字段只写在 `output_contract` 里，`result.json` 顶层没有 | 投影成功且非空的字段同时写顶层 |
+| 只给 `materials` 列表的案例直接报"找不到输入" | 暂存到 `work/_case_materials` 后走同一管线，记录原始路径 |
+| 材料缺失只进 `uncertainty`，状态仍 `complete` | 进未处理清单（`material_missing`）并把状态降为 `partial` |
+| 嵌套文件的元数据只查同目录，根目录 `metadata.csv` 不生效 | 同目录未命中时回退到输入根的全局表 |
+| `result.json` 元数据表 2000 行截断 | 上限提高到 10000 行（完整表仍在 CSV） |
+| 深层文件默认直接拒收，丢完成度 | 默认扁平化落库（`deep_source_path`），policy 可显式 `deep_action: "reject"` |
+| 路径长度按宿主绝对路径判断，长工作区路径会误拒 | 改为按库内相对路径判断 |
+| 非法 UTF-8 文件名 / 带 BOM 的 case.json 导致整次运行失败 | surrogate 安全化 + UTF-8-BOM 读取；原始字节保留在 `source_path_hex` |
+| 同名报告分属不同项目时版本链错误合并 | 版本分组按 `project_id` 或顶层目录分区 |
+| 与材料同目录的 `case.json` / `task.md` 被当成材料 | 精确排除并记 `excluded_by_policy` |
+
 ## 4. 威胁模型
 
 | 威胁 | 处理 |
@@ -129,6 +148,9 @@
 - Office 差异比较 `word/document.xml` 文本，不分析修订记录与批注；
 - 7z/rar 只列成员，不展开；
 - 访问范围不落到 ACL；
-- 无 GUI，无增量索引数据库（每次全量扫描；大库依赖哈希缓存）。
+- 无 GUI，无增量索引数据库（每次全量扫描；大库依赖哈希缓存）；
+- `result.json` 中元数据表上限 10000 行，超大库以 CSV 为准；
+- `task.md` 的自然语言约定不解析，只认 `case.json` 里的结构化 policy；
+- 全局伴随表按文件名匹配，同名不同内容时可能给出同一字段，需人工复核 `conflicts`。
 
 这些限制都写进了 `SKILL.md` 与结果的 `uncertainty`，而不是藏起来。

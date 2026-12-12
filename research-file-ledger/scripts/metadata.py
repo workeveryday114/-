@@ -422,6 +422,15 @@ class CompanionIndex:
                         continue
                     path = os.path.join(folder, name)
                     found.append((spec, path))
+        if not found and directory != self.input_root:
+            # fall back to a library-wide sidecar table (one metadata.csv at the
+            # input root is the most common real-world layout)
+            for spec in self.specs:
+                for name in self._list_dir(self.input_root):
+                    if not any(self._glob_match(name, pattern)
+                               for pattern in as_list(spec.get("glob"))):
+                        continue
+                    found.append((spec, os.path.join(self.input_root, name)))
         return found
 
     def _list_dir(self, folder):

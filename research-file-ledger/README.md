@@ -6,7 +6,7 @@
 - 入口脚本：`scripts/run_case.py`
 - 平台安装位置：`/skills/weekly-skill/`（`$SKILL` 指该目录）
 - 默认输入：`/input/case.json`；默认输出：`/app/output/`；默认工作区：`/app/work/`
-- 版本：1.0.0；依赖：Python 3.9+；不写任何密钥
+- 版本：1.0.1；依赖：Python 3.9+；不写任何密钥
 
 ---
 
@@ -73,9 +73,10 @@ research-file-ledger/
 │   ├── overrides.json          # 人工补录示例
 │   ├── expected/               # 示例产物（全部标 SAMPLE）
 │   └── README.md
-├── tests/test_pipeline.py      # 26 个单元/端到端测试
+├── tests/test_pipeline.py      # 34 个单元/端到端测试
 └── validation/
     ├── simulate_cases.py       # 12 个对抗场景 + 不变量断言
+    ├── platform_eval.py        # 仿平台评测：4 种案例形态 + 基线 + 分维度打分
     ├── baseline_naive.py       # 脚本化「无 Skill」基线
     └── compare.py              # 同条件前后对照表
 ```
@@ -105,7 +106,9 @@ research-file-ledger/
 | `input_root` | `source_root` / `input_dir` / `files_root` / `dataset_root` / `data_root` | 相对路径按 case 文件所在目录解析 |
 | `policy` | — | 内联 policy（优先级最高） |
 | `policy_path` | `policy_file` / `rules_path` | 相对路径按 case 文件所在目录解析 |
-| `output_contract` | `output` / `expected_output` | 字段名 → 类型或映射；只做重命名/取值，不编造 |
+| `output_contract` | `output.contract` / `output.fields` / `submission.contract` / `contract` | 字段名 → 类型或映射；也接受字段名列表与 schema；支持中文字段名；只做重命名/取值，不编造 |
+| `materials` | `files` / `documents` | 材料列表（字符串或 `{path, name}`）。没有 `input_root` 时先暂存到工作区再扫描；缺失条目进未处理清单 |
+| `policy` 片段 | `constraints` / `rules` / `spec` / `conventions` | 这些对象里的 `directory`、`field_dictionary`、`size_limits` 等会映射到 policy |
 
 `output_contract` 支持两种写法：
 
@@ -257,7 +260,9 @@ library/images/pdf/其实是PNG的.pdf          # 扩展名与文件头不一致
 
 ### `migration-table.csv`
 
-`source_relpath, source_sha256, source_bytes, target_relpath, target_sha256, target_bytes, action, staging_verified, final_verified, collision_applied, category, retention_years, expires_on, access_scope, origin`
+`source_relpath, source_path_hex, source_sha256, source_bytes, target_relpath, target_sha256, target_bytes, action, staging_verified, final_verified, collision_applied, category, retention_years, expires_on, access_scope, origin`
+
+`source_path_hex` 只在源文件名不是合法 UTF-8 时填写，保存原始字节串。
 
 `action` 取 `copied` / `already_present` / `moved`；`origin` 为 `original` 或 `archive:<压缩包>!/<成员>`。
 
@@ -294,7 +299,7 @@ library/images/pdf/其实是PNG的.pdf          # 扩展名与文件头不一致
 | `evidence` | 每条结论对应哪个产物、哪一列、是否已验证 |
 | `uncertainty` | 缺证、冲突、默认约定、契约缺口、压缩包拒绝等 |
 | `audit` / `self_check` | 8 项自检 |
-| `output_contract` / `contract_gaps` | 契约映射及缺口 |
+| `output_contract` / `contract_gaps` | 契约映射及缺口；映射成功且非空的字段同时写到 `result.json` 顶层 |
 
 ### `audit.json` 的 8 项自检
 
@@ -329,6 +334,15 @@ CSV 以 UTF-8-BOM 写出（Excel 可直接打开）；排序按 Unicode 码位�
 **Q：压缩包里的 `../evil.txt` 去哪了？**
 被拒绝展开，记入 `unprocessed.csv` 的 `archive_member_rejected`；其余合法成员正常展开并落库，原始压缩包按内容哈希保留。
 
+**Q：平台只给 `materials` 列表、不给目录？**
+会先把列表里的文件暂存到 `work/_case_materials` 再走同一条管线；`inputs.root` 指向暂存目录，`inputs.materials` 保留原始路径。缺失的条目进 `unprocessed.csv`（`material_missing`），状态降为 `partial`。
+
+**Q：文件名不是合法 UTF-8（乱码字节）会崩吗？**
+不会。会安全替换后落库，原始字节写进 `source_path_hex` / `path_bytes_hex`，并记 `name_encoding_invalid`。
+
+**Q：`case.json` 有 BOM 怎么处理？**
+按 UTF-8-BOM 读取；`policy_path` 文件同样兼容。
+
 **Q：能不能直接改库里文件的权限/ACL？**
 权限位会按 policy 设置（默认 `0444`）；ACL 不修改，`access_scope` 只是清单标签。
 
@@ -337,8 +351,9 @@ CSV 以 UTF-8-BOM 写出（Excel 可直接打开）；排序按 Unicode 码位�
 ## 8. 测试与验证
 
 ```bash
-python3 -m unittest discover -s tests -v        # 26 个测试
+python3 -m unittest discover -s tests -v        # 34 个测试
 python3 validation/simulate_cases.py            # 12 个对抗场景
+python3 validation/platform_eval.py             # 仿平台评测（4 种案例形态 + 基线 + 评分）
 python3 validation/compare.py                   # 基线与本 Skill 的同条件对照
 python3 validation/baseline_naive.py --json     # 单独跑脚本化基线
 ```

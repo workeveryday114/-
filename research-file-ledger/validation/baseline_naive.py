@@ -179,7 +179,7 @@ def main():
     parser = argparse.ArgumentParser(description="无 Skill 的脚本化基线（对照用）")
     parser.add_argument("--inbox", default=os.path.join(HERE, "..", "examples",
                                                         "demo-case", "inbox"))
-    parser.add_argument("--out", default=os.path.join(HERE, "..", ".runs", "naive"))
+    parser.add_argument("--out", default=os.path.join(HERE, "..", "..", ".runs", "naive"))
     parser.add_argument("--json", action="store_true")
     args = parser.parse_args()
     inbox = os.path.abspath(args.inbox)

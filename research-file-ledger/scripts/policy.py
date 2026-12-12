@@ -61,6 +61,7 @@ DEFAULT_POLICY = {
     "limits": {
         "max_file_bytes": 5 * 1024 ** 3,
         "max_depth": 16,
+        "deep_action": "ingest",
         "max_scan_depth": 48,
         "max_path_bytes": 240,
         "hash_oversize_max_bytes": 8 * 1024 ** 3,
@@ -267,19 +268,95 @@ def deep_merge(base, override):
     return merged
 
 
+FRAGMENT_ALIASES = {
+    "directory": "library", "layout": "library", "organization": "library",
+    "directories": "library", "tree": "library",
+    "naming_rules": "naming", "file_naming": "naming",
+    "field_dictionary": "metadata", "metadata_schema": "metadata",
+    "metadata_rules": "metadata", "fields": "metadata",
+    "retention_policy": "retention", "keep_years": "retention",
+    "access_control": "access", "acl": "access",
+    "size_limits": "limits", "scan_rules": "scan",
+}
+
+
+def normalise_fragment(value):
+    """Map commonly used key names onto the policy schema (shallow)."""
+    if not isinstance(value, dict):
+        return value
+    out = {}
+    for key, item in value.items():
+        target = FRAGMENT_ALIASES.get(str(key).lower(), key)
+        if target == "metadata" and isinstance(item, dict) and "fields" in item:
+            out.setdefault("metadata", {}).update(item)
+        elif target == "metadata" and isinstance(item, dict) and "fields" not in item:
+            out.setdefault("metadata", {}).setdefault("fields", {}).update(item)
+        else:
+            out[target] = item
+    return out
+
+
+def _policy_fragments(case):
+    """Collect policy-like objects from the many shapes case.json may take."""
+    fragments = []
+    for key in ("policy", "rules", "conventions", "spec", "constraints",
+                "directory_spec", "organization_spec", "library_rules"):
+        value = case.get(key)
+        if isinstance(value, dict) and value:
+            fragments.append(("case.%s" % key, value))
+    for parent in ("input", "case", "task", "submission"):
+        block = case.get(parent)
+        if not isinstance(block, dict):
+            continue
+        for key in ("policy", "rules", "conventions", "constraints", "spec"):
+            value = block.get(key)
+            if isinstance(value, dict) and value:
+                fragments.append(("case.%s.%s" % (parent, key), value))
+    return fragments
+
+
+def _load_policy_file(path, case_dir, info):
+    candidate = Path(path)
+    if not candidate.is_absolute() and case_dir:
+        candidate = Path(case_dir) / candidate
+    if not candidate.is_file():
+        return None
+    try:
+        loaded = json_read(candidate)
+    except (OSError, json.JSONDecodeError) as exc:
+        info["issues"].append({"level": "error", "key": "policy",
+                               "message": "policy 读取失败：%s (%s)" % (candidate, exc)})
+        return None
+    if not isinstance(loaded, dict):
+        info["issues"].append({"level": "error", "key": "policy",
+                               "message": "policy 文件不是 JSON 对象：%s" % candidate})
+        return None
+    info["source"] = "case.policy_path"
+    info["path"] = str(candidate)
+    return normalise_fragment(loaded)
+
+
 def load_policy(case=None, case_dir=None):
     """Resolve the policy for a case.
 
-    Precedence: inline ``policy`` > ``policy_path`` (absolute or relative to the
-    case file) > builtin ``policies/default.policy.json`` > builtin default.
-    Returns ``(policy, info)`` where info records where it came from.
+    Precedence (low to high): builtin default < case constraints/rules/spec <
+    inline ``policy`` < ``policy_path`` file.  A string-valued ``policy`` is
+    treated as a path too.  Returns ``(policy, info)``.
     """
     case = case or {}
     info = {"source": "builtin_default", "path": None, "issues": [], "warnings": []}
     policy = copy.deepcopy(DEFAULT_POLICY)
+    for source, fragment in _policy_fragments(case):
+        policy = deep_merge(policy, normalise_fragment(fragment))
+        info["source"] = source
+        info["path"] = "<case.json:%s>" % source
     inline = case.get("policy")
-    if isinstance(inline, dict) and inline:
-        policy = deep_merge(policy, inline)
+    if isinstance(inline, str) and inline.strip():
+        loaded = _load_policy_file(inline, case_dir, info)
+        if loaded:
+            policy = deep_merge(policy, loaded)
+    elif isinstance(inline, dict) and inline:
+        policy = deep_merge(policy, normalise_fragment(inline))
         info["source"] = "case.inline_policy"
         info["path"] = "<case.json:policy>"
     else:
@@ -519,4 +596,4 @@ def policy_fingerprint(policy):
     import hashlib
     payload = json.dumps(policy, ensure_ascii=False, sort_keys=True,
                          separators=(",", ":"))
-    return hashlib.sha256(payload.encode("utf-8")).hexdigest()[:16]
+    return hashlib.sha256(payload.encode("utf-8", "replace")).hexdigest()[:16]

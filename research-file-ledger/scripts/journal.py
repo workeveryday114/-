@@ -13,11 +13,14 @@ import json
 import os
 from pathlib import Path
 
-from lib_core import utc_now
+from lib_core import json_dumps, utc_now
 
 SUGGESTIONS = {
     "oversize": "确认是否可拆分/压缩或调整 limits.max_file_bytes；在配额允许前保留原位，勿直接入库",
     "too_deep": "确认该深层目录是否必要；可先在源端扁平化到约定深度内再重跑",
+    "deep_source_path": "源路径较深，已按约定扁平化落库；如需保留原始层级请调整 library.levels 或 deep_action",
+    "source_path_long": "源路径过长，目标路径已重新生成；如落库失败请缩短文件名或层级",
+    "name_encoding_invalid": "文件名不是合法 UTF-8；已保留原始字节串（path_bytes_hex）并落库，建议在源端改名",
     "path_too_long": "缩短源路径（改名或上移目录）后重跑；保留原名到 journal 以便追溯",
     "unreadable_file": "向数据所有者申请读权限或导出可读副本；不要用占位文件替代",
     "unreadable_dir": "核实目录权限/挂载状态；权限修复后重跑即可补入，已入库部分不会重复",
@@ -39,6 +42,10 @@ SUGGESTIONS = {
     "target_verify_failed": "落库后哈希与源不一致，目标已隔离；检查存储介质后重跑",
     "target_collision": "目标同名但内容不同，已追加序号，未覆盖；确认版本关系是否正确",
     "policy_error": "目录规范配置有误，已回退默认值；请修正 policy 后重跑",
+    "material_missing": "案例声明的材料在磁盘上不存在；确认材料是否随案例提供，或改用 --input-dir",
+    "material_without_source": "材料条目既没有路径也没有内容；修正 case.json 的材料声明",
+    "material_copy_failed": "材料暂存失败；检查源文件权限与工作区磁盘空间后重跑",
+    "archive_member_rejected": "压缩包内含绝对路径/越界/链接成员，已拒绝展开；请人工检查压缩包来源",
 }
 
 
@@ -80,7 +87,7 @@ class Journal:
         }
         if extra:
             record["extra"] = {key: value for key, value in extra.items() if value is not None}
-        self._handle.write(json.dumps(record, ensure_ascii=False) + "\n")
+        self._handle.write(json_dumps(record, indent=None) + "\n")
         self._handle.flush()
         os.fsync(self._handle.fileno())
         self.entries.append(record)

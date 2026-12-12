@@ -30,11 +30,14 @@ compatibility: Python 3.9+，仅标准库，离线运行；不需要模型调用
 | 字段 | 必需 | 说明 |
 |---|---|---|
 | `case_id` | 建议 | 原样写回结果；缺失时用输入目录名 |
-| `input_root` | 是 | 待落库目录。也接受 `source_root` / `input_dir` / `files_root` / `dataset_root`；缺省时探测 `/input/files`、`/input/data`、`/input` |
-| `policy` 或 `policy_path` | 否 | 目录规范与字段字典。缺失时使用内置 `policies/default.policy.json`，并在 `uncertainty` 中明确说明"案例未提供约定" |
-| `output_contract` | 否 | 期望的输出字段表。只做映射，不编造：映射不到的值写 `null` 并列入 `contract_gaps` |
+| `input_root` | 是 | 待落库目录。也接受 `source_root` / `input_dir` / `files_root` / `dataset_root` / `input.root`；缺省时探测 `/input/files`、`/input/data`、`/input/materials`、`/input` |
+| `materials` | 否 | 以列表形式给出材料路径（平台若不给目录树时使用）。每条可为字符串或 `{path, name}`；缺失/无来源的条目会进未处理清单并把状态降为 `partial` |
+| `policy` / `policy_path` | 否 | 目录规范与字段字典。也接受 `constraints` / `rules` / `spec` / `conventions` 中的同名片段（如 `directory`、`field_dictionary`）；缺失时使用内置默认，并在 `uncertainty` 说明 |
+| `output_contract` | 否 | 期望的输出字段表。也接受 `output.contract`、`output.fields`、`submission.contract`、字符串列表或 schema 形式；支持中英文字段名。映射不到写 `null` 并列入 `contract_gaps` |
 
 `input_root` 不可用时写 `status=error` 并保留 `case_id`，不会假装跑完。
+当 `case.json` / `task.md` 与材料同目录时，这两个文件本身不会被当作材料入库（会记一条 `excluded_by_policy`）。
+`task.md` 里的自然语言约定不会被自动解析；需要生效的规则请显式写进 `case.json` 的 `policy`/`rules`。
 
 ## 输出契约
 
@@ -75,8 +78,10 @@ python3 -B /skills/weekly-skill/scripts/run_case.py
 - 不可读文件 / 不可读目录（权限、挂载）；
 - 符号链接（默认不跟随，避免越界；断链单独标注）；
 - 超过 `limits.max_file_bytes` 的超大文件（保留原位，进未处理清单）；
-- 超过 `limits.max_depth` 的深层文件（同样保留原位）；
-- 超长路径、控制字符/保留名文件名（可清理的仍入库，原名写进日志）；
+- 超过 `limits.max_depth` 的深层文件：默认**扁平化落库**并记 `deep_source_path`；只有 policy 显式 `limits.deep_action: "reject"` 才拒收并记 `too_deep`；
+- 超长源路径（`source_path_long`，目标路径重新生成并按库内相对长度复核）；
+- 控制字符/保留名文件名（可清理的仍入库，原名写进日志）；
+- 非法 UTF-8 文件名（surrogate 字节）：安全替换后落库，原始字节存 `path_bytes_hex` 并记 `name_encoding_invalid`，不会中断整次运行；
 - 扩展名与文件头不一致（按文件头归类并标注）；
 - 0 字节文件、管道/设备/套接字；
 - 按 `scan.exclude_*` 排除的 OS 垃圾（也登记，注明"按约定排除"）。
@@ -87,6 +92,7 @@ python3 -B /skills/weekly-skill/scripts/run_case.py
 
 - 目标同名且内容相同 → `already_present`，不重复复制（可反复重跑）；
 - 目标同名但内容不同 → 追加 `__cN` 后缀，**绝不覆盖**；
+- 目标路径长度按**库内相对路径**检查（不把宿主绝对路径算进去），超限记 `path_too_long`；
 - 复制先写临时文件、边写边算哈希；落位（`link`/`rename`，不覆盖）后再**重新算一次目标哈希**；
 - 两次哈希任一不一致 → 目标进隔离区、记为失败，不留在库里；
 - 权限按 `permissions.file_mode` 设置，失败计为 warning，不冒充成功。
@@ -98,7 +104,7 @@ python3 -B /skills/weekly-skill/scripts/run_case.py
 | 来源 | 允许条件 | 定位符示例 |
 |---|---|---|
 | `filename` | 必须命中 `metadata.filename_rules` 里声明的规则 | `实验数据/报告_v1.docx#filename:pattern=year-4digit` |
-| `companion` | 同目录（或声明的 scope）CSV/XLSX 伴随表，按文件名列匹配 | `论文/x.pdf#论文/元数据.xlsx:row=2,col=DOI` |
+| `companion` | 同目录（或声明的 scope）CSV/XLSX 伴随表；找不到时回退到输入根目录的全局表。支持 UTF-8-BOM/GB18030、xlsx sharedStrings，按文件名列匹配 | `论文/x.pdf#论文/元数据.xlsx:row=2,col=DOI` |
 | `embedded` | docx/pptx/xlsx 的 `docProps/core.xml`；PDF 的 `/Info` | `报告.docx#zip:docProps/core.xml#dc:creator` |
 | `manual` | `overrides.json` 显式补录，永远标记为人工 | `overrides.json#entry=0,field=project_id` |
 
@@ -142,6 +148,8 @@ python3 -B /skills/weekly-skill/scripts/run_case.py
 | 目录不可读 | 记录后继续扫描其余目录 | `unprocessed.csv`（`unreadable_dir`） |
 | 超大/过深 | 不落库，保留原位 | `unprocessed.csv` + `suggestions` |
 | 符号链接 | 默认不跟随；断链标注 | `unprocessed.csv`（`symlink`） |
+| `materials` 条目缺失/无来源 | 记入未处理清单并降级状态 | `unprocessed.csv`（`material_missing`） |
+| 非法 UTF-8 文件名 | 替换字符落库，保留原始字节 | `unprocessed.csv`（`name_encoding_invalid` + `path_bytes_hex`） |
 | 压缩包含 `../`、绝对路径、链接成员 | 拒绝展开该成员，其余成员正常展开 | `unprocessed.csv`（`archive_member_rejected`） |
 | 落位后哈希不符 | 目标移入 `_quarantine/`，记为失败 | `unprocessed.csv`（`target_verify_failed`） |
 | 中断后重跑 | `--resume` 复用缓存、跳过已核验副本 | `journal.jsonl` |
@@ -153,6 +161,8 @@ python3 -B /skills/weekly-skill/scripts/run_case.py
 - 版本识别依赖文件名版本标记或 DOI，不做标题语义聚类；没有证据就报同名冲突；
 - Office 差异比较的是 `word/document.xml` 的文本，不分析修订记录/批注；
 - 归档展开支持 zip/tar/gz；7z/rar 只登记成员清单，不展开；
+- `result.json` 内元数据表最多保留 10000 行（完整表始终在 `metadata.csv`）；约 200 个文件时 `result.json` 约 2 MB，超大库请以 CSV 为准；
+- `materials` 会先复制到工作区再扫描（源目录只读时也能跑），因此 `inputs.root` 指向暂存目录，原始路径记在 `inputs.materials`；
 - 访问范围是**记录在清单里的标签**，工具不会修改系统 ACL；权限设置失败只记 warning；
 - 单写者假设：不要对同一个 `--out` 并行跑两个实例；
 - 哈希缓存以 size+mtime+inode 为键，极端情况下（同大小同 mtime 被替换）需 `--recheck` 或删除 `work/hash-cache.json`。

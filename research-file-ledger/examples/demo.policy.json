@@ -21,6 +21,7 @@
   "limits": {
     "max_file_bytes": 1048576,
     "max_depth": 12,
+    "deep_action": "reject",
     "max_scan_depth": 40,
     "max_path_bytes": 200,
     "hash_oversize_max_bytes": 8388608,

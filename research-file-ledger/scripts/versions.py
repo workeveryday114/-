@@ -272,72 +272,101 @@ def analyse(records, ingested, metadata_by_file, policy):
     versions = []
     chained = set()
     name_collisions = []
-    for key, members in sorted(candidates.items(), key=lambda pair: str(pair[0])):
-        distinct = {item["sha256"] for item in members}
-        if len(members) < 2 or len(distinct) < 2:
-            continue
-        by_hash = {}
+
+    def partition(members):
+        """Never chain documents that belong to different projects."""
+        projects = {}
         for item in members:
-            by_hash.setdefault(item["sha256"], []).append(item)
-        representatives = [sorted(group, key=canonical_key)[0]
-                           for group in by_hash.values()]
-        tokens = [version_token(os.path.basename(item["relpath"]), policy)
-                  for item in representatives]
-        has_token = any(number is not None or text for number, text in tokens)
-        if key[0] != "doi" and not has_token:
-            continue
-        if len(representatives) < 2:
-            continue
+            value = ((metadata_by_file.get(item["relpath"]) or {})
+                     .get("project_id") or {}).get("value")
+            projects[item["relpath"]] = str(value) if value else None
+        known = {value for value in projects.values() if value}
+        if len(known) > 1:
+            buckets = {}
+            for item in members:
+                buckets.setdefault(projects[item["relpath"]] or "__unknown__", []).append(item)
+            return list(buckets.values())
+        tops = {item["relpath"].split("/")[0] if "/" in item["relpath"] else ""
+                for item in members}
+        if not known and len(tops) > 1:
+            buckets = {}
+            for item in members:
+                buckets.setdefault(item["relpath"].split("/")[0]
+                                   if "/" in item["relpath"] else "", []).append(item)
+            return list(buckets.values())
+        return [members]
 
-        def order(item):
-            token = version_token(os.path.basename(item["relpath"]), policy)[0]
-            return (token if token is not None else 0,
-                    item.get("mtime") or 0, item["sha256"], item["relpath"])
-
-        ordered = sorted(representatives, key=order)
-        relations = []
-        for earlier, later in zip(ordered, ordered[1:]):
-            if earlier["sha256"] == later["sha256"]:
+    for key, all_members in sorted(candidates.items(), key=lambda pair: str(pair[0])):
+        for members in partition(all_members):
+            distinct = {item["sha256"] for item in members}
+            if len(members) < 2 or len(distinct) < 2:
                 continue
-            relations.append({
-                "superseded": earlier["relpath"],
-                "superseded_target": target_by_source.get(earlier["relpath"]),
-                "superseded_by": later["relpath"],
-                "superseded_by_target": target_by_source.get(later["relpath"]),
-                "sha_before": earlier["sha256"],
-                "sha_after": later["sha256"],
-                "diff": diff_pair(earlier["abspath"], later["abspath"],
-                                  later.get("ext"), policy),
+            by_hash = {}
+            for item in members:
+                by_hash.setdefault(item["sha256"], []).append(item)
+            representatives = [sorted(group, key=canonical_key)[0]
+                               for group in by_hash.values()]
+            tokens = [version_token(os.path.basename(item["relpath"]), policy)
+                      for item in representatives]
+            has_token = any(number is not None or text for number, text in tokens)
+            if key[0] != "doi" and not has_token:
+                continue
+            if len(representatives) < 2:
+                continue
+
+            def order(item):
+                token = version_token(os.path.basename(item["relpath"]), policy)[0]
+                return (token if token is not None else 0,
+                        item.get("mtime") or 0, item["sha256"], item["relpath"])
+
+            ordered = sorted(representatives, key=order)
+            relations = []
+            for earlier, later in zip(ordered, ordered[1:]):
+                if earlier["sha256"] == later["sha256"]:
+                    continue
+                relations.append({
+                    "superseded": earlier["relpath"],
+                    "superseded_target": target_by_source.get(earlier["relpath"]),
+                    "superseded_by": later["relpath"],
+                    "superseded_by_target": target_by_source.get(later["relpath"]),
+                    "sha_before": earlier["sha256"],
+                    "sha_after": later["sha256"],
+                    "diff": diff_pair(earlier["abspath"], later["abspath"],
+                                      later.get("ext"), policy),
+                })
+            if not relations:
+                continue
+            token_numbers = [version_token(os.path.basename(item["relpath"]), policy)[0]
+                             for item in ordered]
+            basis_kind = "metadata_identity" if key[0] == "doi" else "filename_version_token"
+            confidence = 0.9 if key[0] == "doi" else 0.65
+            versions.append({
+                "id": "V%04d" % (len(versions) + 1),
+                "identity": {
+                    "kind": basis_kind,
+                    "key": "doi:%s" % key[1] if key[0] == "doi" else "stem:%s" % key[1],
+                    "value": key[1],
+                    "version_tokens": token_numbers,
+                    "partition": "project" if len({
+                        ((metadata_by_file.get(item["relpath"]) or {})
+                         .get("project_id") or {}).get("value") for item in ordered
+                        if ((metadata_by_file.get(item["relpath"]) or {})
+                            .get("project_id") or {}).get("value")}) > 0 else "directory",
+                },
+                "members": [{
+                    "relpath": item["relpath"],
+                    "target_relpath": target_by_source.get(item["relpath"]),
+                    "sha256": item["sha256"],
+                    "bytes": item.get("bytes"),
+                    "mtime_iso": item.get("mtime_iso"),
+                    "version_token": version_token(os.path.basename(item["relpath"]), policy)[0],
+                } for item in ordered],
+                "relations": relations,
+                "confidence": confidence,
+                "note": "按内容哈希与%s重建版本链；同哈希成员不重复进入链"
+                        % (" DOI 标识" if key[0] == "doi" else "文件名版本标记（已在 policy 声明）"),
             })
-        if not relations:
-            continue
-        token_numbers = [version_token(os.path.basename(item["relpath"]), policy)[0]
-                         for item in ordered]
-        basis_kind = "metadata_identity" if key[0] == "doi" else "filename_version_token"
-        confidence = 0.9 if key[0] == "doi" else 0.65
-        versions.append({
-            "id": "V%04d" % (len(versions) + 1),
-            "identity": {
-                "kind": basis_kind,
-                "key": "doi:%s" % key[1] if key[0] == "doi"
-                else "stem:%s" % key[1],
-                "value": key[1] if key[0] == "doi" else key[1],
-                "version_tokens": token_numbers,
-            },
-            "members": [{
-                "relpath": item["relpath"],
-                "target_relpath": target_by_source.get(item["relpath"]),
-                "sha256": item["sha256"],
-                "bytes": item.get("bytes"),
-                "mtime_iso": item.get("mtime_iso"),
-                "version_token": version_token(os.path.basename(item["relpath"]), policy)[0],
-            } for item in ordered],
-            "relations": relations,
-            "confidence": confidence,
-            "note": "按内容哈希与%s重建版本链；同哈希成员不重复进入链"
-                    % (" DOI 标识" if key[0] == "doi" else "文件名版本标记（已在 policy 声明）"),
-        })
-        chained.update(item["relpath"] for item in ordered)
+            chained.update(item["relpath"] for item in ordered)
 
     # -- name collisions without version evidence -------------------------
     by_name = {}

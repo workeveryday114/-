@@ -26,7 +26,8 @@ BLOCKING_UNPROCESSED = {
 INFORMATIONAL_UNPROCESSED = {
     "ext_mismatch", "name_sanitized", "name_control_chars", "name_too_long",
     "zero_byte", "size_changed_during_scan", "excluded_by_policy",
-    "archive_member_rejected",
+    "archive_member_rejected", "deep_source_path", "source_path_long",
+    "name_encoding_invalid",
 }
 
 

@@ -55,7 +55,7 @@
       "title": "同一输入可复跑出同一棵目录树（运行指纹一致）",
       "ok": true,
       "fingerprint": "b8bbb16cb93accc37fa914e7d395d9133637e1b79b1bc25f76c68489843bceb9",
-      "policy_fingerprint": "d1128d4f4bc641bf",
+      "policy_fingerprint": "61725daad98b9b06",
       "method": "sha256 over sorted (target_relpath, target_sha256)",
       "expected": null,
       "violations": [],

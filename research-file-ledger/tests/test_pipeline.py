@@ -164,7 +164,12 @@ class TestInventory(unittest.TestCase):
             self.assertIn("oversize", records["big.bin"]["anomalies"])
             self.assertFalse(records["big.bin"]["accepted"])
             deep_rel = [rel for rel in records if rel.endswith("note.txt")][0]
-            self.assertIn("too_deep", records[deep_rel]["anomalies"])
+            self.assertIn("deep_source_path", records[deep_rel]["anomalies"])
+            self.assertTrue(records[deep_rel]["accepted"])
+            rejected = scan(folder, limits={"max_depth": 8, "deep_action": "reject"})
+            rejected_records = {record["relpath"]: record for record in rejected["records"]}
+            self.assertIn("too_deep", rejected_records[deep_rel]["anomalies"])
+            self.assertFalse(rejected_records[deep_rel]["accepted"])
 
     def test_hash_cache_reused_on_resume(self):
         with tempfile.TemporaryDirectory() as folder:
@@ -442,6 +447,126 @@ class TestAudit(unittest.TestCase):
         rows[0]["locator"] = "a#filename:pattern=year-4digit"
         self.assertTrue(audit_module.check_metadata_provenance(
             rows, policy_module.DEFAULT_POLICY)["ok"])
+
+
+class TestPlatformShapes(unittest.TestCase):
+    """Shapes the official cases may take, learned from the platform contract."""
+
+    def test_contract_extraction_and_chinese_aliases(self):
+        import contract
+        nested = {"output": {"fields": {"文件清单": "array", "状态": "string"}}}
+        extracted = contract.extract_contract(nested)
+        self.assertEqual(set(extracted), {"文件清单", "状态"})
+        projection, gaps = contract.project(
+            {"case_id": "x", "status": "partial", "migration_table": [{"a": 1}],
+             "directory_tree": "library/"},
+            {"文件清单": "array", "状态": "string", "目录树": "string"})
+        self.assertEqual(projection["文件清单"], [{"a": 1}])
+        self.assertEqual(projection["状态"], "partial")
+        self.assertEqual(projection["目录树"], "library/")
+        self.assertEqual(gaps, [])
+        listed = contract.extract_contract({"output_contract": ["case_id", "status"]})
+        self.assertEqual(set(listed), {"case_id", "status"})
+
+    def test_policy_fragments_are_merged(self):
+        policy, info = policy_module.load_policy({
+            "constraints": {"directory": {"levels": ["ext_class"]},
+                            "size_limits": {"max_file_bytes": 1234}},
+            "rules": {"naming": {"pattern": "{hash8}{ext}"}},
+        })
+        self.assertEqual(policy["library"]["levels"], ["ext_class"])
+        self.assertEqual(policy["limits"]["max_file_bytes"], 1234)
+        self.assertEqual(policy["naming"]["pattern"], "{hash8}{ext}")
+        self.assertNotEqual(info["source"], "builtin_default")
+
+    def test_global_sidecar_applies_to_nested_file(self):
+        with tempfile.TemporaryDirectory() as root:
+            write(os.path.join(root, "deep", "P1_2023_x.csv"), "a\n1\n")
+            write(os.path.join(root, "metadata.csv"),
+                  "文件名,项目编号,年份\nP1_2023_x.csv,P1,2022\n")
+            records, _ = self._records(root, "deep/P1_2023_x.csv")
+            bundle = metadata_module.extract(records, policy(), root)
+            fields = bundle["by_file"]["deep/P1_2023_x.csv"]
+            self.assertEqual(fields["project_id"]["value"], "P1")
+            self.assertEqual(fields["year"]["value"], 2022)
+            self.assertIn("metadata.csv:row=2", fields["year"]["locator"])
+
+    def test_gbk_sidecar_and_xlsx_shared_strings(self):
+        with tempfile.TemporaryDirectory() as root:
+            write(os.path.join(root, "数据.csv"), "a\n1\n")
+            write(os.path.join(root, "gbk_元数据.csv"),
+                  "文件名,项目编号\n数据.csv,P9001\n".encode("gb18030"))
+            records, _ = self._records(root, "数据.csv")
+            bundle = metadata_module.extract(records, policy(), root)
+            self.assertEqual(bundle["by_file"]["数据.csv"]["project_id"]["value"], "P9001")
+
+    def test_case_definition_files_are_not_ingested(self):
+        with tempfile.TemporaryDirectory() as root:
+            inbox = os.path.join(root, "inbox")
+            write(os.path.join(inbox, "a.csv"), "a\n1\n")
+            write(os.path.join(inbox, "case.json"),
+                  json.dumps({"case_id": "inline", "input_root": "."}))
+            write(os.path.join(inbox, "task.md"), "# task\n")
+            case_path = os.path.join(inbox, "case.json")
+            out = os.path.join(root, "out")
+            work = os.path.join(root, "work")
+            code = quiet_main(["--case", case_path, "--out", out, "--work", work])
+            self.assertEqual(code, 0)
+            result = json.load(open(os.path.join(out, "result.json"), encoding="utf-8"))
+            sources = {row["source_relpath"] for row in result["migration_table"]}
+            self.assertEqual(sources, {"a.csv"})
+            kinds = {row["kind"] for row in result["unprocessed"]}
+            self.assertIn("excluded_by_policy", kinds)
+
+    def test_missing_material_is_unprocessed_and_partial(self):
+        with tempfile.TemporaryDirectory() as root:
+            write(os.path.join(root, "materials", "ok.csv"), "a\n1\n")
+            case = {"case_id": "mat", "materials": [
+                {"path": "materials/ok.csv"}, {"path": "materials/gone.csv"}]}
+            case_path = os.path.join(root, "case.json")
+            write(case_path, json.dumps(case, ensure_ascii=False))
+            out = os.path.join(root, "out")
+            work = os.path.join(root, "work")
+            code = quiet_main(["--case", case_path, "--out", out, "--work", work])
+            self.assertEqual(code, 0)
+            result = json.load(open(os.path.join(out, "result.json"), encoding="utf-8"))
+            self.assertEqual(result["status"], "partial")
+            kinds = {row["kind"] for row in result["unprocessed"]}
+            self.assertIn("material_missing", kinds)
+            self.assertTrue(result["inputs"]["materials_staged"])
+
+    def test_version_chain_partitions_by_project_directory(self):
+        with tempfile.TemporaryDirectory() as root:
+            for project in ("projA", "projB"):
+                write(os.path.join(root, project, "报告_v1.txt"), project + "1")
+                write(os.path.join(root, project, "报告_v2.txt"), project + "2")
+            result = scan(root)
+            accepted = [record for record in result["records"]
+                        if record["kind"] == "file" and record["accepted"]]
+            bundle = versions_module.analyse(accepted, [], {}, policy())
+            self.assertEqual(len(bundle["versions"]), 2)
+            for chain in bundle["versions"]:
+                projects = {member["relpath"].split("/")[0] for member in chain["members"]}
+                self.assertEqual(len(projects), 1)
+
+    def test_target_path_limit_is_library_relative(self):
+        with tempfile.TemporaryDirectory() as root:
+            deep_root = os.path.join(root, "x" * 40, "y" * 40, "z" * 40)
+            write(os.path.join(root, "inbox", "a.csv"), "a\n1\n")
+            result = scan(os.path.join(root, "inbox"))
+            journal = journal_module.Journal(os.path.join(root, "j.jsonl"), "t")
+            plans = ingest_module.plan(result["records"], policy(), {}, deep_root)
+            execution = ingest_module.execute(plans, policy(), journal, deep_root)
+            journal.close()
+            self.assertEqual(execution["counts"]["copied"], 1)
+            self.assertEqual(execution["failures"], [])
+
+    @staticmethod
+    def _records(root, *relpaths):
+        result = inventory_module.scan(root, policy())
+        wanted = set(relpaths)
+        return [record for record in result["records"]
+                if record["relpath"] in wanted], result
 
 
 class TestEndToEnd(unittest.TestCase):

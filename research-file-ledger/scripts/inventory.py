@@ -26,6 +26,7 @@ from lib_core import (
     fingerprint,
     iso_from_epoch,
     mode_string,
+    safe_hex,
     sanitize_relative,
     sha256_file,
     utf8_len,
@@ -80,7 +81,8 @@ def _matches_any(name, patterns):
     return None
 
 
-def scan(root, policy, hash_cache=None, progress=None, skip_hashes=False):
+def scan(root, policy, hash_cache=None, progress=None, skip_hashes=False,
+         exclude_abs=None):
     """Scan ``root`` and return inventory records plus aggregate statistics.
 
     ``hash_cache`` maps relpath -> {fingerprint, sha256, bytes}; entries are
@@ -121,6 +123,8 @@ def scan(root, policy, hash_cache=None, progress=None, skip_hashes=False):
     exclude_globs = scan_cfg.get("exclude_globs") or []
     exclude_dirs = {str(item).lower() for item in scan_cfg.get("exclude_dirs") or []}
     max_depth = int(limits.get("max_depth") or 16)
+    deep_action = str(limits.get("deep_action") or "ingest")
+    exclude_abs = {os.path.abspath(item) for item in (exclude_abs or [])}
     max_scan_depth = int(limits.get("max_scan_depth") or 48)
     max_path_bytes = int(limits.get("max_path_bytes") or 240)
     max_file_bytes = int(limits.get("max_file_bytes") or 0)
@@ -214,6 +218,13 @@ def scan(root, policy, hash_cache=None, progress=None, skip_hashes=False):
                 stats["unreadable_files"] += 1
                 continue
 
+            if entry.path in exclude_abs:
+                if scan_cfg.get("record_excluded", True):
+                    records.append(_excluded_record(rel, entry.path, depth,
+                                                    "case-definition:%s" % entry.name))
+                    stats["excluded"] += 1
+                continue
+
             if excluded_reason:
                 if scan_cfg.get("record_excluded", True):
                     record = _excluded_record(rel, entry.path, depth, excluded_reason)
@@ -227,13 +238,21 @@ def scan(root, policy, hash_cache=None, progress=None, skip_hashes=False):
             record = _file_record(entry.path, rel, depth, st, policy)
             anomalies = record["anomalies"]
             if depth > max_depth:
-                anomalies.append("too_deep")
-                record["anomaly_reasons"]["too_deep"] = (
-                    "源目录深度 %d 超过约定上限 %d；进入未处理清单并建议人工确认" % (depth, max_depth))
+                if deep_action == "reject":
+                    anomalies.append("too_deep")
+                    record["anomaly_reasons"]["too_deep"] = (
+                        "源目录深度 %d 超过约定上限 %d；按 policy 拒收并建议人工确认"
+                        % (depth, max_depth))
+                else:
+                    anomalies.append("deep_source_path")
+                    record["anomaly_reasons"]["deep_source_path"] = (
+                        "源目录深度 %d 超过约定上限 %d；落库时扁平化到目标层级"
+                        % (depth, max_depth))
             if utf8_len(rel) > max_path_bytes:
-                anomalies.append("path_too_long")
-                record["anomaly_reasons"]["path_too_long"] = (
-                    "相对路径 %d 字节，超过上限 %d" % (utf8_len(rel), max_path_bytes))
+                anomalies.append("source_path_long")
+                record["anomaly_reasons"]["source_path_long"] = (
+                    "源相对路径 %d 字节，超过上限 %d；目标路径会重新生成并受长度检查"
+                    % (utf8_len(rel), max_path_bytes))
             if max_file_bytes and st.st_size > max_file_bytes:
                 anomalies.append("oversize")
                 record["anomaly_reasons"]["oversize"] = (
@@ -358,6 +377,13 @@ def _file_record(abspath, rel, depth, st, policy):
             "扩展名 %s 期望 %s，文件头为 %s" % (record["ext"], expected, magic))
         record["category"] = family if family in (policy.get("categories") or {}) \
             else record["category"]
+    raw_hex = safe_hex(rel)
+    if raw_hex:
+        record["anomalies"].append("name_encoding_invalid")
+        record["anomaly_reasons"]["name_encoding_invalid"] = (
+            "文件名不是合法 UTF-8（原始字节 %s…），已按替换字符落库并保留字节串"
+            % raw_hex[:24])
+        record["path_bytes_hex"] = raw_hex
     cleaned, changed = sanitize_relative(rel)
     if changed:
         record["anomalies"].append("name_sanitized")

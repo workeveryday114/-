@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.0.1 — 2026-12-12
+
+评测反馈修正版。新增 `validation/platform_eval.py`（仿平台评测：目录 / materials 列表 / 内联 case / 边界四种形态 + 脚本化基线 + 40/25/15/10/10 打分），据此修复：
+
+- 契约抽取：`output.contract`、`output.fields`、字段名列表、schema、中文别名；投影字段同时写 `result.json` 顶层。
+- 输入形态：`materials` 列表暂存后落库；材料缺失进未处理清单并降级状态；`case.json`/`task.md` 与材料同目录时排除。
+- 策略形态：`constraints` / `rules` / `spec` / `conventions` 片段合并进 policy。
+- 元数据：根目录全局伴随表回退；UTF-8-BOM 与 GB18030；xlsx sharedStrings；`result.json` 行上限 10000。
+- 深层目录默认扁平化落库（`deep_source_path`），`deep_action: "reject"` 可保留旧行为。
+- 路径长度改按库内相对路径判断。
+- 非法 UTF-8 文件名 / BOM case.json 不再中断运行；原始字节保存在 `source_path_hex`。
+- 版本链按项目或顶层目录分区，避免跨项目误合并。
+- 测试 26 → 34；新增 4 种仿平台场景。
+
 ## 1.0.0 — 2026-12-12
 
 首个可交付版本，对应题目 `challenge-2bfd9194`（科研资料库与文件管理）。

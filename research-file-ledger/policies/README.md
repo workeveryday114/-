@@ -69,7 +69,8 @@ policy 是交给 Agent 的"约定"，用 JSON 写。它可以很轻：
 | 键 | 默认 | 超限行为 |
 |---|---|---|
 | `max_file_bytes` | 5 GiB | 不落库，保留原位，进未处理清单（`oversize`） |
-| `max_depth` | 16 | 不落库，进 `too_deep` |
+| `max_depth` | 16 | 默认扁平化落库并记 `deep_source_path`；`deep_action` 为 `reject` 时进 `too_deep` 并拒收 |
+| `deep_action` | `ingest` | 深层文件的处置：`ingest`（扁平化）或 `reject` |
 | `max_scan_depth` | 48 | 目录不再下探，记 `too_deep` |
 | `max_path_bytes` | 240 | 不落库，进 `path_too_long` |
 | `hash_oversize_max_bytes` | 8 GiB | 超过则不计算哈希，记 `hash_error`（无法判重） |
@@ -160,7 +161,7 @@ policy 是交给 Agent 的"约定"，用 JSON 写。它可以很轻：
 }
 ```
 
-- `scope`：`same_dir` / `input_root` / `ancestors:N`；
+- `scope`：`same_dir` / `input_root` / `ancestors:N`；同目录未命中时自动回退到输入根目录的全局表；
 - 支持 CSV/TSV（编码依次尝试 UTF-8-BOM、UTF-8、GB18030）与 XLSX（首个工作表、首个非空行为表头）；
 - 键列与文件名、相对路径、去扩展名后的名字匹配（大小写不敏感）；
 - 定位符精确到 `表路径:row=N,col=列名`；

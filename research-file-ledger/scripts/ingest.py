@@ -229,6 +229,7 @@ def execute(plans, policy, journal, library_root, move=False, recheck=False):
     file_mode = permissions.get("file_mode") or "0444"
     dir_mode = permissions.get("dir_mode") or "0755"
     preserve_mtime = permissions.get("preserve_mtime", True)
+    max_target_path = int((policy.get("limits") or {}).get("max_path_bytes") or 240)
     counts = {"copied": 0, "already_present": 0, "moved": 0, "failed": 0,
               "bytes_copied": 0, "verified": 0, "permission_warnings": 0,
               "rechecked": 0}
@@ -248,6 +249,7 @@ def execute(plans, policy, journal, library_root, move=False, recheck=False):
         source_sha = item["source_sha256"]
         entry = {
             "source_relpath": item["source_relpath"],
+            "source_path_hex": record.get("path_bytes_hex"),
             "source_sha256": source_sha,
             "source_bytes": item["source_bytes"],
             "target_relpath": item["target_relpath"],
@@ -285,6 +287,12 @@ def execute(plans, policy, journal, library_root, move=False, recheck=False):
             item["action"] = "copied"
 
         try:
+            relative_target = os.path.relpath(target, library_root)
+            if len(relative_target.encode("utf-8")) > max_target_path:
+                raise _IngestError(
+                    "path_too_long",
+                    "库内目标路径 %d 字节，超过上限 %d；请缩短命名模板或目录层级"
+                    % (len(relative_target.encode("utf-8")), max_target_path))
             parent = os.path.dirname(target)
             ensure_dir(parent)
             try:

@@ -19,6 +19,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import shutil
 import sys
 import time
 import traceback
@@ -51,8 +52,9 @@ DEFAULT_CASE = "/input/case.json"
 DEFAULT_OUT = "/app/output"
 DEFAULT_WORK = "/app/work"
 INPUT_KEYS = ("input_root", "source_root", "input_dir", "files_root",
-              "dataset_root", "data_root", "root", "inbox")
-MAX_ROWS_IN_RESULT = 2000
+              "dataset_root", "data_root", "root", "inbox", "dir", "path",
+              "base", "materials_root")
+MAX_ROWS_IN_RESULT = 10000
 
 
 # ---------------------------------------------------------------------------
@@ -73,6 +75,10 @@ def load_case(path):
 def resolve_input_root(case, case_dir, cli_value):
     if cli_value:
         return os.path.abspath(cli_value), "--input-dir"
+    direct = case.get("input")
+    if isinstance(direct, str) and direct.strip():
+        candidate = direct if os.path.isabs(direct) else os.path.join(case_dir or "", direct)
+        return os.path.abspath(candidate), "case.input"
     for key in INPUT_KEYS:
         value = case.get(key)
         if isinstance(value, str) and value.strip():
@@ -88,10 +94,71 @@ def resolve_input_root(case, case_dir, cli_value):
                         candidate = os.path.join(case_dir or "", candidate)
                     return os.path.abspath(candidate), "case.%s.%s" % (parent, key)
     for candidate in ("/input/files", "/input/data", "/input/source", "/input/raw",
-                      "/input", "/app/input"):
+                      "/input/materials", "/input", "/app/input"):
         if os.path.isdir(candidate):
             return os.path.abspath(candidate), "probe:%s" % candidate
     return None, None
+
+
+def material_entries(case):
+    """Normalise ``materials`` / ``files`` lists into (source, name) pairs."""
+    raw = case.get("materials") or case.get("files") or case.get("documents")
+    if not isinstance(raw, list) or not raw:
+        return []
+    entries = []
+    for index, item in enumerate(raw):
+        if isinstance(item, str):
+            entries.append({"path": item, "name": os.path.basename(item), "index": index})
+        elif isinstance(item, dict):
+            path = item.get("path") or item.get("file") or item.get("source")
+            name = item.get("name") or (os.path.basename(path) if path else None)
+            entries.append({"path": path, "name": name,
+                            "content": item.get("content"), "index": index})
+    return entries
+
+
+def stage_materials(entries, case_dir, work_dir):
+    """Copy or materialise case-provided files into a writable staging tree."""
+    staging = os.path.join(work_dir, "_case_materials")
+    if os.path.isdir(staging):
+        shutil.rmtree(staging, ignore_errors=True)
+    ensure_dir(staging)
+    mapping = {}
+    issues = []
+    used = set()
+    for entry in entries:
+        name = os.path.basename(entry.get("name") or "material-%03d" % entry["index"])
+        name = name or "material-%03d" % entry["index"]
+        candidate = name
+        counter = 1
+        while candidate.lower() in used:
+            counter += 1
+            stem, ext = os.path.splitext(name)
+            candidate = "%s__%d%s" % (stem, counter, ext)
+        used.add(candidate.lower())
+        target = os.path.join(staging, candidate)
+        source = entry.get("path")
+        try:
+            if source:
+                absolute = source if os.path.isabs(source) else os.path.join(case_dir or "", source)
+                if os.path.isfile(absolute):
+                    shutil.copy2(absolute, target)
+                    mapping[candidate] = os.path.abspath(absolute)
+                else:
+                    issues.append({"kind": "material_missing", "name": candidate,
+                                   "path": absolute})
+            elif entry.get("content") is not None:
+                payload = entry["content"]
+                mode = "wb" if isinstance(payload, bytes) else "w"
+                with open(target, mode) as handle:
+                    handle.write(payload)
+                mapping[candidate] = "case.json:materials[%d].content" % entry["index"]
+            else:
+                issues.append({"kind": "material_without_source", "name": candidate})
+        except OSError as exc:
+            issues.append({"kind": "material_copy_failed", "name": candidate,
+                           "detail": str(exc)})
+    return staging, mapping, issues
 
 
 def resolve_output_root(cli_value):
@@ -140,11 +207,12 @@ def _write_csvs(out_dir, bundles):
     migration = bundles["ingested"]
     written["migration_table"] = csv_write(
         os.path.join(out_dir, "migration-table.csv"),
-        ["source_relpath", "source_sha256", "source_bytes", "target_relpath",
+        ["source_relpath", "source_path_hex", "source_sha256", "source_bytes", "target_relpath",
          "target_sha256", "target_bytes", "action", "staging_verified",
          "final_verified", "collision_applied", "category", "retention_years",
          "expires_on", "access_scope", "origin"],
-        [[item.get("source_relpath"), item.get("source_sha256"),
+        [[item.get("source_relpath"), item.get("source_path_hex"),
+          item.get("source_sha256"),
           item.get("source_bytes"), item.get("target_relpath"),
           item.get("target_sha256"), item.get("target_bytes"), item.get("action"),
           item.get("hash_verified_staging"), item.get("hash_verified_final"),
@@ -269,7 +337,7 @@ def _sha_of_file(path):
 # Main pipeline
 
 
-def run_pipeline(case, case_path, input_root, out_dir, work_dir, args):
+def run_pipeline(case, case_path, input_root, out_dir, work_dir, args, root_source=None):
     started = time.time()
     case_dir = os.path.dirname(os.path.abspath(case_path)) if case_path else None
     case_id = str(case.get("case_id") or case.get("id") or case.get("task_id")
@@ -298,6 +366,19 @@ def run_pipeline(case, case_path, input_root, out_dir, work_dir, args):
         uncertainty.append({"kind": "policy_%s" % issue["level"],
                             "message": "%s: %s" % (issue["key"], issue["message"])})
 
+    material_map = {}
+    material_issues = []
+    if root_source == "case.materials":
+        input_root, material_map, material_issues = stage_materials(
+            material_entries(case), case_dir, work_dir)
+        journal.log("inventory", "materials_staged", source="case.json",
+                    result="ok" if material_map else "failed",
+                    detail="暂存 %d 个案例材料" % len(material_map))
+        for issue in material_issues:
+            uncertainty.append({"kind": issue["kind"],
+                                "message": "案例材料无法读取：%s %s"
+                                           % (issue.get("name"), issue.get("path") or "")})
+
     # ---- phase 1: inventory ------------------------------------------------
     phase_start = time.time()
     cache_path = os.path.join(work_dir, "hash-cache.json")
@@ -306,7 +387,21 @@ def run_pipeline(case, case_path, input_root, out_dir, work_dir, args):
         hash_cache = {}
     journal.log("inventory", "start", source=input_root, result="ok",
                 detail="policy=%s" % policy_info["source"])
-    inventory = inventory_module.scan(input_root, policy, hash_cache=hash_cache)
+    excluded_inputs = set()
+    if case_path:
+        case_abs = os.path.abspath(case_path)
+        if os.path.dirname(case_abs) == os.path.abspath(input_root):
+            excluded_inputs.add(case_abs)
+            task_md = os.path.join(os.path.dirname(case_abs), "task.md")
+            if os.path.isfile(task_md):
+                excluded_inputs.add(os.path.abspath(task_md))
+                uncertainty.append({
+                    "kind": "task_md",
+                    "message": "task.md 与材料同目录，已不当作材料；其中若有自然语言约定，"
+                               "请显式写入 case.json 的 policy/rules 才会生效",
+                })
+    inventory = inventory_module.scan(input_root, policy, hash_cache=hash_cache,
+                                      exclude_abs=excluded_inputs)
     if inventory.get("root_error"):
         errors.append({"kind": "input_root", "message": "输入根目录不可用：%s" % input_root})
         uncertainty.append({
@@ -402,6 +497,10 @@ def run_pipeline(case, case_path, input_root, out_dir, work_dir, args):
                 stats["files_scanned"] = (stats.get("files_scanned") or 0) + added
         archives.append(entry)
     records.sort(key=lambda item: item["relpath"])
+    for record in records:
+        original = material_map.get(record["relpath"])
+        if original:
+            record["material_source"] = original
     for index, record in enumerate(records, start=1):
         record["id"] = "F%04d" % index
     stats["records"] = len(records)
@@ -509,9 +608,22 @@ def run_pipeline(case, case_path, input_root, out_dir, work_dir, args):
                               "verified": archive_info.get("verified")}})
 
     # ---- unprocessed -------------------------------------------------------
-    unprocessed = journal_module.unprocessed_rows(records, failures, archive_events)
+    material_unprocessed = [{
+        "path": issue.get("name") or issue.get("path") or "case-material",
+        "kind": issue["kind"],
+        "reason": issue.get("detail") or "案例声明的材料不可用：%s" % (issue.get("path") or ""),
+        "suggestion": journal_module.suggestion_for(issue["kind"]),
+        "evidence": issue.get("path"),
+        "bytes": None, "sha256": None, "depth": None, "stage": "case_input",
+    } for issue in material_issues]
+    unprocessed = journal_module.unprocessed_rows(records, failures,
+                                                  archive_events + material_unprocessed)
     status, status_reason = audit_module.decide_status(
         inventory, records, ingested, failures, archive_info)
+    if material_issues and status == "complete":
+        status = "partial"
+        status_reason = ("案例声明的 %d 个材料不可用（缺失/无来源），已列入未处理清单"
+                         % len(material_issues))
     blocking = [row for row in unprocessed
                 if row.get("kind") in audit_module.BLOCKING_UNPROCESSED]
     if status == "complete" and blocking:
@@ -552,7 +664,7 @@ def run_pipeline(case, case_path, input_root, out_dir, work_dir, args):
         "task": "research_file_ingestion",
         "skill": {
             "name": "research-file-ledger",
-            "version": "1.0.0",
+            "version": "1.0.1",
             "policy_source": policy_info["source"],
             "policy_path": policy_info["path"],
             "policy_fingerprint": policy_hash,
@@ -580,6 +692,9 @@ def run_pipeline(case, case_path, input_root, out_dir, work_dir, args):
             "oversize": stats.get("oversize"),
             "hash_cache_hits": stats.get("hash_cache_hits"),
             "extracted_files": stats.get("extracted_files", 0),
+            "materials_staged": bool(material_map),
+            "materials": [{"staged": name, "source": source}
+                          for name, source in sorted(material_map.items())],
             "archives": archives,
         },
         "summary": summary,
@@ -653,12 +768,14 @@ def run_pipeline(case, case_path, input_root, out_dir, work_dir, args):
             })
 
     # ---- contract projection ----------------------------------------------
-    contract = (case.get("output_contract") or case.get("output")
-                or case.get("expected_output") or {})
+    contract = contract_module.extract_contract(case)
     if isinstance(contract, dict) and contract:
         projection, gaps = contract_module.project(result, contract)
         result["output_contract"] = projection
         result["contract_gaps"] = gaps
+        for key, value in projection.items():
+            if value is not None and key not in result:
+                result[key] = value
         if gaps:
             uncertainty.append({
                 "kind": "contract_gap",
@@ -805,7 +922,7 @@ def _empty_result(case_id, policy, policy_info, policy_hash, run_id, inventory,
     return {
         "case_id": case_id,
         "task": "research_file_ingestion",
-        "skill": {"name": "research-file-ledger", "version": "1.0.0",
+        "skill": {"name": "research-file-ledger", "version": "1.0.1",
                   "policy_source": policy_info["source"],
                   "policy_fingerprint": policy_hash},
         "generated_at": utc_now(), "run_id": run_id, "status": status,
@@ -941,6 +1058,9 @@ def main(argv=None):
     case = load_case(args.case)
     case_dir = os.path.dirname(case["_case_path"]) if case.get("_case_path") else None
     input_root, root_source = resolve_input_root(case, case_dir, args.input_dir)
+    materials = material_entries(case)
+    if input_root is None and materials:
+        input_root, root_source = "<case-materials>", "case.materials"
     if input_root is None:
         result = {
             "case_id": str(case.get("case_id") or "unknown-case"),
@@ -985,7 +1105,7 @@ def main(argv=None):
 
     try:
         result = run_pipeline(case, case.get("_case_path"), input_root, out_dir,
-                              work_dir, args)
+                              work_dir, args, root_source)
     except Exception as exc:  # noqa: BLE001 - the report must exist even on crash
         case_id = str(case.get("case_id") or "unknown-case")
         ensure_dir(out_dir)

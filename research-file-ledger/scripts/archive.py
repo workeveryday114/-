@@ -30,7 +30,7 @@ def _bad_member(name):
         return "absolute_path"
     if any(part == ".." for part in text.split("/")):
         return "path_traversal"
-    if len(text.encode("utf-8")) > 512:
+    if len(text.encode("utf-8", "replace")) > 512:
         return "member_name_too_long"
     return None
 

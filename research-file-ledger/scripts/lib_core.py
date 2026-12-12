@@ -22,7 +22,7 @@ import unicodedata
 from pathlib import Path
 
 SKILL_NAME = "research-file-ledger"
-SKILL_VERSION = "1.0.0"
+SKILL_VERSION = "1.0.1"
 CHUNK = 1 << 20
 
 # Windows reserved device names, harmless on POSIX but a portability bug.
@@ -85,7 +85,7 @@ def iso_from_epoch(value: float | None) -> str | None:
 
 def json_read(path: str | os.PathLike, default=None):
     try:
-        with open(path, "r", encoding="utf-8") as handle:
+        with open(path, "r", encoding="utf-8-sig") as handle:
             return json.load(handle)
     except FileNotFoundError:
         return default
@@ -95,9 +95,37 @@ def json_read(path: str | os.PathLike, default=None):
         return default
 
 
+def safe_text(text):
+    """Replace lone surrogates so invalid-UTF-8 names cannot abort a run."""
+    if not isinstance(text, str):
+        return text
+    try:
+        text.encode("utf-8")
+        return text
+    except UnicodeEncodeError:
+        return text.encode("utf-8", "replace").decode("utf-8")
+
+
+def safe_hex(text):
+    """Keep the original bytes of a non-UTF-8 path for traceability."""
+    try:
+        text.encode("utf-8")
+        return None
+    except (UnicodeEncodeError, AttributeError):
+        try:
+            return os.fsencode(text).hex()
+        except Exception:
+            return None
+
+
 def json_dumps(value, indent: int = 2) -> str:
-    return json.dumps(value, ensure_ascii=False, indent=indent, sort_keys=False,
+    text = json.dumps(value, ensure_ascii=False, indent=indent, sort_keys=False,
                       default=_json_default)
+    try:
+        text.encode("utf-8")
+    except UnicodeEncodeError:
+        text = text.encode("utf-8", "replace").decode("utf-8")
+    return text
 
 
 def _json_default(value):
@@ -123,7 +151,7 @@ def json_write(path: str | os.PathLike, value, indent: int = 2) -> str:
 def text_write(path: str | os.PathLike, text: str) -> str:
     path = Path(path)
     ensure_dir(path.parent)
-    path.write_text(text, encoding="utf-8", newline="\n")
+    path.write_text(safe_text(text), encoding="utf-8", newline="\n")
     return str(path)
 
 
@@ -150,9 +178,11 @@ def csv_write(path: str | os.PathLike, header, rows) -> str:
     tmp = path.with_name(path.name + ".tmp")
     with open(tmp, "w", encoding="utf-8-sig", newline="") as handle:
         writer = csv.writer(handle, lineterminator="\n")
-        writer.writerow(list(header))
+        writer.writerow([safe_text(str(cell)) if cell is not None else ""
+                         for cell in header])
         for row in rows:
-            writer.writerow(["" if cell is None else cell for cell in row])
+            writer.writerow([safe_text(str(cell)) if cell is not None else ""
+                             for cell in row])
     os.replace(tmp, path)
     return str(path)
 
@@ -161,7 +191,7 @@ def append_jsonl(path: str | os.PathLike, record) -> str:
     path = Path(path)
     ensure_dir(path.parent)
     with open(path, "a", encoding="utf-8", newline="\n") as handle:
-        handle.write(json.dumps(record, ensure_ascii=False, default=_json_default) + "\n")
+        handle.write(json_dumps(record, indent=None) + "\n")
         handle.flush()
         os.fsync(handle.fileno())
     return str(path)
@@ -189,7 +219,7 @@ def sha256_bytes(data: bytes) -> str:
 
 
 def sha256_text(text: str) -> str:
-    return hashlib.sha256(text.encode("utf-8")).hexdigest()
+    return hashlib.sha256(safe_text(text).encode("utf-8")).hexdigest()
 
 
 def fingerprint(stat_result) -> str:
@@ -244,7 +274,7 @@ def ext_class(ext: str) -> str:
 def sanitize_component(name: str, max_bytes: int = 180,
                        replacement: str = "_") -> str:
     """Make one path component safe while keeping CJK text readable."""
-    text = unicodedata.normalize("NFC", str(name))
+    text = safe_text(unicodedata.normalize("NFC", str(name)))
     text = "".join(ch for ch in text if ch >= " " and ch != "\x7f")
     for char in '/\\:*?"<>|':
         text = text.replace(char, replacement)
@@ -257,8 +287,8 @@ def sanitize_component(name: str, max_bytes: int = 180,
         text = stem + "_" + dot + suffix
     elif text.upper() in RESERVED_NAMES:
         text += "_"
-    encoded = text.encode("utf-8")
-    if len(encoded) > max_bytes:
+    encoded = text.encode("utf-8", "replace")
+    if len(text.encode("utf-8", "replace")) > max_bytes:
         stem, dot, suffix = text.rpartition(".")
         keep_suffix = "." + suffix if dot and len(suffix) <= 16 else ""
         budget = max_bytes - len(keep_suffix.encode("utf-8"))
@@ -266,7 +296,7 @@ def sanitize_component(name: str, max_bytes: int = 180,
             text = encoded[:max_bytes].decode("utf-8", "ignore").rstrip(". ")
         else:
             stem_part = (stem + dot) if keep_suffix else text
-            stem_part = stem_part.encode("utf-8")[:budget].decode("utf-8", "ignore")
+            stem_part = safe_text(stem_part).encode("utf-8", "replace")[:budget].decode("utf-8", "ignore")
             text = stem_part.rstrip(". ") + keep_suffix
         if not text:
             text = "_"
@@ -357,7 +387,7 @@ def dir_size_hint(path: str | os.PathLike) -> int:
 
 
 def utf8_len(text: str) -> int:
-    return len(text.encode("utf-8"))
+    return len(safe_text(text).encode("utf-8"))
 
 
 def now_epoch() -> float:

@@ -10,6 +10,6 @@ U0008,特殊字符/badname.txt,name_sanitized,文件名含需替换字符或超
 U0009,大文件/huge_raw.bin,oversize,文件 1572864 字节，超过单文件上限 1048576；未落库，保留原位并给出处置建议,确认是否可拆分/压缩或调整 limits.max_file_bytes；在配额允许前保留原位，勿直接入库,,1572864,f25e382fd6cc9fb43fbc852f30a5280023407e333e1219c98976a975dd8b3a5c,1,inventory
 U0010,链接/broken_link.txt,symlink,符号链接默认不跟随（断链）,确认链接目标是否应入库；默认不跟随以避免越界，如需入库请复制实体文件,symlink -> ../不存在.txt,16,,1,inventory
 U0011,链接/uvvis_link.csv,symlink,符号链接默认不跟随（指向 ../实验数据/2023/UV-Vis/P1234_2023_uvvis.csv）,确认链接目标是否应入库；默认不跟随以避免越界，如需入库请复制实体文件,symlink -> ../实验数据/2023/UV-Vis/P1234_2023_uvvis.csv,48,,1,inventory
-U0012,深层01/深层02/深层03/深层04/深层05/深层06/深层07/深层08/深层09/深层10/深层11/深层12/深层13/深层14/深层15/深层说明.txt,too_deep,源目录深度 15 超过约定上限 12；进入未处理清单并建议人工确认,确认该深层目录是否必要；可先在源端扁平化到约定深度内再重跑,,83,17a6677abcff7d9a98b2e63dde681ba91a27ab8cbdcb6aa8af91275b06e99526,15,inventory
-U0013,权限/locked/,unreadable_dir,目录不可读（EACCES）,核实目录权限/挂载状态；权限修复后重跑即可补入，已入库部分不会重复,[Errno 13] Permission denied: '<DEMO_INBOX>/权限/locked',,,1,inventory
+U0012,深层01/深层02/深层03/深层04/深层05/深层06/深层07/深层08/深层09/深层10/深层11/深层12/深层13/深层14/深层15/深层说明.txt,too_deep,源目录深度 15 超过约定上限 12；按 policy 拒收并建议人工确认,确认该深层目录是否必要；可先在源端扁平化到约定深度内再重跑,,83,17a6677abcff7d9a98b2e63dde681ba91a27ab8cbdcb6aa8af91275b06e99526,15,inventory
+U0013,权限/locked/,unreadable_dir,目录不可读（EACCES）,核实目录权限/挂载状态；权限修复后重跑即可补入，已入库部分不会重复,[Errno 13] Permission denied: '/home/undergraduate-xing/Documents/deepseek-harness/default-workspace/research-file-ledger/examples/demo-case/inbox/权限/locked',,,1,inventory
 U0014,混杂/空文件.txt,zero_byte,0 字节文件，保留记录但需确认是否为占位文件,确认为占位文件还是采集失败；空文件会入库但需标注,,0,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,1,inventory

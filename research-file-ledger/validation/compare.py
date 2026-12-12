@@ -114,7 +114,7 @@ def main():
     parser = argparse.ArgumentParser(description="基线对照")
     parser.add_argument("--inbox", default=os.path.join(SKILL, "examples",
                                                         "demo-case", "inbox"))
-    parser.add_argument("--out", default=os.path.join(SKILL, ".runs", "compare"))
+    parser.add_argument("--out", default=os.path.join(os.path.dirname(SKILL), ".runs", "compare"))
     parser.add_argument("--json", action="store_true")
     args = parser.parse_args()
     inbox = os.path.abspath(args.inbox)

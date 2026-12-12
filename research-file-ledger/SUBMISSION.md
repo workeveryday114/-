@@ -1,7 +1,7 @@
 # 提交说明（Submission）
 
 > 题目：`challenge-2bfd9194` 科研资料库与文件管理 — *Research File Ingestion, Versioning, and Archiving*
-> 作品：`research-file-ledger` v1.0.0（Skill 包，不是案例答案）
+> 作品：`research-file-ledger` v1.0.1（Skill 包，不是案例答案）
 > 演示数据：全部为合成数据（`examples/make_demo_case.py` 生成），与平台固定案例无关。
 > 公开地址：<https://github.com/workeveryday114/-/tree/main/research-file-ledger>
 
@@ -29,7 +29,7 @@ EVALUATION.md            # 真实运行证据、12 场景验证、基线对照
 policies/                # 默认约定 + 逐字段说明
 scripts/                 # 11 个模块，纯标准库
 examples/                # 合成演示库 + 示例产物（全标 SAMPLE）
-tests/                   # 26 个测试
+tests/                   # 34 个测试
 validation/              # 12 个对抗场景 + 脚本化基线 + 对照表
 ```
 
@@ -70,9 +70,10 @@ validation/              # 12 个对抗场景 + 脚本化基线 + 对照表
 
 完整数据见 [EVALUATION.md](EVALUATION.md)，这里只摘三条：
 
-1. **26 个测试全过**，**12 个对抗场景 0 不变量失败**（每个场景独立读盘复算，不只看 `result.json` 的自述）；
+1. **34 个测试全过**，**12 个对抗场景 0 不变量失败**（每个场景独立读盘复算，不只看 `result.json` 的自述）；
 2. **两次全新运行**：指纹相同、归档 SHA-256 相同、目录树逐字节相同；`--resume` 重跑 22 个文件全部 `already_present`，复制 0 次；`--verify-delivery` 退出码 0；
-3. **同条件对照**（脚本化"无 Skill"基线，非平台 Agent 实测）：基线同名覆盖 2 次、丢 2 份内容、不可读文件无记录、0 次哈希校验；本 Skill 内容 21/21 有下落、6 项阻断异常全部列明、22 个目标双重校验、归档可复算。
+3. **仿平台评测 4 种案例形态**（目录 / materials 列表 / 235 文件规模 / 只读+bad-name 边界）：修复后四个形态均通过、分维度 40/25/15/10/10（诊断用，不是官方分数）；这轮评测发现并修掉 12 处问题，清单见 [EVALUATION.md](EVALUATION.md) 第 9 节；
+4. **同条件对照**（脚本化"无 Skill"基线，非平台 Agent 实测）：基线同名覆盖 2 次、丢 2 份内容、不可读文件无记录、0 次哈希校验；本 Skill 内容 21/21 有下落、6 项阻断异常全部列明、22 个目标双重校验、归档可复算。
 
 演示案例的 `status=partial` 与 `6 项阻断` 是刻意保留的：如果把超限/不可读文件静默丢掉，状态会变成 `complete`，但那正是题面禁止的行为。
 

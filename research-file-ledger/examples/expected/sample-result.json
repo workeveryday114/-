@@ -3,15 +3,15 @@
   "task": "research_file_ingestion",
   "skill": {
     "name": "research-file-ledger",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "policy_source": "case.policy_path",
     "policy_path": "<SKILL>/examples/demo.policy.json",
-    "policy_fingerprint": "d1128d4f4bc641bf",
+    "policy_fingerprint": "61725daad98b9b06",
     "input_root": "<DEMO_INBOX>",
     "output_root": "<OUT>"
   },
-  "generated_at": "2026-12-11T16:38:07Z",
-  "run_id": "20261211T163806Z-d5056f",
+  "generated_at": "2026-12-12T04:28:46Z",
+  "run_id": "20261212T042845Z-3b756c",
   "status": "partial",
   "status_reason": "有 6 项异常未处理（超大/过深/不可读/链接等），详见未处理清单",
   "phases": [
@@ -19,7 +19,7 @@
       "step": 1,
       "name": "inventory",
       "status": "ok",
-      "seconds": 0.055,
+      "seconds": 0.063,
       "counts": {
         "records": 30,
         "files": 25,
@@ -31,7 +31,7 @@
       "step": 2,
       "name": "metadata",
       "status": "ok",
-      "seconds": 0.035,
+      "seconds": 0.042,
       "counts": {
         "fields_declared": 9,
         "filled": 44,
@@ -44,7 +44,7 @@
       "step": 3,
       "name": "ingest",
       "status": "ok",
-      "seconds": 0.769,
+      "seconds": 0.916,
       "counts": {
         "copied": 22,
         "already_present": 0,
@@ -61,7 +61,7 @@
       "step": 4,
       "name": "duplicates_versions",
       "status": "ok",
-      "seconds": 0.013,
+      "seconds": 0.011,
       "counts": {
         "duplicate_groups": 2,
         "duplicate_copies": 3,
@@ -76,7 +76,7 @@
       "step": 5,
       "name": "archive",
       "status": "ok",
-      "seconds": 0.026,
+      "seconds": 0.023,
       "counts": {
         "entries": 22,
         "verified": true
@@ -129,6 +129,8 @@
     "oversize": 1,
     "hash_cache_hits": 0,
     "extracted_files": 3,
+    "materials_staged": false,
+    "materials": [],
     "archives": [
       {
         "relpath": "压缩包/补充材料.zip",
@@ -176,6 +178,7 @@
   "migration_table": [
     {
       "source_relpath": "压缩包/补充材料.zip",
+      "source_path_hex": null,
       "source_sha256": "08c0bfcdea35641210016c416c0a3652f0002c0d4f011c46a2cb1402df095fbc",
       "source_bytes": 722,
       "target_relpath": "archives/zip/补充材料.zip",
@@ -192,7 +195,7 @@
       "category": "archives",
       "ext_class": "zip",
       "retention_years": 10,
-      "expires_on": "2036-12-11",
+      "expires_on": "2036-12-12",
       "access_scope": "pi-only",
       "origin": "original",
       "journal_seq": [
@@ -202,6 +205,7 @@
     },
     {
       "source_relpath": "报告/会议纪要.docx",
+      "source_path_hex": null,
       "source_sha256": "10ffa7fa676e791d26f47e1b316cdc42518e08a39be7b4bea79bc9147d597398",
       "source_bytes": 2219,
       "target_relpath": "documents/docx/会议纪要.docx",
@@ -218,7 +222,7 @@
       "category": "documents",
       "ext_class": "docx",
       "retention_years": 10,
-      "expires_on": "2036-12-11",
+      "expires_on": "2036-12-12",
       "access_scope": "project-members",
       "origin": "original",
       "journal_seq": [
@@ -228,6 +232,7 @@
     },
     {
       "source_relpath": "旧/会议纪要.docx",
+      "source_path_hex": null,
       "source_sha256": "acf79fb30e3c0ce42b9a274e25d29efbccfce8e59306d1a06a34cbe43106a42b",
       "source_bytes": 2214,
       "target_relpath": "documents/docx/会议纪要__c2.docx",
@@ -246,7 +251,7 @@
       "category": "documents",
       "ext_class": "docx",
       "retention_years": 10,
-      "expires_on": "2036-12-11",
+      "expires_on": "2036-12-12",
       "access_scope": "project-members",
       "origin": "original",
       "journal_seq": [
@@ -256,6 +261,7 @@
     },
     {
       "source_relpath": "实验数据/结题报告_v1.docx",
+      "source_path_hex": null,
       "source_sha256": "948605698e44f745745985668cd4c479217b4086c91d930a54159323df7da670",
       "source_bytes": 2205,
       "target_relpath": "documents/docx/结题报告_v1.docx",
@@ -272,7 +278,7 @@
       "category": "documents",
       "ext_class": "docx",
       "retention_years": 10,
-      "expires_on": "2036-12-11",
+      "expires_on": "2036-12-12",
       "access_scope": "project-members",
       "origin": "original",
       "journal_seq": [
@@ -282,6 +288,7 @@
     },
     {
       "source_relpath": "报告/结题报告_v2.docx",
+      "source_path_hex": null,
       "source_sha256": "b6b73edb005f296925d39a60040e458e1e9e53034d17fdb56474a620adc97be9",
       "source_bytes": 2236,
       "target_relpath": "documents/docx/结题报告_v2.docx",
@@ -298,7 +305,7 @@
       "category": "documents",
       "ext_class": "docx",
       "retention_years": 10,
-      "expires_on": "2036-12-11",
+      "expires_on": "2036-12-12",
       "access_scope": "project-members",
       "origin": "original",
       "journal_seq": [
@@ -308,6 +315,7 @@
     },
     {
       "source_relpath": "报告/备份/结题报告_终稿副本.docx",
+      "source_path_hex": null,
       "source_sha256": "b6b73edb005f296925d39a60040e458e1e9e53034d17fdb56474a620adc97be9",
       "source_bytes": 2236,
       "target_relpath": "documents/docx/结题报告_终稿副本.docx",
@@ -324,7 +332,7 @@
       "category": "documents",
       "ext_class": "docx",
       "retention_years": 10,
-      "expires_on": "2036-12-11",
+      "expires_on": "2036-12-12",
       "access_scope": "project-members",
       "origin": "original",
       "journal_seq": [
@@ -334,6 +342,7 @@
     },
     {
       "source_relpath": "压缩包/补充材料.zip!/docs/说明.md",
+      "source_path_hex": null,
       "source_sha256": "399dd781e12a8a08b12eb6acb6dd164e00d50b7e20840b4b75709463b5898097",
       "source_bytes": 53,
       "target_relpath": "documents/md/说明.md",
@@ -350,7 +359,7 @@
       "category": "documents",
       "ext_class": "md",
       "retention_years": 10,
-      "expires_on": "2036-12-11",
+      "expires_on": "2036-12-12",
       "access_scope": "project-members",
       "origin": "archive:压缩包/补充材料.zip!/docs/说明.md",
       "journal_seq": [
@@ -360,6 +369,7 @@
     },
     {
       "source_relpath": "论文/10.5555_j.demo.2023.001.pdf",
+      "source_path_hex": null,
       "source_sha256": "b88e9dfc13f0379212a5fb6d5e4a58793c57c4f01a7577c8081ce6c2bbebb0aa",
       "source_bytes": 794,
       "target_relpath": "documents/pdf/10.5555_j.demo.2023.001.pdf",
@@ -376,7 +386,7 @@
       "category": "documents",
       "ext_class": "pdf",
       "retention_years": 10,
-      "expires_on": "2036-12-11",
+      "expires_on": "2036-12-12",
       "access_scope": "project-members",
       "origin": "original",
       "journal_seq": [
@@ -386,6 +396,7 @@
     },
     {
       "source_relpath": "混杂/损坏的.pdf",
+      "source_path_hex": null,
       "source_sha256": "ad8c00b44231836fdaeff2d1726a087d0d267c8e2d98689225ca357abd9496fc",
       "source_bytes": 522,
       "target_relpath": "documents/pdf/损坏的.pdf",
@@ -402,7 +413,7 @@
       "category": "documents",
       "ext_class": "pdf",
       "retention_years": 10,
-      "expires_on": "2036-12-11",
+      "expires_on": "2036-12-12",
       "access_scope": "project-members",
       "origin": "original",
       "journal_seq": [
@@ -412,6 +423,7 @@
     },
     {
       "source_relpath": "特殊字符/bad\u0001name.txt",
+      "source_path_hex": null,
       "source_sha256": "5b0970b6e25a0c892d1acdc92eff16a01ed9a44559b89e76beb3ee658dfc758c",
       "source_bytes": 39,
       "target_relpath": "documents/txt/badname.txt",
@@ -428,7 +440,7 @@
       "category": "documents",
       "ext_class": "txt",
       "retention_years": 10,
-      "expires_on": "2036-12-11",
+      "expires_on": "2036-12-12",
       "access_scope": "project-members",
       "origin": "original",
       "journal_seq": [
@@ -438,6 +450,7 @@
     },
     {
       "source_relpath": "压缩包/补充材料.zip!/docs/nested/deep/note.txt",
+      "source_path_hex": null,
       "source_sha256": "b007c9b630318d0a3a603165585f591b4d2cf7bda4c99992372a55fcb9eedead",
       "source_bytes": 14,
       "target_relpath": "documents/txt/note.txt",
@@ -454,7 +467,7 @@
       "category": "documents",
       "ext_class": "txt",
       "retention_years": 10,
-      "expires_on": "2036-12-11",
+      "expires_on": "2036-12-12",
       "access_scope": "project-members",
       "origin": "archive:压缩包/补充材料.zip!/docs/nested/deep/note.txt",
       "journal_seq": [
@@ -464,6 +477,7 @@
     },
     {
       "source_relpath": "混杂/空文件.txt",
+      "source_path_hex": null,
       "source_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "source_bytes": 0,
       "target_relpath": "documents/txt/空文件.txt",
@@ -480,7 +494,7 @@
       "category": "documents",
       "ext_class": "txt",
       "retention_years": 10,
-      "expires_on": "2036-12-11",
+      "expires_on": "2036-12-12",
       "access_scope": "project-members",
       "origin": "original",
       "journal_seq": [
@@ -490,6 +504,7 @@
     },
     {
       "source_relpath": "混杂/其实是PNG的.pdf",
+      "source_path_hex": null,
       "source_sha256": "b1ff9c8ea3a780bad09b346c423d2d0e46815926879b18e841d928376a946640",
       "source_bytes": 69,
       "target_relpath": "images/pdf/其实是PNG的.pdf",
@@ -506,7 +521,7 @@
       "category": "images",
       "ext_class": "pdf",
       "retention_years": 5,
-      "expires_on": "2031-12-11",
+      "expires_on": "2031-12-12",
       "access_scope": "project-members",
       "origin": "original",
       "journal_seq": [
@@ -516,6 +531,7 @@
     },
     {
       "source_relpath": "实验数据/备份/P1234_2023_uvvis - 副本.csv",
+      "source_path_hex": null,
       "source_sha256": "e277e77c2ce0c7d5f100dee7dc4ffd01c68e3e46c91cbacffedf9202a11e33f7",
       "source_bytes": 72,
       "target_relpath": "spreadsheets/csv/P1234_2023_uvvis - 副本.csv",
@@ -532,7 +548,7 @@
       "category": "spreadsheets",
       "ext_class": "csv",
       "retention_years": 10,
-      "expires_on": "2036-12-11",
+      "expires_on": "2036-12-12",
       "access_scope": "project-members",
       "origin": "original",
       "journal_seq": [
@@ -542,6 +558,7 @@
     },
     {
       "source_relpath": "实验数据/2023/UV-Vis/P1234_2023_uvvis.csv",
+      "source_path_hex": null,
       "source_sha256": "e277e77c2ce0c7d5f100dee7dc4ffd01c68e3e46c91cbacffedf9202a11e33f7",
       "source_bytes": 72,
       "target_relpath": "spreadsheets/csv/P1234_2023_uvvis.csv",
@@ -558,7 +575,7 @@
       "category": "spreadsheets",
       "ext_class": "csv",
       "retention_years": 10,
-      "expires_on": "2036-12-11",
+      "expires_on": "2036-12-12",
       "access_scope": "project-members",
       "origin": "original",
       "journal_seq": [
@@ -568,6 +585,7 @@
     },
     {
       "source_relpath": "实验数据/2023/UV-Vis/原始/P1234_2023_uvvis_raw.csv",
+      "source_path_hex": null,
       "source_sha256": "21309fe8a601bda8ea45ccd2df5337e49f4657385ae14b977d16e97cb917c3fb",
       "source_bytes": 47,
       "target_relpath": "spreadsheets/csv/P1234_2023_uvvis_raw.csv",
@@ -584,7 +602,7 @@
       "category": "spreadsheets",
       "ext_class": "csv",
       "retention_years": 10,
-      "expires_on": "2036-12-11",
+      "expires_on": "2036-12-12",
       "access_scope": "project-members",
       "origin": "original",
       "journal_seq": [
@@ -594,6 +612,7 @@
     },
     {
       "source_relpath": "实验数据/备份/P1234_2023_uvvis_副本2.csv",
+      "source_path_hex": null,
       "source_sha256": "e277e77c2ce0c7d5f100dee7dc4ffd01c68e3e46c91cbacffedf9202a11e33f7",
       "source_bytes": 72,
       "target_relpath": "spreadsheets/csv/P1234_2023_uvvis_副本2.csv",
@@ -610,7 +629,7 @@
       "category": "spreadsheets",
       "ext_class": "csv",
       "retention_years": 10,
-      "expires_on": "2036-12-11",
+      "expires_on": "2036-12-12",
       "access_scope": "project-members",
       "origin": "original",
       "journal_seq": [
@@ -620,6 +639,7 @@
     },
     {
       "source_relpath": "实验数据/2023/UV-Vis/metadata.csv",
+      "source_path_hex": null,
       "source_sha256": "d6b442c0d44fe150bcbbb0d31e0fbf7b7710f7f481194dd77ff276de2893eef1",
       "source_bytes": 211,
       "target_relpath": "spreadsheets/csv/metadata.csv",
@@ -636,7 +656,7 @@
       "category": "spreadsheets",
       "ext_class": "csv",
       "retention_years": 10,
-      "expires_on": "2036-12-11",
+      "expires_on": "2036-12-12",
       "access_scope": "project-members",
       "origin": "original",
       "journal_seq": [
@@ -646,6 +666,7 @@
     },
     {
       "source_relpath": "实验数据/metadata.csv",
+      "source_path_hex": null,
       "source_sha256": "86ffb71ed289a67a9e896e15417f31026ed4d8195dc6cb50d07f527b5bd8ac87",
       "source_bytes": 132,
       "target_relpath": "spreadsheets/csv/metadata__c2.csv",
@@ -664,7 +685,7 @@
       "category": "spreadsheets",
       "ext_class": "csv",
       "retention_years": 10,
-      "expires_on": "2036-12-11",
+      "expires_on": "2036-12-12",
       "access_scope": "project-members",
       "origin": "original",
       "journal_seq": [
@@ -674,6 +695,7 @@
     },
     {
       "source_relpath": "特殊字符/数据（最终版）#2 [修订].csv",
+      "source_path_hex": null,
       "source_sha256": "ff5befdb93958e7c43636848faedec8ff2adc06488e60a39d4072e116b78d3e5",
       "source_bytes": 21,
       "target_relpath": "spreadsheets/csv/数据（最终版）#2 [修订].csv",
@@ -690,7 +712,7 @@
       "category": "spreadsheets",
       "ext_class": "csv",
       "retention_years": 10,
-      "expires_on": "2036-12-11",
+      "expires_on": "2036-12-12",
       "access_scope": "project-members",
       "origin": "original",
       "journal_seq": [
@@ -700,6 +722,7 @@
     },
     {
       "source_relpath": "压缩包/补充材料.zip!/补充数据.csv",
+      "source_path_hex": null,
       "source_sha256": "9d3987251583a24384f9b9aec674f7ae55561b51dcbc172cfa2e96672997419e",
       "source_bytes": 17,
       "target_relpath": "spreadsheets/csv/补充数据.csv",
@@ -716,7 +739,7 @@
       "category": "spreadsheets",
       "ext_class": "csv",
       "retention_years": 10,
-      "expires_on": "2036-12-11",
+      "expires_on": "2036-12-12",
       "access_scope": "project-members",
       "origin": "archive:压缩包/补充材料.zip!/补充数据.csv",
       "journal_seq": [
@@ -726,6 +749,7 @@
     },
     {
       "source_relpath": "论文/元数据.xlsx",
+      "source_path_hex": null,
       "source_sha256": "a531b2477a971a40525cd9d960d8d611e724842b2c4385acbc55e74c3f74e888",
       "source_bytes": 2671,
       "target_relpath": "spreadsheets/xlsx/元数据.xlsx",
@@ -742,7 +766,7 @@
       "category": "spreadsheets",
       "ext_class": "xlsx",
       "retention_years": 10,
-      "expires_on": "2036-12-11",
+      "expires_on": "2036-12-12",
       "access_scope": "project-members",
       "origin": "original",
       "journal_seq": [
@@ -1108,14 +1132,14 @@
           "target_relpath": "spreadsheets/csv/P1234_2023_uvvis - 副本.csv",
           "depth": 2,
           "bytes": 72,
-          "mtime_iso": "2026-12-11T16:34:26Z"
+          "mtime_iso": "2026-12-12T04:27:30Z"
         },
         {
           "relpath": "实验数据/备份/P1234_2023_uvvis_副本2.csv",
           "target_relpath": "spreadsheets/csv/P1234_2023_uvvis_副本2.csv",
           "depth": 2,
           "bytes": 72,
-          "mtime_iso": "2026-12-11T16:34:26Z"
+          "mtime_iso": "2026-12-12T04:27:30Z"
         }
       ],
       "rule": "original_then_shallowest_then_oldest",
@@ -1139,7 +1163,7 @@
           "target_relpath": "documents/docx/结题报告_终稿副本.docx",
           "depth": 2,
           "bytes": 2236,
-          "mtime_iso": "2026-12-11T16:34:26Z"
+          "mtime_iso": "2026-12-12T04:27:30Z"
         }
       ],
       "rule": "original_then_shallowest_then_oldest",
@@ -1158,7 +1182,8 @@
         "version_tokens": [
           1,
           2
-        ]
+        ],
+        "partition": "project"
       },
       "members": [
         {
@@ -1166,7 +1191,7 @@
           "target_relpath": "documents/docx/结题报告_v1.docx",
           "sha256": "948605698e44f745745985668cd4c479217b4086c91d930a54159323df7da670",
           "bytes": 2205,
-          "mtime_iso": "2026-12-11T16:34:26Z",
+          "mtime_iso": "2026-12-12T04:27:30Z",
           "version_token": 1
         },
         {
@@ -1174,7 +1199,7 @@
           "target_relpath": "documents/docx/结题报告_v2.docx",
           "sha256": "b6b73edb005f296925d39a60040e458e1e9e53034d17fdb56474a620adc97be9",
           "bytes": 2236,
-          "mtime_iso": "2026-12-11T16:34:26Z",
+          "mtime_iso": "2026-12-12T04:27:30Z",
           "version_token": 2
         }
       ],
@@ -1272,7 +1297,7 @@
       "bytes": 722,
       "mode": "0444",
       "retention_years": 10,
-      "expires_on": "2036-12-11",
+      "expires_on": "2036-12-12",
       "access_scope": "pi-only",
       "source_relpath": "压缩包/补充材料.zip",
       "source_sha256": "08c0bfcdea35641210016c416c0a3652f0002c0d4f011c46a2cb1402df095fbc",
@@ -1284,7 +1309,7 @@
       "bytes": 2219,
       "mode": "0444",
       "retention_years": 10,
-      "expires_on": "2036-12-11",
+      "expires_on": "2036-12-12",
       "access_scope": "project-members",
       "source_relpath": "报告/会议纪要.docx",
       "source_sha256": "10ffa7fa676e791d26f47e1b316cdc42518e08a39be7b4bea79bc9147d597398",
@@ -1296,7 +1321,7 @@
       "bytes": 2214,
       "mode": "0444",
       "retention_years": 10,
-      "expires_on": "2036-12-11",
+      "expires_on": "2036-12-12",
       "access_scope": "project-members",
       "source_relpath": "旧/会议纪要.docx",
       "source_sha256": "acf79fb30e3c0ce42b9a274e25d29efbccfce8e59306d1a06a34cbe43106a42b",
@@ -1308,7 +1333,7 @@
       "bytes": 2205,
       "mode": "0444",
       "retention_years": 10,
-      "expires_on": "2036-12-11",
+      "expires_on": "2036-12-12",
       "access_scope": "project-members",
       "source_relpath": "实验数据/结题报告_v1.docx",
       "source_sha256": "948605698e44f745745985668cd4c479217b4086c91d930a54159323df7da670",
@@ -1320,7 +1345,7 @@
       "bytes": 2236,
       "mode": "0444",
       "retention_years": 10,
-      "expires_on": "2036-12-11",
+      "expires_on": "2036-12-12",
       "access_scope": "project-members",
       "source_relpath": "报告/结题报告_v2.docx",
       "source_sha256": "b6b73edb005f296925d39a60040e458e1e9e53034d17fdb56474a620adc97be9",
@@ -1332,7 +1357,7 @@
       "bytes": 2236,
       "mode": "0444",
       "retention_years": 10,
-      "expires_on": "2036-12-11",
+      "expires_on": "2036-12-12",
       "access_scope": "project-members",
       "source_relpath": "报告/备份/结题报告_终稿副本.docx",
       "source_sha256": "b6b73edb005f296925d39a60040e458e1e9e53034d17fdb56474a620adc97be9",
@@ -1344,7 +1369,7 @@
       "bytes": 53,
       "mode": "0444",
       "retention_years": 10,
-      "expires_on": "2036-12-11",
+      "expires_on": "2036-12-12",
       "access_scope": "project-members",
       "source_relpath": "压缩包/补充材料.zip!/docs/说明.md",
       "source_sha256": "399dd781e12a8a08b12eb6acb6dd164e00d50b7e20840b4b75709463b5898097",
@@ -1356,7 +1381,7 @@
       "bytes": 794,
       "mode": "0444",
       "retention_years": 10,
-      "expires_on": "2036-12-11",
+      "expires_on": "2036-12-12",
       "access_scope": "project-members",
       "source_relpath": "论文/10.5555_j.demo.2023.001.pdf",
       "source_sha256": "b88e9dfc13f0379212a5fb6d5e4a58793c57c4f01a7577c8081ce6c2bbebb0aa",
@@ -1368,7 +1393,7 @@
       "bytes": 522,
       "mode": "0444",
       "retention_years": 10,
-      "expires_on": "2036-12-11",
+      "expires_on": "2036-12-12",
       "access_scope": "project-members",
       "source_relpath": "混杂/损坏的.pdf",
       "source_sha256": "ad8c00b44231836fdaeff2d1726a087d0d267c8e2d98689225ca357abd9496fc",
@@ -1380,7 +1405,7 @@
       "bytes": 39,
       "mode": "0444",
       "retention_years": 10,
-      "expires_on": "2036-12-11",
+      "expires_on": "2036-12-12",
       "access_scope": "project-members",
       "source_relpath": "特殊字符/bad\u0001name.txt",
       "source_sha256": "5b0970b6e25a0c892d1acdc92eff16a01ed9a44559b89e76beb3ee658dfc758c",
@@ -1392,7 +1417,7 @@
       "bytes": 14,
       "mode": "0444",
       "retention_years": 10,
-      "expires_on": "2036-12-11",
+      "expires_on": "2036-12-12",
       "access_scope": "project-members",
       "source_relpath": "压缩包/补充材料.zip!/docs/nested/deep/note.txt",
       "source_sha256": "b007c9b630318d0a3a603165585f591b4d2cf7bda4c99992372a55fcb9eedead",
@@ -1404,7 +1429,7 @@
       "bytes": 0,
       "mode": "0444",
       "retention_years": 10,
-      "expires_on": "2036-12-11",
+      "expires_on": "2036-12-12",
       "access_scope": "project-members",
       "source_relpath": "混杂/空文件.txt",
       "source_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
@@ -1416,7 +1441,7 @@
       "bytes": 69,
       "mode": "0444",
       "retention_years": 5,
-      "expires_on": "2031-12-11",
+      "expires_on": "2031-12-12",
       "access_scope": "project-members",
       "source_relpath": "混杂/其实是PNG的.pdf",
       "source_sha256": "b1ff9c8ea3a780bad09b346c423d2d0e46815926879b18e841d928376a946640",
@@ -1428,7 +1453,7 @@
       "bytes": 72,
       "mode": "0444",
       "retention_years": 10,
-      "expires_on": "2036-12-11",
+      "expires_on": "2036-12-12",
       "access_scope": "project-members",
       "source_relpath": "实验数据/备份/P1234_2023_uvvis - 副本.csv",
       "source_sha256": "e277e77c2ce0c7d5f100dee7dc4ffd01c68e3e46c91cbacffedf9202a11e33f7",
@@ -1440,7 +1465,7 @@
       "bytes": 72,
       "mode": "0444",
       "retention_years": 10,
-      "expires_on": "2036-12-11",
+      "expires_on": "2036-12-12",
       "access_scope": "project-members",
       "source_relpath": "实验数据/2023/UV-Vis/P1234_2023_uvvis.csv",
       "source_sha256": "e277e77c2ce0c7d5f100dee7dc4ffd01c68e3e46c91cbacffedf9202a11e33f7",
@@ -1452,7 +1477,7 @@
       "bytes": 47,
       "mode": "0444",
       "retention_years": 10,
-      "expires_on": "2036-12-11",
+      "expires_on": "2036-12-12",
       "access_scope": "project-members",
       "source_relpath": "实验数据/2023/UV-Vis/原始/P1234_2023_uvvis_raw.csv",
       "source_sha256": "21309fe8a601bda8ea45ccd2df5337e49f4657385ae14b977d16e97cb917c3fb",
@@ -1464,7 +1489,7 @@
       "bytes": 72,
       "mode": "0444",
       "retention_years": 10,
-      "expires_on": "2036-12-11",
+      "expires_on": "2036-12-12",
       "access_scope": "project-members",
       "source_relpath": "实验数据/备份/P1234_2023_uvvis_副本2.csv",
       "source_sha256": "e277e77c2ce0c7d5f100dee7dc4ffd01c68e3e46c91cbacffedf9202a11e33f7",
@@ -1476,7 +1501,7 @@
       "bytes": 211,
       "mode": "0444",
       "retention_years": 10,
-      "expires_on": "2036-12-11",
+      "expires_on": "2036-12-12",
       "access_scope": "project-members",
       "source_relpath": "实验数据/2023/UV-Vis/metadata.csv",
       "source_sha256": "d6b442c0d44fe150bcbbb0d31e0fbf7b7710f7f481194dd77ff276de2893eef1",
@@ -1488,7 +1513,7 @@
       "bytes": 132,
       "mode": "0444",
       "retention_years": 10,
-      "expires_on": "2036-12-11",
+      "expires_on": "2036-12-12",
       "access_scope": "project-members",
       "source_relpath": "实验数据/metadata.csv",
       "source_sha256": "86ffb71ed289a67a9e896e15417f31026ed4d8195dc6cb50d07f527b5bd8ac87",
@@ -1500,7 +1525,7 @@
       "bytes": 21,
       "mode": "0444",
       "retention_years": 10,
-      "expires_on": "2036-12-11",
+      "expires_on": "2036-12-12",
       "access_scope": "project-members",
       "source_relpath": "特殊字符/数据（最终版）#2 [修订].csv",
       "source_sha256": "ff5befdb93958e7c43636848faedec8ff2adc06488e60a39d4072e116b78d3e5",
@@ -1512,7 +1537,7 @@
       "bytes": 17,
       "mode": "0444",
       "retention_years": 10,
-      "expires_on": "2036-12-11",
+      "expires_on": "2036-12-12",
       "access_scope": "project-members",
       "source_relpath": "压缩包/补充材料.zip!/补充数据.csv",
       "source_sha256": "9d3987251583a24384f9b9aec674f7ae55561b51dcbc172cfa2e96672997419e",
@@ -1524,7 +1549,7 @@
       "bytes": 2671,
       "mode": "0444",
       "retention_years": 10,
-      "expires_on": "2036-12-11",
+      "expires_on": "2036-12-12",
       "access_scope": "project-members",
       "source_relpath": "论文/元数据.xlsx",
       "source_sha256": "a531b2477a971a40525cd9d960d8d611e724842b2c4385acbc55e74c3f74e888",
@@ -1685,7 +1710,7 @@
     {
       "path": "深层01/深层02/深层03/深层04/深层05/深层06/深层07/深层08/深层09/深层10/深层11/深层12/深层13/深层14/深层15/深层说明.txt",
       "kind": "too_deep",
-      "reason": "源目录深度 15 超过约定上限 12；进入未处理清单并建议人工确认",
+      "reason": "源目录深度 15 超过约定上限 12；按 policy 拒收并建议人工确认",
       "suggestion": "确认该深层目录是否必要；可先在源端扁平化到约定深度内再重跑",
       "evidence": null,
       "bytes": 83,
@@ -1807,6 +1832,7 @@
     "migration_table": [
       {
         "source_relpath": "压缩包/补充材料.zip",
+        "source_path_hex": null,
         "source_sha256": "08c0bfcdea35641210016c416c0a3652f0002c0d4f011c46a2cb1402df095fbc",
         "source_bytes": 722,
         "target_relpath": "archives/zip/补充材料.zip",
@@ -1823,7 +1849,7 @@
         "category": "archives",
         "ext_class": "zip",
         "retention_years": 10,
-        "expires_on": "2036-12-11",
+        "expires_on": "2036-12-12",
         "access_scope": "pi-only",
         "origin": "original",
         "journal_seq": [
@@ -1833,6 +1859,7 @@
       },
       {
         "source_relpath": "报告/会议纪要.docx",
+        "source_path_hex": null,
         "source_sha256": "10ffa7fa676e791d26f47e1b316cdc42518e08a39be7b4bea79bc9147d597398",
         "source_bytes": 2219,
         "target_relpath": "documents/docx/会议纪要.docx",
@@ -1849,7 +1876,7 @@
         "category": "documents",
         "ext_class": "docx",
         "retention_years": 10,
-        "expires_on": "2036-12-11",
+        "expires_on": "2036-12-12",
         "access_scope": "project-members",
         "origin": "original",
         "journal_seq": [
@@ -1859,6 +1886,7 @@
       },
       {
         "source_relpath": "旧/会议纪要.docx",
+        "source_path_hex": null,
         "source_sha256": "acf79fb30e3c0ce42b9a274e25d29efbccfce8e59306d1a06a34cbe43106a42b",
         "source_bytes": 2214,
         "target_relpath": "documents/docx/会议纪要__c2.docx",
@@ -1877,7 +1905,7 @@
         "category": "documents",
         "ext_class": "docx",
         "retention_years": 10,
-        "expires_on": "2036-12-11",
+        "expires_on": "2036-12-12",
         "access_scope": "project-members",
         "origin": "original",
         "journal_seq": [
@@ -1938,14 +1966,14 @@
             "target_relpath": "spreadsheets/csv/P1234_2023_uvvis - 副本.csv",
             "depth": 2,
             "bytes": 72,
-            "mtime_iso": "2026-12-11T16:34:26Z"
+            "mtime_iso": "2026-12-12T04:27:30Z"
           },
           {
             "relpath": "实验数据/备份/P1234_2023_uvvis_副本2.csv",
             "target_relpath": "spreadsheets/csv/P1234_2023_uvvis_副本2.csv",
             "depth": 2,
             "bytes": 72,
-            "mtime_iso": "2026-12-11T16:34:26Z"
+            "mtime_iso": "2026-12-12T04:27:30Z"
           }
         ],
         "rule": "original_then_shallowest_then_oldest",
@@ -1969,7 +1997,7 @@
             "target_relpath": "documents/docx/结题报告_终稿副本.docx",
             "depth": 2,
             "bytes": 2236,
-            "mtime_iso": "2026-12-11T16:34:26Z"
+            "mtime_iso": "2026-12-12T04:27:30Z"
           }
         ],
         "rule": "original_then_shallowest_then_oldest",
@@ -1988,7 +2016,8 @@
           "version_tokens": [
             1,
             2
-          ]
+          ],
+          "partition": "project"
         },
         "members": [
           {
@@ -1996,7 +2025,7 @@
             "target_relpath": "documents/docx/结题报告_v1.docx",
             "sha256": "948605698e44f745745985668cd4c479217b4086c91d930a54159323df7da670",
             "bytes": 2205,
-            "mtime_iso": "2026-12-11T16:34:26Z",
+            "mtime_iso": "2026-12-12T04:27:30Z",
             "version_token": 1
           },
           {
@@ -2004,7 +2033,7 @@
             "target_relpath": "documents/docx/结题报告_v2.docx",
             "sha256": "b6b73edb005f296925d39a60040e458e1e9e53034d17fdb56474a620adc97be9",
             "bytes": 2236,
-            "mtime_iso": "2026-12-11T16:34:26Z",
+            "mtime_iso": "2026-12-12T04:27:30Z",
             "version_token": 2
           }
         ],
@@ -2045,7 +2074,7 @@
         "bytes": 722,
         "mode": "0444",
         "retention_years": 10,
-        "expires_on": "2036-12-11",
+        "expires_on": "2036-12-12",
         "access_scope": "pi-only",
         "source_relpath": "压缩包/补充材料.zip",
         "source_sha256": "08c0bfcdea35641210016c416c0a3652f0002c0d4f011c46a2cb1402df095fbc",
@@ -2057,7 +2086,7 @@
         "bytes": 2219,
         "mode": "0444",
         "retention_years": 10,
-        "expires_on": "2036-12-11",
+        "expires_on": "2036-12-12",
         "access_scope": "project-members",
         "source_relpath": "报告/会议纪要.docx",
         "source_sha256": "10ffa7fa676e791d26f47e1b316cdc42518e08a39be7b4bea79bc9147d597398",
@@ -2069,7 +2098,7 @@
         "bytes": 2214,
         "mode": "0444",
         "retention_years": 10,
-        "expires_on": "2036-12-11",
+        "expires_on": "2036-12-12",
         "access_scope": "project-members",
         "source_relpath": "旧/会议纪要.docx",
         "source_sha256": "acf79fb30e3c0ce42b9a274e25d29efbccfce8e59306d1a06a34cbe43106a42b",
@@ -2205,7 +2234,7 @@
         "violations": 0,
         "detail": {
           "fingerprint": "b8bbb16cb93accc37fa914e7d395d9133637e1b79b1bc25f76c68489843bceb9",
-          "policy_fingerprint": "d1128d4f4bc641bf",
+          "policy_fingerprint": "61725daad98b9b06",
           "method": "sha256 over sorted (target_relpath, target_sha256)",
           "expected": null,
           "violation_count": 0
@@ -2293,7 +2322,7 @@
         "title": "同一输入可复跑出同一棵目录树（运行指纹一致）",
         "ok": true,
         "fingerprint": "b8bbb16cb93accc37fa914e7d395d9133637e1b79b1bc25f76c68489843bceb9",
-        "policy_fingerprint": "d1128d4f4bc641bf",
+        "policy_fingerprint": "61725daad98b9b06",
         "method": "sha256 over sorted (target_relpath, target_sha256)",
         "expected": null,
         "violations": [],
@@ -2383,7 +2412,2305 @@
     }
   ],
   "notes": [],
-  "runtime_seconds": 0.975,
+  "metadata_table": [
+    {
+      "file": "压缩包/补充材料.zip",
+      "field": "project_id",
+      "value": "",
+      "source": "",
+      "locator": "",
+      "method": "",
+      "confidence": "",
+      "status": "missing",
+      "note": "允许来源：filename, companion, manual；未找到，留空不猜"
+    },
+    {
+      "file": "压缩包/补充材料.zip",
+      "field": "year",
+      "value": "",
+      "source": "",
+      "locator": "",
+      "method": "",
+      "confidence": "",
+      "status": "missing",
+      "note": "允许来源：filename, companion, manual；未找到，留空不猜"
+    },
+    {
+      "file": "压缩包/补充材料.zip",
+      "field": "doc_type",
+      "value": "supplement",
+      "source": "filename",
+      "locator": "压缩包/补充材料.zip#filename:keyword=补充",
+      "method": "filename_keyword",
+      "confidence": 0.6,
+      "status": "filled",
+      "note": ""
+    },
+    {
+      "file": "压缩包/补充材料.zip",
+      "field": "instrument",
+      "value": "",
+      "source": "",
+      "locator": "",
+      "method": "",
+      "confidence": "",
+      "status": "missing",
+      "note": "允许来源：companion, embedded, manual；未找到，留空不猜"
+    },
+    {
+      "file": "压缩包/补充材料.zip",
+      "field": "data_type",
+      "value": "",
+      "source": "",
+      "locator": "",
+      "method": "",
+      "confidence": "",
+      "status": "missing",
+      "note": "允许来源：companion, manual；未找到，留空不猜"
+    },
+    {
+      "file": "压缩包/补充材料.zip",
+      "field": "authors",
+      "value": "",
+      "source": "",
+      "locator": "",
+      "method": "",
+      "confidence": "",
+      "status": "missing",
+      "note": "允许来源：companion, embedded, manual；未找到，留空不猜"
+    },
+    {
+      "file": "压缩包/补充材料.zip",
+      "field": "title",
+      "value": "",
+      "source": "",
+      "locator": "",
+      "method": "",
+      "confidence": "",
+      "status": "missing",
+      "note": "允许来源：companion, embedded, manual；未找到，留空不猜"
+    },
+    {
+      "file": "压缩包/补充材料.zip",
+      "field": "doi",
+      "value": "",
+      "source": "",
+      "locator": "",
+      "method": "",
+      "confidence": "",
+      "status": "missing",
+      "note": "允许来源：companion, embedded, manual；未找到，留空不猜"
+    },
+    {
+      "file": "压缩包/补充材料.zip",
+      "field": "sample_id",
+      "value": "",
+      "source": "",
+      "locator": "",
+      "method": "",
+      "confidence": "",
+      "status": "missing",
+      "note": "允许来源：companion, manual；未找到，留空不猜"
+    },
+    {
+      "file": "压缩包/补充材料.zip!/docs/nested/deep/note.txt",
+      "field": "project_id",
+      "value": "",
+      "source": "",
+      "locator": "",
+      "method": "",
+      "confidence": "",
+      "status": "missing",
+      "note": "允许来源：filename, companion, manual；未找到，留空不猜"
+    },
+    {
+      "file": "压缩包/补充材料.zip!/docs/nested/deep/note.txt",
+      "field": "year",
+      "value": "",
+      "source": "",
+      "locator": "",
+      "method": "",
+      "confidence": "",
+      "status": "missing",
+      "note": "允许来源：filename, companion, manual；未找到，留空不猜"
+    },
+    {
+      "file": "压缩包/补充材料.zip!/docs/nested/deep/note.txt",
+      "field": "doc_type",
+      "value": "note",
+      "source": "filename",
+      "locator": "压缩包/补充材料.zip!/docs/nested/deep/note.txt#filename:keyword=note",
+      "method": "filename_keyword",
+      "confidence": 0.6,
+      "status": "filled",
+      "note": ""
+    },
+    {
+      "file": "压缩包/补充材料.zip!/docs/nested/deep/note.txt",
+      "field": "instrument",
+      "value": "",
+      "source": "",
+      "locator": "",
+      "method": "",
+      "confidence": "",
+      "status": "missing",
+      "note": "允许来源：companion, embedded, manual；未找到，留空不猜"
+    },
+    {
+      "file": "压缩包/补充材料.zip!/docs/nested/deep/note.txt",
+      "field": "data_type",
+      "value": "",
+      "source": "",
+      "locator": "",
+      "method": "",
+      "confidence": "",
+      "status": "missing",
+      "note": "允许来源：companion, manual；未找到，留空不猜"
+    },
+    {
+      "file": "压缩包/补充材料.zip!/docs/nested/deep/note.txt",
+      "field": "authors",
+      "value": "",
+      "source": "",
+      "locator": "",
+      "method": "",
+      "confidence": "",
+      "status": "missing",
+      "note": "允许来源：companion, embedded, manual；未找到，留空不猜"
+    },
+    {
+      "file": "压缩包/补充材料.zip!/docs/nested/deep/note.txt",
+      "field": "title",
+      "value": "",
+      "source": "",
+      "locator": "",
+      "method": "",
+      "confidence": "",
+      "status": "missing",
+      "note": "允许来源：companion, embedded, manual；未找到，留空不猜"
+    },
+    {
+      "file": "压缩包/补充材料.zip!/docs/nested/deep/note.txt",
+      "field": "doi",
+      "value": "",
+      "source": "",
+      "locator": "",
+      "method": "",
+      "confidence": "",
+      "status": "missing",
+      "note": "允许来源：companion, embedded, manual；未找到，留空不猜"
+    },
+    {
+      "file": "压缩包/补充材料.zip!/docs/nested/deep/note.txt",
+      "field": "sample_id",
+      "value": "",
+      "source": "",
+      "locator": "",
+      "method": "",
+      "confidence": "",
+      "status": "missing",
+      "note": "允许来源：companion, manual；未找到，留空不猜"
+    },
+    {
+      "file": "压缩包/补充材料.zip!/docs/说明.md",
+      "field": "project_id",
+      "value": "",
+      "source": "",
+      "locator": "",
+      "method": "",
+      "confidence": "",
+      "status": "missing",
+      "note": "允许来源：filename, companion, manual；未找到，留空不猜"
+    },
+    {
+      "file": "压缩包/补充材料.zip!/docs/说明.md",
+      "field": "year",
+      "value": "",
+      "source": "",
+      "locator": "",
+      "method": "",
+      "confidence": "",
+      "status": "missing",
+      "note": "允许来源：filename, companion, manual；未找到，留空不猜"
+    },
+    {
+      "file": "压缩包/补充材料.zip!/docs/说明.md",
+      "field": "doc_type",
+      "value": "",
+      "source": "",
+      "locator": "",
+      "method": "",
+      "confidence": "",
+      "status": "missing",
+      "note": "允许来源：filename, companion, manual；未找到，留空不猜"
+    },
+    {
+      "file": "压缩包/补充材料.zip!/docs/说明.md",
+      "field": "instrument",
+      "value": "",
+      "source": "",
+      "locator": "",
+      "method": "",
+      "confidence": "",
+      "status": "missing",
+      "note": "允许来源：companion, embedded, manual；未找到，留空不猜"
+    },
+    {
+      "file": "压缩包/补充材料.zip!/docs/说明.md",
+      "field": "data_type",
+      "value": "",
+      "source": "",
+      "locator": "",
+      "method": "",
+      "confidence": "",
+      "status": "missing",
+      "note": "允许来源：companion, manual；未找到，留空不猜"
+    },
+    {
+      "file": "压缩包/补充材料.zip!/docs/说明.md",
+      "field": "authors",
+      "value": "",
+      "source": "",
+      "locator": "",
+      "method": "",
+      "confidence": "",
+      "status": "missing",
+      "note": "允许来源：companion, embedded, manual；未找到，留空不猜"
+    },
+    {
+      "file": "压缩包/补充材料.zip!/docs/说明.md",
+      "field": "title",
+      "value": "",
+      "source": "",
+      "locator": "",
+      "method": "",
+      "confidence": "",
+      "status": "missing",
+      "note": "允许来源：companion, embedded, manual；未找到，留空不猜"
+    },
+    {
+      "file": "压缩包/补充材料.zip!/docs/说明.md",
+      "field": "doi",
+      "value": "",
+      "source": "",
+      "locator": "",
+      "method": "",
+      "confidence": "",
+      "status": "missing",
+      "note": "允许来源：companion, embedded, manual；未找到，留空不猜"
+    },
+    {
+      "file": "压缩包/补充材料.zip!/docs/说明.md",
+      "field": "sample_id",
+      "value": "",
+      "source": "",
+      "locator": "",
+      "method": "",
+      "confidence": "",
+      "status": "missing",
+      "note": "允许来源：companion, manual；未找到，留空不猜"
+    },
+    {
+      "file": "压缩包/补充材料.zip!/补充数据.csv",
+      "field": "project_id",
+      "value": "",
+      "source": "",
+      "locator": "",
+      "method": "",
+      "confidence": "",
+      "status": "missing",
+      "note": "允许来源：filename, companion, manual；未找到，留空不猜"
+    },
+    {
+      "file": "压缩包/补充材料.zip!/补充数据.csv",
+      "field": "year",
+      "value": "",
+      "source": "",
+      "locator": "",
+      "method": "",
+      "confidence": "",
+      "status": "missing",
+      "note": "允许来源：filename, companion, manual；未找到，留空不猜"
+    },
+    {
+      "file": "压缩包/补充材料.zip!/补充数据.csv",
+      "field": "doc_type",
+      "value": "supplement",
+      "source": "filename",
+      "locator": "压缩包/补充材料.zip!/补充数据.csv#filename:keyword=补充",
+      "method": "filename_keyword",
+      "confidence": 0.6,
+      "status": "filled",
+      "note": ""
+    },
+    {
+      "file": "压缩包/补充材料.zip!/补充数据.csv",
+      "field": "instrument",
+      "value": "",
+      "source": "",
+      "locator": "",
+      "method": "",
+      "confidence": "",
+      "status": "missing",
+      "note": "允许来源：companion, embedded, manual；未找到，留空不猜"
+    },
+    {
+      "file": "压缩包/补充材料.zip!/补充数据.csv",
+      "field": "data_type",
+      "value": "",
+      "source": "",
+      "locator": "",
+      "method": "",
+      "confidence": "",
+      "status": "missing",
+      "note": "允许来源：companion, manual；未找到，留空不猜"
+    },
+    {
+      "file": "压缩包/补充材料.zip!/补充数据.csv",
+      "field": "authors",
+      "value": "",
+      "source": "",
+      "locator": "",
+      "method": "",
+      "confidence": "",
+      "status": "missing",
+      "note": "允许来源：companion, embedded, manual；未找到，留空不猜"
+    },
+    {
+      "file": "压缩包/补充材料.zip!/补充数据.csv",
+      "field": "title",
+      "value": "",
+      "source": "",
+      "locator": "",
+      "method": "",
+      "confidence": "",
+      "status": "missing",
+      "note": "允许来源：companion, embedded, manual；未找到，留空不猜"
+    },
+    {
+      "file": "压缩包/补充材料.zip!/补充数据.csv",
+      "field": "doi",
+      "value": "",
+      "source": "",
+      "locator": "",
+      "method": "",
+      "confidence": "",
+      "status": "missing",
+      "note": "允许来源：companion, embedded, manual；未找到，留空不猜"
+    },
+    {
+      "file": "压缩包/补充材料.zip!/补充数据.csv",
+      "field": "sample_id",
+      "value": "",
+      "source": "",
+      "locator": "",
+      "method": "",
+      "confidence": "",
+      "status": "missing",
+      "note": "允许来源：companion, manual；未找到，留空不猜"
+    },
+    {
+      "file": "实验数据/2023/UV-Vis/P1234_2023_uvvis.csv",
+      "field": "project_id",
+      "value": "P1234",
+      "source": "companion",
+      "locator": "实验数据/2023/UV-Vis/P1234_2023_uvvis.csv#实验数据/2023/UV-Vis/metadata.csv:row=2,col=项目编号",
+      "method": "companion_table:lab-sidecar",
+      "confidence": 0.95,
+      "status": "filled",
+      "note": ""
+    },
+    {
+      "file": "实验数据/2023/UV-Vis/P1234_2023_uvvis.csv",
+      "field": "year",
+      "value": 2022,
+      "source": "companion",
+      "locator": "实验数据/2023/UV-Vis/P1234_2023_uvvis.csv#实验数据/2023/UV-Vis/metadata.csv:row=2,col=年份",
+      "method": "companion_table:lab-sidecar",
+      "confidence": 0.95,
+      "status": "conflict",
+      "note": ""
+    },
+    {
+      "file": "实验数据/2023/UV-Vis/P1234_2023_uvvis.csv",
+      "field": "doc_type",
+      "value": "",
+      "source": "",
+      "locator": "",
+      "method": "",
+      "confidence": "",
+      "status": "missing",
+      "note": "允许来源：filename, companion, manual；未找到，留空不猜"
+    },
+    {
+      "file": "实验数据/2023/UV-Vis/P1234_2023_uvvis.csv",
+      "field": "instrument",
+      "value": "Shimadzu UV-2600",
+      "source": "companion",
+      "locator": "实验数据/2023/UV-Vis/P1234_2023_uvvis.csv#实验数据/2023/UV-Vis/metadata.csv:row=2,col=仪器型号",
+      "method": "companion_table:lab-sidecar",
+      "confidence": 0.95,
+      "status": "filled",
+      "note": ""
+    },
+    {
+      "file": "实验数据/2023/UV-Vis/P1234_2023_uvvis.csv",
+      "field": "data_type",
+      "value": "紫外可见光谱",
+      "source": "companion",
+      "locator": "实验数据/2023/UV-Vis/P1234_2023_uvvis.csv#实验数据/2023/UV-Vis/metadata.csv:row=2,col=数据类型",
+      "method": "companion_table:lab-sidecar",
+      "confidence": 0.95,
+      "status": "filled",
+      "note": ""
+    },
+    {
+      "file": "实验数据/2023/UV-Vis/P1234_2023_uvvis.csv",
+      "field": "authors",
+      "value": "张三",
+      "source": "companion",
+      "locator": "实验数据/2023/UV-Vis/P1234_2023_uvvis.csv#实验数据/2023/UV-Vis/metadata.csv:row=2,col=作者",
+      "method": "companion_table:lab-sidecar",
+      "confidence": 0.95,
+      "status": "filled",
+      "note": ""
+    },
+    {
+      "file": "实验数据/2023/UV-Vis/P1234_2023_uvvis.csv",
+      "field": "title",
+      "value": "",
+      "source": "",
+      "locator": "",
+      "method": "",
+      "confidence": "",
+      "status": "missing",
+      "note": "允许来源：companion, embedded, manual；未找到，留空不猜"
+    },
+    {
+      "file": "实验数据/2023/UV-Vis/P1234_2023_uvvis.csv",
+      "field": "doi",
+      "value": "",
+      "source": "",
+      "locator": "",
+      "method": "",
+      "confidence": "",
+      "status": "missing",
+      "note": "允许来源：companion, embedded, manual；未找到，留空不猜"
+    },
+    {
+      "file": "实验数据/2023/UV-Vis/P1234_2023_uvvis.csv",
+      "field": "sample_id",
+      "value": "",
+      "source": "",
+      "locator": "",
+      "method": "",
+      "confidence": "",
+      "status": "missing",
+      "note": "允许来源：companion, manual；未找到，留空不猜"
+    },
+    {
+      "file": "实验数据/2023/UV-Vis/metadata.csv",
+      "field": "project_id",
+      "value": "",
+      "source": "",
+      "locator": "",
+      "method": "",
+      "confidence": "",
+      "status": "missing",
+      "note": "允许来源：filename, companion, manual；未找到，留空不猜"
+    },
+    {
+      "file": "实验数据/2023/UV-Vis/metadata.csv",
+      "field": "year",
+      "value": "",
+      "source": "",
+      "locator": "",
+      "method": "",
+      "confidence": "",
+      "status": "missing",
+      "note": "允许来源：filename, companion, manual；未找到，留空不猜"
+    },
+    {
+      "file": "实验数据/2023/UV-Vis/metadata.csv",
+      "field": "doc_type",
+      "value": "data",
+      "source": "filename",
+      "locator": "实验数据/2023/UV-Vis/metadata.csv#filename:keyword=data",
+      "method": "filename_keyword",
+      "confidence": 0.6,
+      "status": "filled",
+      "note": ""
+    },
+    {
+      "file": "实验数据/2023/UV-Vis/metadata.csv",
+      "field": "instrument",
+      "value": "",
+      "source": "",
+      "locator": "",
+      "method": "",
+      "confidence": "",
+      "status": "missing",
+      "note": "允许来源：companion, embedded, manual；未找到，留空不猜"
+    },
+    {
+      "file": "实验数据/2023/UV-Vis/metadata.csv",
+      "field": "data_type",
+      "value": "",
+      "source": "",
+      "locator": "",
+      "method": "",
+      "confidence": "",
+      "status": "missing",
+      "note": "允许来源：companion, manual；未找到，留空不猜"
+    },
+    {
+      "file": "实验数据/2023/UV-Vis/metadata.csv",
+      "field": "authors",
+      "value": "",
+      "source": "",
+      "locator": "",
+      "method": "",
+      "confidence": "",
+      "status": "missing",
+      "note": "允许来源：companion, embedded, manual；未找到，留空不猜"
+    },
+    {
+      "file": "实验数据/2023/UV-Vis/metadata.csv",
+      "field": "title",
+      "value": "",
+      "source": "",
+      "locator": "",
+      "method": "",
+      "confidence": "",
+      "status": "missing",
+      "note": "允许来源：companion, embedded, manual；未找到，留空不猜"
+    },
+    {
+      "file": "实验数据/2023/UV-Vis/metadata.csv",
+      "field": "doi",
+      "value": "",
+      "source": "",
+      "locator": "",
+      "method": "",
+      "confidence": "",
+      "status": "missing",
+      "note": "允许来源：companion, embedded, manual；未找到，留空不猜"
+    },
+    {
+      "file": "实验数据/2023/UV-Vis/metadata.csv",
+      "field": "sample_id",
+      "value": "",
+      "source": "",
+      "locator": "",
+      "method": "",
+      "confidence": "",
+      "status": "missing",
+      "note": "允许来源：companion, manual；未找到，留空不猜"
+    },
+    {
+      "file": "实验数据/2023/UV-Vis/原始/P1234_2023_uvvis_raw.csv",
+      "field": "project_id",
+      "value": "P1234",
+      "source": "filename",
+      "locator": "实验数据/2023/UV-Vis/原始/P1234_2023_uvvis_raw.csv#filename:pattern=project-P",
+      "method": "filename_pattern",
+      "confidence": 0.7,
+      "status": "filled",
+      "note": ""
+    },
+    {
+      "file": "实验数据/2023/UV-Vis/原始/P1234_2023_uvvis_raw.csv",
+      "field": "year",
+      "value": 2023,
+      "source": "filename",
+      "locator": "实验数据/2023/UV-Vis/原始/P1234_2023_uvvis_raw.csv#filename:pattern=year-4digit",
+      "method": "filename_pattern",
+      "confidence": 0.7,
+      "status": "filled",
+      "note": ""
+    },
+    {
+      "file": "实验数据/2023/UV-Vis/原始/P1234_2023_uvvis_raw.csv",
+      "field": "doc_type",
+      "value": "",
+      "source": "",
+      "locator": "",
+      "method": "",
+      "confidence": "",
+      "status": "missing",
+      "note": "允许来源：filename, companion, manual；未找到，留空不猜"
+    },
+    {
+      "file": "实验数据/2023/UV-Vis/原始/P1234_2023_uvvis_raw.csv",
+      "field": "instrument",
+      "value": "",
+      "source": "",
+      "locator": "",
+      "method": "",
+      "confidence": "",
+      "status": "missing",
+      "note": "允许来源：companion, embedded, manual；未找到，留空不猜"
+    },
+    {
+      "file": "实验数据/2023/UV-Vis/原始/P1234_2023_uvvis_raw.csv",
+      "field": "data_type",
+      "value": "",
+      "source": "",
+      "locator": "",
+      "method": "",
+      "confidence": "",
+      "status": "missing",
+      "note": "允许来源：companion, manual；未找到，留空不猜"
+    },
+    {
+      "file": "实验数据/2023/UV-Vis/原始/P1234_2023_uvvis_raw.csv",
+      "field": "authors",
+      "value": "",
+      "source": "",
+      "locator": "",
+      "method": "",
+      "confidence": "",
+      "status": "missing",
+      "note": "允许来源：companion, embedded, manual；未找到，留空不猜"
+    },
+    {
+      "file": "实验数据/2023/UV-Vis/原始/P1234_2023_uvvis_raw.csv",
+      "field": "title",
+      "value": "",
+      "source": "",
+      "locator": "",
+      "method": "",
+      "confidence": "",
+      "status": "missing",
+      "note": "允许来源：companion, embedded, manual；未找到，留空不猜"
+    },
+    {
+      "file": "实验数据/2023/UV-Vis/原始/P1234_2023_uvvis_raw.csv",
+      "field": "doi",
+      "value": "",
+      "source": "",
+      "locator": "",
+      "method": "",
+      "confidence": "",
+      "status": "missing",
+      "note": "允许来源：companion, embedded, manual；未找到，留空不猜"
+    },
+    {
+      "file": "实验数据/2023/UV-Vis/原始/P1234_2023_uvvis_raw.csv",
+      "field": "sample_id",
+      "value": "",
+      "source": "",
+      "locator": "",
+      "method": "",
+      "confidence": "",
+      "status": "missing",
+      "note": "允许来源：companion, manual；未找到，留空不猜"
+    },
+    {
+      "file": "实验数据/metadata.csv",
+      "field": "project_id",
+      "value": "",
+      "source": "",
+      "locator": "",
+      "method": "",
+      "confidence": "",
+      "status": "missing",
+      "note": "允许来源：filename, companion, manual；未找到，留空不猜"
+    },
+    {
+      "file": "实验数据/metadata.csv",
+      "field": "year",
+      "value": "",
+      "source": "",
+      "locator": "",
+      "method": "",
+      "confidence": "",
+      "status": "missing",
+      "note": "允许来源：filename, companion, manual；未找到，留空不猜"
+    },
+    {
+      "file": "实验数据/metadata.csv",
+      "field": "doc_type",
+      "value": "data",
+      "source": "filename",
+      "locator": "实验数据/metadata.csv#filename:keyword=data",
+      "method": "filename_keyword",
+      "confidence": 0.6,
+      "status": "filled",
+      "note": ""
+    },
+    {
+      "file": "实验数据/metadata.csv",
+      "field": "instrument",
+      "value": "",
+      "source": "",
+      "locator": "",
+      "method": "",
+      "confidence": "",
+      "status": "missing",
+      "note": "允许来源：companion, embedded, manual；未找到，留空不猜"
+    },
+    {
+      "file": "实验数据/metadata.csv",
+      "field": "data_type",
+      "value": "",
+      "source": "",
+      "locator": "",
+      "method": "",
+      "confidence": "",
+      "status": "missing",
+      "note": "允许来源：companion, manual；未找到，留空不猜"
+    },
+    {
+      "file": "实验数据/metadata.csv",
+      "field": "authors",
+      "value": "",
+      "source": "",
+      "locator": "",
+      "method": "",
+      "confidence": "",
+      "status": "missing",
+      "note": "允许来源：companion, embedded, manual；未找到，留空不猜"
+    },
+    {
+      "file": "实验数据/metadata.csv",
+      "field": "title",
+      "value": "",
+      "source": "",
+      "locator": "",
+      "method": "",
+      "confidence": "",
+      "status": "missing",
+      "note": "允许来源：companion, embedded, manual；未找到，留空不猜"
+    },
+    {
+      "file": "实验数据/metadata.csv",
+      "field": "doi",
+      "value": "",
+      "source": "",
+      "locator": "",
+      "method": "",
+      "confidence": "",
+      "status": "missing",
+      "note": "允许来源：companion, embedded, manual；未找到，留空不猜"
+    },
+    {
+      "file": "实验数据/metadata.csv",
+      "field": "sample_id",
+      "value": "",
+      "source": "",
+      "locator": "",
+      "method": "",
+      "confidence": "",
+      "status": "missing",
+      "note": "允许来源：companion, manual；未找到，留空不猜"
+    },
+    {
+      "file": "实验数据/备份/P1234_2023_uvvis - 副本.csv",
+      "field": "project_id",
+      "value": "P1234",
+      "source": "filename",
+      "locator": "实验数据/备份/P1234_2023_uvvis - 副本.csv#filename:pattern=project-P",
+      "method": "filename_pattern",
+      "confidence": 0.7,
+      "status": "filled",
+      "note": ""
+    },
+    {
+      "file": "实验数据/备份/P1234_2023_uvvis - 副本.csv",
+      "field": "year",
+      "value": 2023,
+      "source": "filename",
+      "locator": "实验数据/备份/P1234_2023_uvvis - 副本.csv#filename:pattern=year-4digit",
+      "method": "filename_pattern",
+      "confidence": 0.7,
+      "status": "filled",
+      "note": ""
+    },
+    {
+      "file": "实验数据/备份/P1234_2023_uvvis - 副本.csv",
+      "field": "doc_type",
+      "value": "",
+      "source": "",
+      "locator": "",
+      "method": "",
+      "confidence": "",
+      "status": "missing",
+      "note": "允许来源：filename, companion, manual；未找到，留空不猜"
+    },
+    {
+      "file": "实验数据/备份/P1234_2023_uvvis - 副本.csv",
+      "field": "instrument",
+      "value": "",
+      "source": "",
+      "locator": "",
+      "method": "",
+      "confidence": "",
+      "status": "missing",
+      "note": "允许来源：companion, embedded, manual；未找到，留空不猜"
+    },
+    {
+      "file": "实验数据/备份/P1234_2023_uvvis - 副本.csv",
+      "field": "data_type",
+      "value": "",
+      "source": "",
+      "locator": "",
+      "method": "",
+      "confidence": "",
+      "status": "missing",
+      "note": "允许来源：companion, manual；未找到，留空不猜"
+    },
+    {
+      "file": "实验数据/备份/P1234_2023_uvvis - 副本.csv",
+      "field": "authors",
+      "value": "",
+      "source": "",
+      "locator": "",
+      "method": "",
+      "confidence": "",
+      "status": "missing",
+      "note": "允许来源：companion, embedded, manual；未找到，留空不猜"
+    },
+    {
+      "file": "实验数据/备份/P1234_2023_uvvis - 副本.csv",
+      "field": "title",
+      "value": "",
+      "source": "",
+      "locator": "",
+      "method": "",
+      "confidence": "",
+      "status": "missing",
+      "note": "允许来源：companion, embedded, manual；未找到，留空不猜"
+    },
+    {
+      "file": "实验数据/备份/P1234_2023_uvvis - 副本.csv",
+      "field": "doi",
+      "value": "",
+      "source": "",
+      "locator": "",
+      "method": "",
+      "confidence": "",
+      "status": "missing",
+      "note": "允许来源：companion, embedded, manual；未找到，留空不猜"
+    },
+    {
+      "file": "实验数据/备份/P1234_2023_uvvis - 副本.csv",
+      "field": "sample_id",
+      "value": "",
+      "source": "",
+      "locator": "",
+      "method": "",
+      "confidence": "",
+      "status": "missing",
+      "note": "允许来源：companion, manual；未找到，留空不猜"
+    },
+    {
+      "file": "实验数据/备份/P1234_2023_uvvis_副本2.csv",
+      "field": "project_id",
+      "value": "P1234",
+      "source": "filename",
+      "locator": "实验数据/备份/P1234_2023_uvvis_副本2.csv#filename:pattern=project-P",
+      "method": "filename_pattern",
+      "confidence": 0.7,
+      "status": "filled",
+      "note": ""
+    },
+    {
+      "file": "实验数据/备份/P1234_2023_uvvis_副本2.csv",
+      "field": "year",
+      "value": 2023,
+      "source": "filename",
+      "locator": "实验数据/备份/P1234_2023_uvvis_副本2.csv#filename:pattern=year-4digit",
+      "method": "filename_pattern",
+      "confidence": 0.7,
+      "status": "filled",
+      "note": ""
+    },
+    {
+      "file": "实验数据/备份/P1234_2023_uvvis_副本2.csv",
+      "field": "doc_type",
+      "value": "",
+      "source": "",
+      "locator": "",
+      "method": "",
+      "confidence": "",
+      "status": "missing",
+      "note": "允许来源：filename, companion, manual；未找到，留空不猜"
+    },
+    {
+      "file": "实验数据/备份/P1234_2023_uvvis_副本2.csv",
+      "field": "instrument",
+      "value": "",
+      "source": "",
+      "locator": "",
+      "method": "",
+      "confidence": "",
+      "status": "missing",
+      "note": "允许来源：companion, embedded, manual；未找到，留空不猜"
+    },
+    {
+      "file": "实验数据/备份/P1234_2023_uvvis_副本2.csv",
+      "field": "data_type",
+      "value": "",
+      "source": "",
+      "locator": "",
+      "method": "",
+      "confidence": "",
+      "status": "missing",
+      "note": "允许来源：companion, manual；未找到，留空不猜"
+    },
+    {
+      "file": "实验数据/备份/P1234_2023_uvvis_副本2.csv",
+      "field": "authors",
+      "value": "",
+      "source": "",
+      "locator": "",
+      "method": "",
+      "confidence": "",
+      "status": "missing",
+      "note": "允许来源：companion, embedded, manual；未找到，留空不猜"
+    },
+    {
+      "file": "实验数据/备份/P1234_2023_uvvis_副本2.csv",
+      "field": "title",
+      "value": "",
+      "source": "",
+      "locator": "",
+      "method": "",
+      "confidence": "",
+      "status": "missing",
+      "note": "允许来源：companion, embedded, manual；未找到，留空不猜"
+    },
+    {
+      "file": "实验数据/备份/P1234_2023_uvvis_副本2.csv",
+      "field": "doi",
+      "value": "",
+      "source": "",
+      "locator": "",
+      "method": "",
+      "confidence": "",
+      "status": "missing",
+      "note": "允许来源：companion, embedded, manual；未找到，留空不猜"
+    },
+    {
+      "file": "实验数据/备份/P1234_2023_uvvis_副本2.csv",
+      "field": "sample_id",
+      "value": "",
+      "source": "",
+      "locator": "",
+      "method": "",
+      "confidence": "",
+      "status": "missing",
+      "note": "允许来源：companion, manual；未找到，留空不猜"
+    },
+    {
+      "file": "实验数据/结题报告_v1.docx",
+      "field": "project_id",
+      "value": "P1234",
+      "source": "companion",
+      "locator": "实验数据/结题报告_v1.docx#实验数据/metadata.csv:row=2,col=项目编号",
+      "method": "companion_table:lab-sidecar",
+      "confidence": 0.95,
+      "status": "filled",
+      "note": ""
+    },
+    {
+      "file": "实验数据/结题报告_v1.docx",
+      "field": "year",
+      "value": 2023,
+      "source": "companion",
+      "locator": "实验数据/结题报告_v1.docx#实验数据/metadata.csv:row=2,col=年份",
+      "method": "companion_table:lab-sidecar",
+      "confidence": 0.95,
+      "status": "filled",
+      "note": ""
+    },
+    {
+      "file": "实验数据/结题报告_v1.docx",
+      "field": "doc_type",
+      "value": "report",
+      "source": "filename",
+      "locator": "实验数据/结题报告_v1.docx#filename:keyword=结题",
+      "method": "filename_keyword",
+      "confidence": 0.6,
+      "status": "filled",
+      "note": ""
+    },
+    {
+      "file": "实验数据/结题报告_v1.docx",
+      "field": "instrument",
+      "value": "Shimadzu UV-2600",
+      "source": "companion",
+      "locator": "实验数据/结题报告_v1.docx#实验数据/metadata.csv:row=2,col=仪器型号",
+      "method": "companion_table:lab-sidecar",
+      "confidence": 0.95,
+      "status": "filled",
+      "note": ""
+    },
+    {
+      "file": "实验数据/结题报告_v1.docx",
+      "field": "data_type",
+      "value": "结题报告",
+      "source": "companion",
+      "locator": "实验数据/结题报告_v1.docx#实验数据/metadata.csv:row=2,col=数据类型",
+      "method": "companion_table:lab-sidecar",
+      "confidence": 0.95,
+      "status": "filled",
+      "note": ""
+    },
+    {
+      "file": "实验数据/结题报告_v1.docx",
+      "field": "authors",
+      "value": "张三",
+      "source": "companion",
+      "locator": "实验数据/结题报告_v1.docx#实验数据/metadata.csv:row=2,col=作者",
+      "method": "companion_table:lab-sidecar",
+      "confidence": 0.95,
+      "status": "filled",
+      "note": ""
+    },
+    {
+      "file": "实验数据/结题报告_v1.docx",
+      "field": "title",
+      "value": "结题报告（初稿）",
+      "source": "embedded",
+      "locator": "实验数据/结题报告_v1.docx#zip:docProps/core.xml#dc:title",
+      "method": "docx_core",
+      "confidence": 0.9,
+      "status": "filled",
+      "note": ""
+    },
+    {
+      "file": "实验数据/结题报告_v1.docx",
+      "field": "doi",
+      "value": "",
+      "source": "",
+      "locator": "",
+      "method": "",
+      "confidence": "",
+      "status": "missing",
+      "note": "允许来源：companion, embedded, manual；未找到，留空不猜"
+    },
+    {
+      "file": "实验数据/结题报告_v1.docx",
+      "field": "sample_id",
+      "value": "",
+      "source": "",
+      "locator": "",
+      "method": "",
+      "confidence": "",
+      "status": "missing",
+      "note": "允许来源：companion, manual；未找到，留空不猜"
+    },
+    {
+      "file": "报告/会议纪要.docx",
+      "field": "project_id",
+      "value": "",
+      "source": "",
+      "locator": "",
+      "method": "",
+      "confidence": "",
+      "status": "missing",
+      "note": "允许来源：filename, companion, manual；未找到，留空不猜"
+    },
+    {
+      "file": "报告/会议纪要.docx",
+      "field": "year",
+      "value": "",
+      "source": "",
+      "locator": "",
+      "method": "",
+      "confidence": "",
+      "status": "missing",
+      "note": "允许来源：filename, companion, manual；未找到，留空不猜"
+    },
+    {
+      "file": "报告/会议纪要.docx",
+      "field": "doc_type",
+      "value": "note",
+      "source": "filename",
+      "locator": "报告/会议纪要.docx#filename:keyword=纪要",
+      "method": "filename_keyword",
+      "confidence": 0.6,
+      "status": "filled",
+      "note": ""
+    },
+    {
+      "file": "报告/会议纪要.docx",
+      "field": "instrument",
+      "value": "",
+      "source": "",
+      "locator": "",
+      "method": "",
+      "confidence": "",
+      "status": "missing",
+      "note": "允许来源：companion, embedded, manual；未找到，留空不猜"
+    },
+    {
+      "file": "报告/会议纪要.docx",
+      "field": "data_type",
+      "value": "",
+      "source": "",
+      "locator": "",
+      "method": "",
+      "confidence": "",
+      "status": "missing",
+      "note": "允许来源：companion, manual；未找到，留空不猜"
+    },
+    {
+      "file": "报告/会议纪要.docx",
+      "field": "authors",
+      "value": "李四",
+      "source": "embedded",
+      "locator": "报告/会议纪要.docx#zip:docProps/core.xml#dc:creator",
+      "method": "docx_core",
+      "confidence": 0.9,
+      "status": "filled",
+      "note": ""
+    },
+    {
+      "file": "报告/会议纪要.docx",
+      "field": "title",
+      "value": "组会纪要 2023-03",
+      "source": "embedded",
+      "locator": "报告/会议纪要.docx#zip:docProps/core.xml#dc:title",
+      "method": "docx_core",
+      "confidence": 0.9,
+      "status": "filled",
+      "note": ""
+    },
+    {
+      "file": "报告/会议纪要.docx",
+      "field": "doi",
+      "value": "",
+      "source": "",
+      "locator": "",
+      "method": "",
+      "confidence": "",
+      "status": "missing",
+      "note": "允许来源：companion, embedded, manual；未找到，留空不猜"
+    },
+    {
+      "file": "报告/会议纪要.docx",
+      "field": "sample_id",
+      "value": "",
+      "source": "",
+      "locator": "",
+      "method": "",
+      "confidence": "",
+      "status": "missing",
+      "note": "允许来源：companion, manual；未找到，留空不猜"
+    },
+    {
+      "file": "报告/备份/结题报告_终稿副本.docx",
+      "field": "project_id",
+      "value": "",
+      "source": "",
+      "locator": "",
+      "method": "",
+      "confidence": "",
+      "status": "missing",
+      "note": "允许来源：filename, companion, manual；未找到，留空不猜"
+    },
+    {
+      "file": "报告/备份/结题报告_终稿副本.docx",
+      "field": "year",
+      "value": "",
+      "source": "",
+      "locator": "",
+      "method": "",
+      "confidence": "",
+      "status": "missing",
+      "note": "允许来源：filename, companion, manual；未找到，留空不猜"
+    },
+    {
+      "file": "报告/备份/结题报告_终稿副本.docx",
+      "field": "doc_type",
+      "value": "report",
+      "source": "filename",
+      "locator": "报告/备份/结题报告_终稿副本.docx#filename:keyword=结题",
+      "method": "filename_keyword",
+      "confidence": 0.6,
+      "status": "filled",
+      "note": ""
+    },
+    {
+      "file": "报告/备份/结题报告_终稿副本.docx",
+      "field": "instrument",
+      "value": "",
+      "source": "",
+      "locator": "",
+      "method": "",
+      "confidence": "",
+      "status": "missing",
+      "note": "允许来源：companion, embedded, manual；未找到，留空不猜"
+    },
+    {
+      "file": "报告/备份/结题报告_终稿副本.docx",
+      "field": "data_type",
+      "value": "",
+      "source": "",
+      "locator": "",
+      "method": "",
+      "confidence": "",
+      "status": "missing",
+      "note": "允许来源：companion, manual；未找到，留空不猜"
+    },
+    {
+      "file": "报告/备份/结题报告_终稿副本.docx",
+      "field": "authors",
+      "value": "张三",
+      "source": "embedded",
+      "locator": "报告/备份/结题报告_终稿副本.docx#zip:docProps/core.xml#dc:creator",
+      "method": "docx_core",
+      "confidence": 0.9,
+      "status": "filled",
+      "note": ""
+    },
+    {
+      "file": "报告/备份/结题报告_终稿副本.docx",
+      "field": "title",
+      "value": "结题报告（终稿）",
+      "source": "embedded",
+      "locator": "报告/备份/结题报告_终稿副本.docx#zip:docProps/core.xml#dc:title",
+      "method": "docx_core",
+      "confidence": 0.9,
+      "status": "filled",
+      "note": ""
+    },
+    {
+      "file": "报告/备份/结题报告_终稿副本.docx",
+      "field": "doi",
+      "value": "",
+      "source": "",
+      "locator": "",
+      "method": "",
+      "confidence": "",
+      "status": "missing",
+      "note": "允许来源：companion, embedded, manual；未找到，留空不猜"
+    },
+    {
+      "file": "报告/备份/结题报告_终稿副本.docx",
+      "field": "sample_id",
+      "value": "",
+      "source": "",
+      "locator": "",
+      "method": "",
+      "confidence": "",
+      "status": "missing",
+      "note": "允许来源：companion, manual；未找到，留空不猜"
+    },
+    {
+      "file": "报告/结题报告_v2.docx",
+      "field": "project_id",
+      "value": "",
+      "source": "",
+      "locator": "",
+      "method": "",
+      "confidence": "",
+      "status": "missing",
+      "note": "允许来源：filename, companion, manual；未找到，留空不猜"
+    },
+    {
+      "file": "报告/结题报告_v2.docx",
+      "field": "year",
+      "value": "",
+      "source": "",
+      "locator": "",
+      "method": "",
+      "confidence": "",
+      "status": "missing",
+      "note": "允许来源：filename, companion, manual；未找到，留空不猜"
+    },
+    {
+      "file": "报告/结题报告_v2.docx",
+      "field": "doc_type",
+      "value": "report",
+      "source": "filename",
+      "locator": "报告/结题报告_v2.docx#filename:keyword=结题",
+      "method": "filename_keyword",
+      "confidence": 0.6,
+      "status": "filled",
+      "note": ""
+    },
+    {
+      "file": "报告/结题报告_v2.docx",
+      "field": "instrument",
+      "value": "",
+      "source": "",
+      "locator": "",
+      "method": "",
+      "confidence": "",
+      "status": "missing",
+      "note": "允许来源：companion, embedded, manual；未找到，留空不猜"
+    },
+    {
+      "file": "报告/结题报告_v2.docx",
+      "field": "data_type",
+      "value": "",
+      "source": "",
+      "locator": "",
+      "method": "",
+      "confidence": "",
+      "status": "missing",
+      "note": "允许来源：companion, manual；未找到，留空不猜"
+    },
+    {
+      "file": "报告/结题报告_v2.docx",
+      "field": "authors",
+      "value": "张三",
+      "source": "embedded",
+      "locator": "报告/结题报告_v2.docx#zip:docProps/core.xml#dc:creator",
+      "method": "docx_core",
+      "confidence": 0.9,
+      "status": "filled",
+      "note": ""
+    },
+    {
+      "file": "报告/结题报告_v2.docx",
+      "field": "title",
+      "value": "结题报告（终稿）",
+      "source": "embedded",
+      "locator": "报告/结题报告_v2.docx#zip:docProps/core.xml#dc:title",
+      "method": "docx_core",
+      "confidence": 0.9,
+      "status": "filled",
+      "note": ""
+    },
+    {
+      "file": "报告/结题报告_v2.docx",
+      "field": "doi",
+      "value": "",
+      "source": "",
+      "locator": "",
+      "method": "",
+      "confidence": "",
+      "status": "missing",
+      "note": "允许来源：companion, embedded, manual；未找到，留空不猜"
+    },
+    {
+      "file": "报告/结题报告_v2.docx",
+      "field": "sample_id",
+      "value": "",
+      "source": "",
+      "locator": "",
+      "method": "",
+      "confidence": "",
+      "status": "missing",
+      "note": "允许来源：companion, manual；未找到，留空不猜"
+    },
+    {
+      "file": "旧/会议纪要.docx",
+      "field": "project_id",
+      "value": "",
+      "source": "",
+      "locator": "",
+      "method": "",
+      "confidence": "",
+      "status": "missing",
+      "note": "允许来源：filename, companion, manual；未找到，留空不猜"
+    },
+    {
+      "file": "旧/会议纪要.docx",
+      "field": "year",
+      "value": "",
+      "source": "",
+      "locator": "",
+      "method": "",
+      "confidence": "",
+      "status": "missing",
+      "note": "允许来源：filename, companion, manual；未找到，留空不猜"
+    },
+    {
+      "file": "旧/会议纪要.docx",
+      "field": "doc_type",
+      "value": "note",
+      "source": "filename",
+      "locator": "旧/会议纪要.docx#filename:keyword=纪要",
+      "method": "filename_keyword",
+      "confidence": 0.6,
+      "status": "filled",
+      "note": ""
+    },
+    {
+      "file": "旧/会议纪要.docx",
+      "field": "instrument",
+      "value": "",
+      "source": "",
+      "locator": "",
+      "method": "",
+      "confidence": "",
+      "status": "missing",
+      "note": "允许来源：companion, embedded, manual；未找到，留空不猜"
+    },
+    {
+      "file": "旧/会议纪要.docx",
+      "field": "data_type",
+      "value": "",
+      "source": "",
+      "locator": "",
+      "method": "",
+      "confidence": "",
+      "status": "missing",
+      "note": "允许来源：companion, manual；未找到，留空不猜"
+    },
+    {
+      "file": "旧/会议纪要.docx",
+      "field": "authors",
+      "value": "李四",
+      "source": "embedded",
+      "locator": "旧/会议纪要.docx#zip:docProps/core.xml#dc:creator",
+      "method": "docx_core",
+      "confidence": 0.9,
+      "status": "filled",
+      "note": ""
+    },
+    {
+      "file": "旧/会议纪要.docx",
+      "field": "title",
+      "value": "组会纪要 2022-11",
+      "source": "embedded",
+      "locator": "旧/会议纪要.docx#zip:docProps/core.xml#dc:title",
+      "method": "docx_core",
+      "confidence": 0.9,
+      "status": "filled",
+      "note": ""
+    },
+    {
+      "file": "旧/会议纪要.docx",
+      "field": "doi",
+      "value": "",
+      "source": "",
+      "locator": "",
+      "method": "",
+      "confidence": "",
+      "status": "missing",
+      "note": "允许来源：companion, embedded, manual；未找到，留空不猜"
+    },
+    {
+      "file": "旧/会议纪要.docx",
+      "field": "sample_id",
+      "value": "",
+      "source": "",
+      "locator": "",
+      "method": "",
+      "confidence": "",
+      "status": "missing",
+      "note": "允许来源：companion, manual；未找到，留空不猜"
+    },
+    {
+      "file": "混杂/其实是PNG的.pdf",
+      "field": "project_id",
+      "value": "",
+      "source": "",
+      "locator": "",
+      "method": "",
+      "confidence": "",
+      "status": "missing",
+      "note": "允许来源：filename, companion, manual；未找到，留空不猜"
+    },
+    {
+      "file": "混杂/其实是PNG的.pdf",
+      "field": "year",
+      "value": "",
+      "source": "",
+      "locator": "",
+      "method": "",
+      "confidence": "",
+      "status": "missing",
+      "note": "允许来源：filename, companion, manual；未找到，留空不猜"
+    },
+    {
+      "file": "混杂/其实是PNG的.pdf",
+      "field": "doc_type",
+      "value": "",
+      "source": "",
+      "locator": "",
+      "method": "",
+      "confidence": "",
+      "status": "missing",
+      "note": "允许来源：filename, companion, manual；未找到，留空不猜"
+    },
+    {
+      "file": "混杂/其实是PNG的.pdf",
+      "field": "instrument",
+      "value": "",
+      "source": "",
+      "locator": "",
+      "method": "",
+      "confidence": "",
+      "status": "missing",
+      "note": "允许来源：companion, embedded, manual；未找到，留空不猜"
+    },
+    {
+      "file": "混杂/其实是PNG的.pdf",
+      "field": "data_type",
+      "value": "",
+      "source": "",
+      "locator": "",
+      "method": "",
+      "confidence": "",
+      "status": "missing",
+      "note": "允许来源：companion, manual；未找到，留空不猜"
+    },
+    {
+      "file": "混杂/其实是PNG的.pdf",
+      "field": "authors",
+      "value": "",
+      "source": "",
+      "locator": "",
+      "method": "",
+      "confidence": "",
+      "status": "missing",
+      "note": "允许来源：companion, embedded, manual；未找到，留空不猜"
+    },
+    {
+      "file": "混杂/其实是PNG的.pdf",
+      "field": "title",
+      "value": "",
+      "source": "",
+      "locator": "",
+      "method": "",
+      "confidence": "",
+      "status": "missing",
+      "note": "允许来源：companion, embedded, manual；未找到，留空不猜"
+    },
+    {
+      "file": "混杂/其实是PNG的.pdf",
+      "field": "doi",
+      "value": "",
+      "source": "",
+      "locator": "",
+      "method": "",
+      "confidence": "",
+      "status": "missing",
+      "note": "允许来源：companion, embedded, manual；未找到，留空不猜"
+    },
+    {
+      "file": "混杂/其实是PNG的.pdf",
+      "field": "sample_id",
+      "value": "",
+      "source": "",
+      "locator": "",
+      "method": "",
+      "confidence": "",
+      "status": "missing",
+      "note": "允许来源：companion, manual；未找到，留空不猜"
+    },
+    {
+      "file": "混杂/损坏的.pdf",
+      "field": "project_id",
+      "value": "P1234",
+      "source": "manual",
+      "locator": "overrides.json#entry=0,field=project_id",
+      "method": "manual_override",
+      "confidence": 1.0,
+      "status": "filled",
+      "note": "文件损坏无法读取内嵌属性，项目号由组会确认后人工补录"
+    },
+    {
+      "file": "混杂/损坏的.pdf",
+      "field": "year",
+      "value": "",
+      "source": "",
+      "locator": "",
+      "method": "",
+      "confidence": "",
+      "status": "missing",
+      "note": "允许来源：filename, companion, manual；未找到，留空不猜"
+    },
+    {
+      "file": "混杂/损坏的.pdf",
+      "field": "doc_type",
+      "value": "",
+      "source": "",
+      "locator": "",
+      "method": "",
+      "confidence": "",
+      "status": "missing",
+      "note": "允许来源：filename, companion, manual；未找到，留空不猜"
+    },
+    {
+      "file": "混杂/损坏的.pdf",
+      "field": "instrument",
+      "value": "",
+      "source": "",
+      "locator": "",
+      "method": "",
+      "confidence": "",
+      "status": "missing",
+      "note": "允许来源：companion, embedded, manual；未找到，留空不猜"
+    },
+    {
+      "file": "混杂/损坏的.pdf",
+      "field": "data_type",
+      "value": "扫描件",
+      "source": "manual",
+      "locator": "overrides.json#entry=0,field=data_type",
+      "method": "manual_override",
+      "confidence": 1.0,
+      "status": "filled",
+      "note": "人工判定为扫描件，非仪器原始数据"
+    },
+    {
+      "file": "混杂/损坏的.pdf",
+      "field": "authors",
+      "value": "",
+      "source": "",
+      "locator": "",
+      "method": "",
+      "confidence": "",
+      "status": "missing",
+      "note": "允许来源：companion, embedded, manual；未找到，留空不猜"
+    },
+    {
+      "file": "混杂/损坏的.pdf",
+      "field": "title",
+      "value": "",
+      "source": "",
+      "locator": "",
+      "method": "",
+      "confidence": "",
+      "status": "missing",
+      "note": "允许来源：companion, embedded, manual；未找到，留空不猜"
+    },
+    {
+      "file": "混杂/损坏的.pdf",
+      "field": "doi",
+      "value": "",
+      "source": "",
+      "locator": "",
+      "method": "",
+      "confidence": "",
+      "status": "missing",
+      "note": "允许来源：companion, embedded, manual；未找到，留空不猜"
+    },
+    {
+      "file": "混杂/损坏的.pdf",
+      "field": "sample_id",
+      "value": "",
+      "source": "",
+      "locator": "",
+      "method": "",
+      "confidence": "",
+      "status": "missing",
+      "note": "允许来源：companion, manual；未找到，留空不猜"
+    },
+    {
+      "file": "混杂/空文件.txt",
+      "field": "project_id",
+      "value": "",
+      "source": "",
+      "locator": "",
+      "method": "",
+      "confidence": "",
+      "status": "missing",
+      "note": "允许来源：filename, companion, manual；未找到，留空不猜"
+    },
+    {
+      "file": "混杂/空文件.txt",
+      "field": "year",
+      "value": "",
+      "source": "",
+      "locator": "",
+      "method": "",
+      "confidence": "",
+      "status": "missing",
+      "note": "允许来源：filename, companion, manual；未找到，留空不猜"
+    },
+    {
+      "file": "混杂/空文件.txt",
+      "field": "doc_type",
+      "value": "",
+      "source": "",
+      "locator": "",
+      "method": "",
+      "confidence": "",
+      "status": "missing",
+      "note": "允许来源：filename, companion, manual；未找到，留空不猜"
+    },
+    {
+      "file": "混杂/空文件.txt",
+      "field": "instrument",
+      "value": "",
+      "source": "",
+      "locator": "",
+      "method": "",
+      "confidence": "",
+      "status": "missing",
+      "note": "允许来源：companion, embedded, manual；未找到，留空不猜"
+    },
+    {
+      "file": "混杂/空文件.txt",
+      "field": "data_type",
+      "value": "",
+      "source": "",
+      "locator": "",
+      "method": "",
+      "confidence": "",
+      "status": "missing",
+      "note": "允许来源：companion, manual；未找到，留空不猜"
+    },
+    {
+      "file": "混杂/空文件.txt",
+      "field": "authors",
+      "value": "",
+      "source": "",
+      "locator": "",
+      "method": "",
+      "confidence": "",
+      "status": "missing",
+      "note": "允许来源：companion, embedded, manual；未找到，留空不猜"
+    },
+    {
+      "file": "混杂/空文件.txt",
+      "field": "title",
+      "value": "",
+      "source": "",
+      "locator": "",
+      "method": "",
+      "confidence": "",
+      "status": "missing",
+      "note": "允许来源：companion, embedded, manual；未找到，留空不猜"
+    },
+    {
+      "file": "混杂/空文件.txt",
+      "field": "doi",
+      "value": "",
+      "source": "",
+      "locator": "",
+      "method": "",
+      "confidence": "",
+      "status": "missing",
+      "note": "允许来源：companion, embedded, manual；未找到，留空不猜"
+    },
+    {
+      "file": "混杂/空文件.txt",
+      "field": "sample_id",
+      "value": "",
+      "source": "",
+      "locator": "",
+      "method": "",
+      "confidence": "",
+      "status": "missing",
+      "note": "允许来源：companion, manual；未找到，留空不猜"
+    },
+    {
+      "file": "特殊字符/bad\u0001name.txt",
+      "field": "project_id",
+      "value": "",
+      "source": "",
+      "locator": "",
+      "method": "",
+      "confidence": "",
+      "status": "missing",
+      "note": "允许来源：filename, companion, manual；未找到，留空不猜"
+    },
+    {
+      "file": "特殊字符/bad\u0001name.txt",
+      "field": "year",
+      "value": "",
+      "source": "",
+      "locator": "",
+      "method": "",
+      "confidence": "",
+      "status": "missing",
+      "note": "允许来源：filename, companion, manual；未找到，留空不猜"
+    },
+    {
+      "file": "特殊字符/bad\u0001name.txt",
+      "field": "doc_type",
+      "value": "",
+      "source": "",
+      "locator": "",
+      "method": "",
+      "confidence": "",
+      "status": "missing",
+      "note": "允许来源：filename, companion, manual；未找到，留空不猜"
+    },
+    {
+      "file": "特殊字符/bad\u0001name.txt",
+      "field": "instrument",
+      "value": "",
+      "source": "",
+      "locator": "",
+      "method": "",
+      "confidence": "",
+      "status": "missing",
+      "note": "允许来源：companion, embedded, manual；未找到，留空不猜"
+    },
+    {
+      "file": "特殊字符/bad\u0001name.txt",
+      "field": "data_type",
+      "value": "",
+      "source": "",
+      "locator": "",
+      "method": "",
+      "confidence": "",
+      "status": "missing",
+      "note": "允许来源：companion, manual；未找到，留空不猜"
+    },
+    {
+      "file": "特殊字符/bad\u0001name.txt",
+      "field": "authors",
+      "value": "",
+      "source": "",
+      "locator": "",
+      "method": "",
+      "confidence": "",
+      "status": "missing",
+      "note": "允许来源：companion, embedded, manual；未找到，留空不猜"
+    },
+    {
+      "file": "特殊字符/bad\u0001name.txt",
+      "field": "title",
+      "value": "",
+      "source": "",
+      "locator": "",
+      "method": "",
+      "confidence": "",
+      "status": "missing",
+      "note": "允许来源：companion, embedded, manual；未找到，留空不猜"
+    },
+    {
+      "file": "特殊字符/bad\u0001name.txt",
+      "field": "doi",
+      "value": "",
+      "source": "",
+      "locator": "",
+      "method": "",
+      "confidence": "",
+      "status": "missing",
+      "note": "允许来源：companion, embedded, manual；未找到，留空不猜"
+    },
+    {
+      "file": "特殊字符/bad\u0001name.txt",
+      "field": "sample_id",
+      "value": "",
+      "source": "",
+      "locator": "",
+      "method": "",
+      "confidence": "",
+      "status": "missing",
+      "note": "允许来源：companion, manual；未找到，留空不猜"
+    },
+    {
+      "file": "特殊字符/数据（最终版）#2 [修订].csv",
+      "field": "project_id",
+      "value": "",
+      "source": "",
+      "locator": "",
+      "method": "",
+      "confidence": "",
+      "status": "missing",
+      "note": "允许来源：filename, companion, manual；未找到，留空不猜"
+    },
+    {
+      "file": "特殊字符/数据（最终版）#2 [修订].csv",
+      "field": "year",
+      "value": "",
+      "source": "",
+      "locator": "",
+      "method": "",
+      "confidence": "",
+      "status": "missing",
+      "note": "允许来源：filename, companion, manual；未找到，留空不猜"
+    },
+    {
+      "file": "特殊字符/数据（最终版）#2 [修订].csv",
+      "field": "doc_type",
+      "value": "data",
+      "source": "filename",
+      "locator": "特殊字符/数据（最终版）#2 [修订].csv#filename:keyword=数据",
+      "method": "filename_keyword",
+      "confidence": 0.6,
+      "status": "filled",
+      "note": ""
+    },
+    {
+      "file": "特殊字符/数据（最终版）#2 [修订].csv",
+      "field": "instrument",
+      "value": "",
+      "source": "",
+      "locator": "",
+      "method": "",
+      "confidence": "",
+      "status": "missing",
+      "note": "允许来源：companion, embedded, manual；未找到，留空不猜"
+    },
+    {
+      "file": "特殊字符/数据（最终版）#2 [修订].csv",
+      "field": "data_type",
+      "value": "",
+      "source": "",
+      "locator": "",
+      "method": "",
+      "confidence": "",
+      "status": "missing",
+      "note": "允许来源：companion, manual；未找到，留空不猜"
+    },
+    {
+      "file": "特殊字符/数据（最终版）#2 [修订].csv",
+      "field": "authors",
+      "value": "",
+      "source": "",
+      "locator": "",
+      "method": "",
+      "confidence": "",
+      "status": "missing",
+      "note": "允许来源：companion, embedded, manual；未找到，留空不猜"
+    },
+    {
+      "file": "特殊字符/数据（最终版）#2 [修订].csv",
+      "field": "title",
+      "value": "",
+      "source": "",
+      "locator": "",
+      "method": "",
+      "confidence": "",
+      "status": "missing",
+      "note": "允许来源：companion, embedded, manual；未找到，留空不猜"
+    },
+    {
+      "file": "特殊字符/数据（最终版）#2 [修订].csv",
+      "field": "doi",
+      "value": "",
+      "source": "",
+      "locator": "",
+      "method": "",
+      "confidence": "",
+      "status": "missing",
+      "note": "允许来源：companion, embedded, manual；未找到，留空不猜"
+    },
+    {
+      "file": "特殊字符/数据（最终版）#2 [修订].csv",
+      "field": "sample_id",
+      "value": "",
+      "source": "",
+      "locator": "",
+      "method": "",
+      "confidence": "",
+      "status": "missing",
+      "note": "允许来源：companion, manual；未找到，留空不猜"
+    },
+    {
+      "file": "论文/10.5555_j.demo.2023.001.pdf",
+      "field": "project_id",
+      "value": "P1234",
+      "source": "companion",
+      "locator": "论文/10.5555_j.demo.2023.001.pdf#论文/元数据.xlsx:row=2,col=项目编号",
+      "method": "companion_table:paper-xlsx",
+      "confidence": 0.95,
+      "status": "filled",
+      "note": ""
+    },
+    {
+      "file": "论文/10.5555_j.demo.2023.001.pdf",
+      "field": "year",
+      "value": 2023,
+      "source": "filename",
+      "locator": "论文/10.5555_j.demo.2023.001.pdf#filename:pattern=year-4digit",
+      "method": "filename_pattern",
+      "confidence": 0.7,
+      "status": "filled",
+      "note": ""
+    },
+    {
+      "file": "论文/10.5555_j.demo.2023.001.pdf",
+      "field": "doc_type",
+      "value": "",
+      "source": "",
+      "locator": "",
+      "method": "",
+      "confidence": "",
+      "status": "missing",
+      "note": "允许来源：filename, companion, manual；未找到，留空不猜"
+    },
+    {
+      "file": "论文/10.5555_j.demo.2023.001.pdf",
+      "field": "instrument",
+      "value": "",
+      "source": "",
+      "locator": "",
+      "method": "",
+      "confidence": "",
+      "status": "missing",
+      "note": "允许来源：companion, embedded, manual；未找到，留空不猜"
+    },
+    {
+      "file": "论文/10.5555_j.demo.2023.001.pdf",
+      "field": "data_type",
+      "value": "",
+      "source": "",
+      "locator": "",
+      "method": "",
+      "confidence": "",
+      "status": "missing",
+      "note": "允许来源：companion, manual；未找到，留空不猜"
+    },
+    {
+      "file": "论文/10.5555_j.demo.2023.001.pdf",
+      "field": "authors",
+      "value": "张三",
+      "source": "companion",
+      "locator": "论文/10.5555_j.demo.2023.001.pdf#论文/元数据.xlsx:row=2,col=作者",
+      "method": "companion_table:paper-xlsx",
+      "confidence": 0.95,
+      "status": "conflict",
+      "note": ""
+    },
+    {
+      "file": "论文/10.5555_j.demo.2023.001.pdf",
+      "field": "title",
+      "value": "Source-linked QA over research libraries",
+      "source": "embedded",
+      "locator": "论文/10.5555_j.demo.2023.001.pdf#pdf:/Info/title",
+      "method": "pdf_info",
+      "confidence": 0.55,
+      "status": "filled",
+      "note": ""
+    },
+    {
+      "file": "论文/10.5555_j.demo.2023.001.pdf",
+      "field": "doi",
+      "value": "10.5555/j.demo.2023.001",
+      "source": "companion",
+      "locator": "论文/10.5555_j.demo.2023.001.pdf#论文/元数据.xlsx:row=2,col=DOI",
+      "method": "companion_table:paper-xlsx",
+      "confidence": 0.95,
+      "status": "filled",
+      "note": ""
+    },
+    {
+      "file": "论文/10.5555_j.demo.2023.001.pdf",
+      "field": "sample_id",
+      "value": "",
+      "source": "",
+      "locator": "",
+      "method": "",
+      "confidence": "",
+      "status": "missing",
+      "note": "允许来源：companion, manual；未找到，留空不猜"
+    },
+    {
+      "file": "论文/元数据.xlsx",
+      "field": "project_id",
+      "value": "",
+      "source": "",
+      "locator": "",
+      "method": "",
+      "confidence": "",
+      "status": "missing",
+      "note": "允许来源：filename, companion, manual；未找到，留空不猜"
+    },
+    {
+      "file": "论文/元数据.xlsx",
+      "field": "year",
+      "value": "",
+      "source": "",
+      "locator": "",
+      "method": "",
+      "confidence": "",
+      "status": "missing",
+      "note": "允许来源：filename, companion, manual；未找到，留空不猜"
+    },
+    {
+      "file": "论文/元数据.xlsx",
+      "field": "doc_type",
+      "value": "data",
+      "source": "filename",
+      "locator": "论文/元数据.xlsx#filename:keyword=数据",
+      "method": "filename_keyword",
+      "confidence": 0.6,
+      "status": "filled",
+      "note": ""
+    },
+    {
+      "file": "论文/元数据.xlsx",
+      "field": "instrument",
+      "value": "",
+      "source": "",
+      "locator": "",
+      "method": "",
+      "confidence": "",
+      "status": "missing",
+      "note": "允许来源：companion, embedded, manual；未找到，留空不猜"
+    },
+    {
+      "file": "论文/元数据.xlsx",
+      "field": "data_type",
+      "value": "",
+      "source": "",
+      "locator": "",
+      "method": "",
+      "confidence": "",
+      "status": "missing",
+      "note": "允许来源：companion, manual；未找到，留空不猜"
+    },
+    {
+      "file": "论文/元数据.xlsx",
+      "field": "authors",
+      "value": "",
+      "source": "",
+      "locator": "",
+      "method": "",
+      "confidence": "",
+      "status": "missing",
+      "note": "允许来源：companion, embedded, manual；未找到，留空不猜"
+    },
+    {
+      "file": "论文/元数据.xlsx",
+      "field": "title",
+      "value": "",
+      "source": "",
+      "locator": "",
+      "method": "",
+      "confidence": "",
+      "status": "missing",
+      "note": "允许来源：companion, embedded, manual；未找到，留空不猜"
+    },
+    {
+      "file": "论文/元数据.xlsx",
+      "field": "doi",
+      "value": "",
+      "source": "",
+      "locator": "",
+      "method": "",
+      "confidence": "",
+      "status": "missing",
+      "note": "允许来源：companion, embedded, manual；未找到，留空不猜"
+    },
+    {
+      "file": "论文/元数据.xlsx",
+      "field": "sample_id",
+      "value": "",
+      "source": "",
+      "locator": "",
+      "method": "",
+      "confidence": "",
+      "status": "missing",
+      "note": "允许来源：companion, manual；未找到，留空不猜"
+    }
+  ],
+  "duplicate_groups": [
+    {
+      "id": "D0005",
+      "sha256": "e277e77c2ce0c7d5f100dee7dc4ffd01c68e3e46c91cbacffedf9202a11e33f7",
+      "bytes": 72,
+      "count": 3,
+      "canonical": {
+        "relpath": "实验数据/2023/UV-Vis/P1234_2023_uvvis.csv",
+        "target_relpath": "spreadsheets/csv/P1234_2023_uvvis.csv",
+        "depth": 3
+      },
+      "copies": [
+        {
+          "relpath": "实验数据/备份/P1234_2023_uvvis - 副本.csv",
+          "target_relpath": "spreadsheets/csv/P1234_2023_uvvis - 副本.csv",
+          "depth": 2,
+          "bytes": 72,
+          "mtime_iso": "2026-12-12T04:27:30Z"
+        },
+        {
+          "relpath": "实验数据/备份/P1234_2023_uvvis_副本2.csv",
+          "target_relpath": "spreadsheets/csv/P1234_2023_uvvis_副本2.csv",
+          "depth": 2,
+          "bytes": 72,
+          "mtime_iso": "2026-12-12T04:27:30Z"
+        }
+      ],
+      "rule": "original_then_shallowest_then_oldest",
+      "basis": "sha256_equal",
+      "confidence": 1.0,
+      "note": "内容哈希相同，保留主副本；文件名/目录不同不影响判定"
+    },
+    {
+      "id": "D0011",
+      "sha256": "b6b73edb005f296925d39a60040e458e1e9e53034d17fdb56474a620adc97be9",
+      "bytes": 2236,
+      "count": 2,
+      "canonical": {
+        "relpath": "报告/结题报告_v2.docx",
+        "target_relpath": "documents/docx/结题报告_v2.docx",
+        "depth": 1
+      },
+      "copies": [
+        {
+          "relpath": "报告/备份/结题报告_终稿副本.docx",
+          "target_relpath": "documents/docx/结题报告_终稿副本.docx",
+          "depth": 2,
+          "bytes": 2236,
+          "mtime_iso": "2026-12-12T04:27:30Z"
+        }
+      ],
+      "rule": "original_then_shallowest_then_oldest",
+      "basis": "sha256_equal",
+      "confidence": 1.0,
+      "note": "内容哈希相同，保留主副本；文件名/目录不同不影响判定"
+    }
+  ],
+  "version_chains": [
+    {
+      "id": "V0001",
+      "identity": {
+        "kind": "filename_version_token",
+        "key": "stem:结题报告",
+        "value": "结题报告",
+        "version_tokens": [
+          1,
+          2
+        ],
+        "partition": "project"
+      },
+      "members": [
+        {
+          "relpath": "实验数据/结题报告_v1.docx",
+          "target_relpath": "documents/docx/结题报告_v1.docx",
+          "sha256": "948605698e44f745745985668cd4c479217b4086c91d930a54159323df7da670",
+          "bytes": 2205,
+          "mtime_iso": "2026-12-12T04:27:30Z",
+          "version_token": 1
+        },
+        {
+          "relpath": "报告/结题报告_v2.docx",
+          "target_relpath": "documents/docx/结题报告_v2.docx",
+          "sha256": "b6b73edb005f296925d39a60040e458e1e9e53034d17fdb56474a620adc97be9",
+          "bytes": 2236,
+          "mtime_iso": "2026-12-12T04:27:30Z",
+          "version_token": 2
+        }
+      ],
+      "relations": [
+        {
+          "superseded": "实验数据/结题报告_v1.docx",
+          "superseded_target": "documents/docx/结题报告_v1.docx",
+          "superseded_by": "报告/结题报告_v2.docx",
+          "superseded_by_target": "documents/docx/结题报告_v2.docx",
+          "sha_before": "948605698e44f745745985668cd4c479217b4086c91d930a54159323df7da670",
+          "sha_after": "b6b73edb005f296925d39a60040e458e1e9e53034d17fdb56474a620adc97be9",
+          "diff": {
+            "bytes_from": 2205,
+            "bytes_to": 2236,
+            "bytes_delta": 31,
+            "first_diff_offset": 1091,
+            "changed_bytes": 883,
+            "changed_ratio": 0.394902,
+            "text": {
+              "source": "office_xml_text",
+              "lines_from": 1,
+              "lines_to": 1,
+              "changed_lines": 1,
+              "similarity": 0.0
+            },
+            "note": null
+          }
+        }
+      ],
+      "confidence": 0.65,
+      "note": "按内容哈希与文件名版本标记（已在 policy 声明）重建版本链；同哈希成员不重复进入链"
+    }
+  ],
+  "runtime_seconds": 1.131,
   "output_contract_note": "示例为控制体积，契约中的数组截断为前 3 条；实际运行输出完整数组。",
   "_sample_note": "SAMPLE：由 examples/make_demo_case.py 生成的合成演示库运行得到，不是平台固定案例结果；metadata 仅保留前 24 行，完整表见 sample-metadata.csv。"
 }

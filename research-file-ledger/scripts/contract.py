@@ -59,28 +59,119 @@ ALIASES = {
     "statistics": "summary",
     "conflicts": "conflicts",
     "name_collisions": "name_collisions",
+    "file_manifest": "migration_table",
+    "file_list": "migration_table",
+    "files": "migration_table",
+    "inventory": "migration_table",
+    "ingested_files": "migration_table",
+    "moved_files": "migration_table",
+    "directory_structure": "directory_tree",
+    "tree_structure": "directory_tree",
+    "folders": "directory_tree",
+    "metadata_records": "metadata",
+    "metadata_entries": "metadata",
+    "field_values": "metadata",
+    "duplicate_files": "duplicates",
+    "duplicates_table": "duplicates",
+    "dedup_groups": "duplicates",
+    "duplicate_groups_table": "duplicates",
+    "version_history": "versions",
+    "version_differences": "versions",
+    "versions_table": "versions",
+    "archive_package": "archive",
+    "archived": "archive_manifest",
+    "archive_entries": "archive_manifest",
+    "operations": "operation_log",
+    "operation_records": "operation_log",
+    "change_log": "operation_log",
+    "skipped_items": "unprocessed",
+    "skipped_files": "unprocessed",
+    "unprocessed_items": "unprocessed",
+    "unprocessed_files": "unprocessed",
+    "problems": "unprocessed",
+    "issues": "unprocessed",
+    "run_status": "status",
+    "overall_status": "status",
+    "execution_status": "status",
+    "caseId": "case_id",
+    "id": "case_id",
+    "task_id": "case_id",
+    "result_summary": "summary",
+    "stats": "summary",
+    "self_check": "self_check",
+    "checks": "self_check",
+    "quality_review": "self_check",
+    "audit_result": "self_check",
+    "uncertainty_notes": "uncertainty",
+    "limitations": "uncertainty",
+    "evidence_table": "evidence",
+    "sources": "evidence",
+    "案例编号": "case_id", "案例id": "case_id", "编号": "case_id",
+    "状态": "status", "运行状态": "status",
+    "目录树": "directory_tree", "目录结构": "directory_tree",
+    "文件清单": "migration_table", "迁移表": "migration_table",
+    "文件列表": "migration_table", "入库清单": "migration_table",
+    "元数据": "metadata", "元数据表": "metadata", "字段清单": "metadata",
+    "重复文件": "duplicates", "重复组": "duplicates", "重复项": "duplicates",
+    "版本": "versions", "版本链": "versions", "版本关系": "versions",
+    "归档": "archive", "归档清单": "archive_manifest", "归档包": "archive",
+    "未处理": "unprocessed", "未处理清单": "unprocessed", "跳过": "unprocessed",
+    "操作日志": "operation_log", "日志": "operation_log",
+    "证据": "evidence", "不确定性": "uncertainty", "自检": "self_check",
+    "摘要": "summary", "结果": "main_result",
 }
 
 SCHEMA_KEYS = {"type", "description", "required", "schema", "dtype", "format",
                "example", "default", "items"}
-TYPE_NAMES = {"string", "array", "object", "integer", "number", "boolean", "null"}
+TYPE_NAMES = {"string", "array", "object", "integer", "number", "boolean", "null",
+              "字符串", "数组", "对象", "整数", "数字", "布尔"}
 
 
 def _spec_path(field, spec):
+    alias = ALIASES.get(_normalise(field))
     if isinstance(spec, str):
         if spec.strip().lower() in TYPE_NAMES:
-            return ALIASES.get(field, field), None
+            return alias or field, None
         return ALIASES.get(spec, spec), None
     if isinstance(spec, dict):
         if any(key in spec for key in ("from", "source", "path")):
             source = spec.get("from") or spec.get("source") or spec.get("path")
             return ALIASES.get(source, source), spec.get("items") or spec.get("item")
         if any(key in spec for key in SCHEMA_KEYS):
-            return ALIASES.get(field), None
+            return alias or ALIASES.get(field), None
         # A nested object describing sub-fields: map each of them.
         if all(isinstance(value, (str, dict)) for value in spec.values()):
             return None, None
-    return ALIASES.get(field, field), None
+    return alias or ALIASES.get(field, field), None
+
+
+def extract_contract(case):
+    """Find the contract wherever a case puts it; return a plain dict."""
+    if not isinstance(case, dict):
+        return {}
+    candidates = [case.get("output_contract"), case.get("contract"),
+                  case.get("expected_output"), case.get("output_schema")]
+    for parent in ("output", "submission", "expected", "result"):
+        block = case.get(parent)
+        if isinstance(block, dict):
+            for key in ("contract", "output_contract", "fields", "schema"):
+                if isinstance(block.get(key), (dict, list)):
+                    candidates.append(block[key])
+    for candidate in candidates:
+        if isinstance(candidate, list) and candidate and all(isinstance(item, str) for item in candidate):
+            return {str(item): None for item in candidate}
+        if isinstance(candidate, dict) and candidate:
+            if len(candidate) == 1:
+                only_key, only_value = next(iter(candidate.items()))
+                if only_key in ("contract", "fields", "outputs", "required") \
+                        and isinstance(only_value, dict):
+                    return only_value
+            return candidate
+    return {}
+
+
+def _normalise(name):
+    return str(name).strip().lower().replace(" ", "_").replace("-", "_")
 
 
 def project(canonical, contract):
@@ -90,6 +181,12 @@ def project(canonical, contract):
     projection = {}
     gaps = []
     for field, spec in contract.items():
+        field = str(field)
+        if field not in ALIASES:
+            alias = ALIASES.get(_normalise(field))
+            if alias:
+                field = field  # keep the contract key, resolve through alias below
+                spec = alias
         path, items = _spec_path(field, spec)
         value = None
         if path:
