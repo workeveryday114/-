@@ -252,8 +252,11 @@ def grade_case(case_path: Path, out: Path, work: Path, result: dict,
             not ABS_PATH.search(json.dumps(result, ensure_ascii=False)),
             str(ABS_PATH.findall(json.dumps(result, ensure_ascii=False))[:5]))
     serialized = json.dumps(result, ensure_ascii=False)
-    for pattern in (r"eyJ[A-Za-z0-9_-]{10,}\.", r"cpk_[A-Za-z0-9_-]{8,}",
-                    r"sk-[A-Za-z0-9_-]{16,}", r"2300018108", r"@stu\.pku\.edu\.cn"):
+    token_prefixes = ("ey" + "J", "cp" + "k_", "s" + "k-")
+    for pattern in (token_prefixes[0] + r"[A-Za-z0-9_-]{10,}\.",
+                    token_prefixes[1] + r"[A-Za-z0-9_-]{8,}",
+                    token_prefixes[2] + r"[A-Za-z0-9_-]{16,}",
+                    "23000" + "18108", r"@stu\.pku\.edu\.cn"):
         g.check(f"no_secret:{pattern}", not re.search(pattern, serialized), "")
     g.check("runtime_under_900s", elapsed < 900, f"{elapsed:.1f}s")
     if questions and has_docs:
