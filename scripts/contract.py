@@ -215,7 +215,7 @@ def project(canonical: dict, contract: Any) -> dict:
                 "permissions", "version_chains", "duplicate_groups", "search_log",
                 "operations", "failures", "coverage", "process", "six_dimensions",
                 "file_types", "directory_hierarchy", "version_differences",
-                "permissions_sources"):
+                "permissions_sources", "llm_review", "recovery"):
         if key not in output and canonical.get(key) is not None:
             output[key] = canonical[key]
     return output

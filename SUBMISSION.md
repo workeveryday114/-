@@ -25,7 +25,7 @@
 - 输入：`/input/case.json`、`task.md`、真实资料库；
 - 输出：`/app/output/result.json`（按 `output_contract` 投影）+ 一整套可复核清单；
 - 运行：`scripts/run_case.py`，纯 Python、无网络、无模型调用；
-- 可选：`prepare/finalize` 让 Harness 模型改写措辞，但每个事实句仍必须引用已审计的 `E#`。
+- 推荐 Harness 使用 `prepare` 生成证据包，逐题核对人群、结局、版本与证据。必要时用 `finalize` 合并通过校验的修订，再用 `audit` 检查交付文件。
 
 ### 关键流程
 
@@ -74,7 +74,7 @@ python3 scripts/run_case.py run \
   --work /app/work
 ```
 
-需要模型润色时：
+Harness 复核时直接按以下步骤执行，可省去前面的 run。
 
 ```bash
 python3 scripts/run_case.py prepare  --case /input/case.json
@@ -101,7 +101,7 @@ python3 scripts/run_case.py finalize --case /input/case.json
 
 | 指标 | 基线 | Skill |
 |---|---:|---:|
-| `inventory_coverage` | 0.000 | 0.947 |
+| `inventory_coverage` | 0.000 | 0.895 |
 | `six_dimensions` | 0 | 1 |
 | `citation_valid` | 1.000 | 1.000 |
 | `locator_completeness` | 0.000 | 1.000 |
@@ -116,7 +116,7 @@ python3 scripts/run_case.py finalize --case /input/case.json
 
 - 基线的 `citation_valid=1.0` 是因为它只引用自己抄下来的那一句，确实逐字来自文件；但它没有 locator、没有版本、没有权限、没有缺证判断，遇到“量子纠缠/Mars sample”这种知识库没有依据的问题会硬答。
 - Skill 的 `citation_valid=1.0` 来自逐条回查：每条 `document_text` 证据的 quote 都在原文中；`locator_completeness=1.0` 表示每条文本证据都有 page/paragraph/line/char 之一。
-- `inventory_coverage=0.947` 而不是 1.0，是因为一个不可读文件和一个无文本层文件不会被伪装成可回答文档；它们仍在清单和 `failures` 里，这正是诚实状态的一部分。
+- `inventory_coverage=0.895` 表示 19 份材料中有 17 份逻辑文档。1 份因权限声明受限、1 份因文件不可读未进入文档集，仍在文件清单中。空白扫描件保留记录，正文为空。
 - `status_honest=1` 表示存在不可读/无文本层文件时状态为 `partial`，没有写“全部完成”。
 
 ### 回归测试
@@ -125,7 +125,7 @@ python3 scripts/run_case.py finalize --case /input/case.json
 python3 -m unittest discover -s tests -v
 ```
 
-当前 28 项测试全部通过，覆盖：
+当前 315 项测试全部通过，覆盖：
 
 - 内容哈希去重（不同文件名、同内容）；
 - 版本链、当前版本、版本差异（显式说明与文件名标记）；
@@ -138,12 +138,12 @@ python3 -m unittest discover -s tests -v
 
 ### 对抗评测（本地模拟平台契约）
 
-除了单元测试，还写了一套 **10 个合成案例 / 552 项检查** 的本地评测器
+除了单元测试，还写了一套 **10 个合成案例 / 548 项检查** 的本地评测器
 `validation/simulated_eval.py`，模拟平台常见的 9 键契约检查：契约键、状态枚举、
 引用逐字回查、line/char 定位、版本组、重复哈希、六维、绝对路径、确定性、密钥与
 异常输入。
 
-实测结果：**552 项检查 0 失败**。这轮测试发现并修复了以下真实问题：
+实测结果：**548 项检查 0 失败**。这轮测试发现并修复了以下真实问题：
 
 1. `result.json` 里的时间戳/耗时/cwd 导致同输入两次运行**不是字节一致**；
 2. `library.root`、不可读文件错误信息、symlink target 里带**绝对路径**；
@@ -179,7 +179,7 @@ python3 scripts/run_case.py audit --case /input/case.json --out /app/output --wo
 | `scripts/` | 实际运行的 Python 脚本（无网络、无模型调用） |
 | `templates/` | 元数据字段字典、答案草稿模板 |
 | `examples/` | 合成案例、README、示例输出说明（明确标为示例） |
-| `tests/` | 28 项离线回归测试 |
+| `tests/` | 315 项离线回归测试 |
 | `validation/` | 合成对照脚本与实测报告 |
 | `README.md` | 安装、调用、字段、故障排查、维护 |
 | `DESIGN.md` | 架构、数据模型、算法与取舍 |
@@ -193,3 +193,10 @@ python3 scripts/run_case.py audit --case /input/case.json --out /app/output --wo
 - 不包含账号、密码、令牌、API Key；
 - 合成案例的数字只用于回归测试，不代表真实科研结论；
 - 正式案例中若出现本包未覆盖的格式/权限/版本规则，Skill 会记录失败或降级为 `partial`，不会伪造“完成”。
+
+
+### 1.3.0 专项复核
+
+`tests/test_semantic.py` 使用公开合成样例和临时构造的资料，覆盖当前与历史 p 值、样本量口径、跨行权限期限、同一文件族的版本差异、错误引用回退、受限正文隔离、恢复歧义、过期证据包和交付文件篡改。该组检查用于开发回归，无法估计正式平台分数。模拟评测器逐条计数，引用数量及可读文件范围会影响检查总数。对照程序为关键词首句检索，官方基础 Agent 的增益需由平台另测。
+
+已知限制包括多组别同指标归属、隐含版本关系、自由文本权限和复杂跨语言推理。自动核验只能检查部分数值和结构，需逐句核对语义。恢复写入索引映射，未移动或重写源文件。

@@ -10,7 +10,7 @@ duplicate, permission or locator model.
 
 | metric | baseline | Skill |
 |---|---:|---:|
-| inventory_coverage | 0.0 | 0.947 |
+| inventory_coverage | 0.0 | 0.895 |
 | six_dimensions | 0 | 1 |
 | citation_valid | 1.0 | 1.0 |
 | locator_completeness | 0.0 | 1.0 |

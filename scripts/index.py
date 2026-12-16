@@ -18,7 +18,6 @@ from common import (
     collapse_ws,
     content_terms,
     normalize_for_hash,
-    normalize_text,
     split_paragraphs,
     split_sentences,
     term_coverage,
@@ -121,7 +120,7 @@ class SearchIndex:
                     for index, paragraph in enumerate(split_paragraphs(doc["text"]), start=1)
                 ]
             for block in blocks:
-                text = normalize_text(block.get("text", ""))
+                text = block.get("text", "")
                 if not text:
                     continue
                 chunks = self._chunk(text)
@@ -210,13 +209,15 @@ class SearchIndex:
 
     def search(self, query: str, top_k: int = 12, *, doc_ids: set[str] | None = None,
                current_only: bool = False, include_duplicates: bool = False,
-               role: str | None = None) -> list[dict]:
+               role: str | None = None, sheet_names: set[str] | None = None) -> list[dict]:
         terms = [term for term in tokenize(query) if term not in STOP_WORDS]
         if not terms:
             return []
         query_tf = Counter(terms)
         scored = []
         for passage in self.passages:
+            if sheet_names and str((passage.get("locator") or {}).get("sheet","")).casefold() not in sheet_names:
+                continue
             if doc_ids and passage["doc_id"] not in doc_ids:
                 continue
             if current_only and passage.get("is_current") is False:

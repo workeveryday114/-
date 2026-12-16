@@ -258,7 +258,8 @@ class KbqaTests(unittest.TestCase):
             "duplicates": "array of duplicate files",
             "status": "one of success/partial/insufficient_input/failed",
         }
-        compact_case = self.tmp / "compact-case.json"
+        # Keep library_root relative to the original fixture, outside generated outputs.
+        compact_case = self.case.parent / "compact-case.json"
         compact_case.write_text(json.dumps(case_data, ensure_ascii=False), encoding="utf-8")
         out = self.tmp / "compact-out"
         work = self.tmp / "compact-work"
@@ -378,7 +379,7 @@ class KbqaTests(unittest.TestCase):
         case_data = json.loads(self.case.read_text(encoding="utf-8"))
         case_data["case_id"] = "TEST-CONTRACT-LIST"
         case_data["output_contract"] = ["case_id", "status", "answers", "evidence"]
-        list_case = self.tmp / "list-case.json"
+        list_case = self.case.parent / "list-case.json"
         list_case.write_text(json.dumps(case_data, ensure_ascii=False), encoding="utf-8")
         out = self.tmp / "list-out"
         work = self.tmp / "list-work"

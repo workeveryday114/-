@@ -33,6 +33,8 @@ def baseline(case):
     extractions = extract_all(case.material_files())
     docs = []
     for item in case.included_files():
+        if item.get("policy_denied"):
+            continue
         extraction = extractions.get(item["abs_path"], {})
         if extraction.get("full_text"):
             docs.append({"path": item["rel_path"], "text": extraction["full_text"]})
@@ -152,6 +154,8 @@ def main() -> int:
     base = baseline(case)
     corpus = {}
     for item in case.included_files():
+        if item.get("policy_denied"):
+            continue
         try:
             from extract import extract_document
             corpus[item["rel_path"]] = extract_document(item["abs_path"]).get("full_text", "")
