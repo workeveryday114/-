@@ -182,11 +182,6 @@ def project(canonical, contract):
     gaps = []
     for field, spec in contract.items():
         field = str(field)
-        if field not in ALIASES:
-            alias = ALIASES.get(_normalise(field))
-            if alias:
-                field = field  # keep the contract key, resolve through alias below
-                spec = alias
         path, items = _spec_path(field, spec)
         value = None
         if path:
@@ -201,6 +196,20 @@ def project(canonical, contract):
         if items and isinstance(value, list):
             value = [item.get(items) if isinstance(item, dict) else None
                      for item in value]
+        if value is None and field not in canonical:
+            answer = canonical.get("task_results", {}).get(field)
+            if answer and answer["ok"] and answer["matches"] and "verdict" in answer["matches"][0]:
+                item = answer["matches"][0]
+                kind = spec.get("type") if isinstance(spec, dict) else spec
+                if kind in (None, "object", "dict"):
+                    value = item
+                elif kind in ("string", "str"):
+                    value = item["conclusion"]
+                elif kind in ("array", "list"):
+                    value = [item]
+            elif answer and answer["ok"] and (spec in (None, "array", "list") or
+                    isinstance(spec, dict) and spec.get("type") == "array"):
+                value = answer["matches"]
         if value is None:
             gaps.append({"field": field, "reason": "canonical 结果中无对应字段或值为空"})
         projection[field] = value

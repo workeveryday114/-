@@ -6,7 +6,7 @@
 - 入口脚本：`scripts/run_case.py`
 - 平台安装位置：`/skills/weekly-skill/`（`$SKILL` 指该目录）
 - 默认输入：`/input/case.json`；默认输出：`/app/output/`；默认工作区：`/app/work/`
-- 版本：1.0.1；依赖：Python 3.9+；不写任何密钥
+- 版本：1.3.3；依赖：Python 3.9+；不写任何密钥
 
 ---
 
@@ -14,9 +14,13 @@
 
 ### 在平台里跑
 
+先按 [SKILL.md](SKILL.md) 阅读题面、实际材料并生成 /app/work/plan.json。自然语言由宿主 Agent 解读。Python 脚本离线执行。
+
 ```bash
 cd /app/work
-python3 -B /skills/weekly-skill/scripts/run_case.py
+python3 -B /skills/weekly-skill/scripts/run_case.py --plan plan.json --dry-run
+python3 -B /skills/weekly-skill/scripts/run_case.py --plan plan.json
+python3 -B /skills/weekly-skill/scripts/run_case.py --plan plan.json --verify-delivery
 ```
 
 ### 在本仓库里跑（合成演示库）
@@ -351,7 +355,7 @@ CSV 以 UTF-8-BOM 写出（Excel 可直接打开）；排序按 Unicode 码位�
 ## 8. 测试与验证
 
 ```bash
-python3 -m unittest discover -s tests -v        # 34 个测试
+python3 -m unittest discover -s tests -v        # 64 个测试
 python3 validation/simulate_cases.py            # 12 个对抗场景
 python3 validation/platform_eval.py             # 仿平台评测（4 种案例形态 + 基线 + 评分）
 python3 validation/compare.py                   # 基线与本 Skill 的同条件对照
@@ -366,3 +370,23 @@ python3 validation/baseline_naive.py --json     # 单独跑脚本化基线
 - 不跟随符号链接，压缩包拒绝绝对路径/`..`/链接成员，落库用 `link`/`rename` 而非覆盖；
 - 日志与迁移表会记录文件名与哈希：如果文件名本身含敏感信息，请在交付前按机构要求脱敏；
 - 权限与保存期是**记录**，实际隔离需在存储层落实。
+
+## 1.3.3 便携索引与恢复
+
+计划模式在输出目录生成 library.sqlite。文件表保留原路径与库内目标，names 表索引路径、文件名和哈希，fields 表保留非空字段、状态及证据定位。以下命令查询或重建索引。
+
+```bash
+python3 -B scripts/library_index.py /app/output "旧文件名.txt"
+python3 -B scripts/library_index.py /app/output "2024" --field year
+python3 -B scripts/library_index.py /app/output --rebuild
+```
+
+重建依赖可信的 migration-table.csv 与 metadata.csv，只重建索引。缺失文件内容不能由哈希恢复。复核仍需要对应工作目录。原名检索可能有多个结果，程序不擅自选取。对照实际原件与哈希后再决定。SQLite 文件摘要跨 SQLite 版本可能不同，迁移时应使用原版工作记录核对数据。落库要求目标文件系统支持独占硬链接，无法保证独占落位时停止该文件并记录失败。
+
+### 证据自动定位
+
+可将 review.citations 中每条引文写为 `{"path":"原始说明.md","line":"auto","text":"可逐字核实的原文"}`。程序读取已迁移文件并复算哈希，再查找所有包含这段原文的行。唯一匹配时在交付结果写入真实行号和 method=unique_line。若出现多处，改用完整、唯一的引文或经人工查验的具体行号。引用对象与肯否判断由 Agent 负责。
+
+### 生成计划骨架
+
+先运行 `python3 -B scripts/plan_template.py --case /input/case.json` 查看案例输出约定和可用动作。对照题面，为每个操作提供一个“字段=动作”参数，例如 `folders=layout question=review`。生成的 JSON 是待填模板。这个工具不决定问题含义或自动构造证据。请按 SKILL.md 逐项补齐后预演、执行、复核。

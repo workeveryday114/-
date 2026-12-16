@@ -16,6 +16,7 @@ reason instead of a guessed value.
 from __future__ import annotations
 
 import csv
+import io
 import os
 import re
 import zipfile
@@ -170,7 +171,7 @@ def extract_from_docx_core(abspath, rel, policy):
     except ET.ParseError:
         return []
     found = {}
-    for element in root.iter():
+    for element in root:
         tag = element.tag
         text = (element.text or "").strip()
         if not text:
@@ -183,8 +184,11 @@ def extract_from_docx_core(abspath, rel, policy):
             found.setdefault("last_modified_by", text)
         elif tag == NS_DCTERMS + "created":
             found.setdefault("created", text)
+            found.setdefault("year", text)
     sources = []
     mapping = {"authors": ("dc:creator", 0.9), "title": ("dc:title", 0.9),
+               "created": ("dcterms:created", 0.9),
+               "last_modified_by": ("cp:lastModifiedBy", 0.9),
                "year": ("dcterms:created", 0.8)}
     for field, (pointer, confidence) in mapping.items():
         if field not in found:
@@ -304,6 +308,12 @@ def _column_index(cell_ref):
     return index - 1
 
 
+class TableRow(list):
+    def __init__(self, cells, number):
+        super().__init__(cells)
+        self.number = number
+
+
 def read_xlsx_table(abspath):
     with zipfile.ZipFile(abspath) as archive:
         names = archive.namelist()
@@ -318,7 +328,7 @@ def read_xlsx_table(abspath):
             return []
         root = ET.fromstring(archive.read(sheets[0]))
         rows = []
-        for row in root.iter(NS_MAIN + "row"):
+        for ordinal,row in enumerate(root.iter(NS_MAIN + "row"),1):
             cells = {}
             for cell in row.findall(NS_MAIN + "c"):
                 index = _column_index(cell.get("r"))
@@ -337,7 +347,7 @@ def read_xlsx_table(abspath):
                 cells[index] = value
             if cells:
                 width = max(cells) + 1
-                rows.append([cells.get(index, "") for index in range(width)])
+                rows.append(TableRow([cells.get(index, "") for index in range(width)], int(row.get("r",ordinal))))
         return rows
 
 
@@ -351,8 +361,13 @@ def read_csv_table(abspath):
     except csv.Error:
         if sample.count("\t") > sample.count(","):
             delimiter = "\t"
-    reader = csv.reader(lines, delimiter=delimiter)
-    return [row for row in reader]
+    reader = csv.reader(io.StringIO(text,newline=""), delimiter=delimiter)
+    result = []
+    start = 1
+    for row in reader:
+        result.append(TableRow(row,start))
+        start = reader.line_num + 1
+    return result
 
 
 def read_table(abspath):
@@ -366,12 +381,12 @@ def read_table(abspath):
 
 def _table_dicts(rows):
     """Turn a raw table into dicts using the first non-empty row as header."""
-    cleaned = [row for row in rows if any(str(cell).strip() for cell in row)]
+    cleaned = [(getattr(row,"number",i),row) for i,row in enumerate(rows,1) if any(str(cell).strip() for cell in row)]
     if len(cleaned) < 2:
         return []
-    header = [str(cell).strip() for cell in cleaned[0]]
+    header = [str(cell).strip() for cell in cleaned[0][1]]
     result = []
-    for number, row in enumerate(cleaned[1:], start=2):
+    for number, row in cleaned[1:]:
         record = {"__row__": number}
         for index, name in enumerate(header):
             if not name:
@@ -391,12 +406,35 @@ class CompanionIndex:
                       if isinstance(item, dict)]
         self._dir_cache = {}
         self._table_cache = {}
+        self._dir_tables = {}
+        self._by_key = {}
         self.warnings = []
 
+    def index_files(self, records):
+        self.lookup = {}
+        self.ambiguous = set()
+        self.file_paths = set()
+        for r in records:
+            if r.get("kind") != "file" or "!/" in r["relpath"]:
+                continue
+            path = r["relpath"]
+            name = os.path.basename(path)
+            self.file_paths.add(path)
+            scopes = {os.path.dirname(path), ""}
+            if any(str(spec.get("scope","")).startswith("ancestors:") for spec in self.specs):
+                scopes.update(str(p) for p in Path(path).parents if str(p) != ".")
+            for scope in scopes:
+                for key in (name, os.path.splitext(name)[0]):
+                    self.lookup.setdefault((scope, key.casefold()), set()).add(path)
+
     def tables_for(self, relpath):
-        if "!/" in relpath:
+        if "!/" in relpath or os.path.isabs(relpath) or ".." in Path(relpath).parts:
             return []
         directory = os.path.dirname(os.path.join(self.input_root, relpath))
+        if directory in self._dir_tables:
+            return self._dir_tables[directory]
+        if os.path.commonpath([os.path.realpath(directory), os.path.realpath(self.input_root)]) != os.path.realpath(self.input_root):
+            return []
         found = []
         for spec in self.specs:
             scope = spec.get("scope") or "same_dir"
@@ -405,13 +443,16 @@ class CompanionIndex:
                 candidate_dirs = [directory]
             elif scope == "input_root":
                 candidate_dirs = [self.input_root]
-            elif scope.startswith("ancestors:"):
-                limit = int(scope.split(":", 1)[1] or 1)
+            elif isinstance(scope,str) and scope.startswith("ancestors:"):
+                try:
+                    limit = int(scope.split(":", 1)[1] or 1)
+                except ValueError:
+                    self.warnings.append({"kind":"invalid_companion_scope","scope":scope})
+                    continue
                 current = directory
-                candidate_dirs.append(current)
                 for _ in range(limit):
                     parent = os.path.dirname(current)
-                    if parent == current or not parent.startswith(self.input_root):
+                    if parent == current or current == self.input_root:
                         break
                     current = parent
                     candidate_dirs.append(current)
@@ -426,11 +467,14 @@ class CompanionIndex:
             # fall back to a library-wide sidecar table (one metadata.csv at the
             # input root is the most common real-world layout)
             for spec in self.specs:
+                if spec.get("scope","same_dir") != "same_dir" or not spec.get("allow_fallback",True):
+                    continue
                 for name in self._list_dir(self.input_root):
                     if not any(self._glob_match(name, pattern)
                                for pattern in as_list(spec.get("glob"))):
                         continue
                     found.append((spec, os.path.join(self.input_root, name)))
+        self._dir_tables[directory] = found
         return found
 
     def _list_dir(self, folder):
@@ -455,7 +499,7 @@ class CompanionIndex:
             return self._table_cache[abspath]
         try:
             rows = _table_dicts(read_table(abspath))
-        except (OSError, zipfile.BadZipFile, ET.ParseError, UnicodeDecodeError) as exc:
+        except (OSError, zipfile.BadZipFile, ET.ParseError, ValueError, csv.Error) as exc:
             self.warnings.append({"kind": "companion_read_error", "path": abspath,
                                   "detail": errno_name(exc)})
             rows = []
@@ -467,25 +511,52 @@ def extract_from_companions(relpath, policy, index):
     sources = []
     basename = os.path.basename(relpath)
     stem = os.path.splitext(basename)[0]
-    candidates = {basename.casefold(), relpath.casefold(), stem.casefold()}
+    candidates = {basename.casefold(), stem.casefold()}
     for spec, table_path in index.tables_for(relpath):
-        rows = index.rows_for(table_path)
-        if not rows:
+        if os.path.islink(table_path) or not os.path.isfile(table_path):
             continue
-        key_columns = [str(item) for item in as_list(spec.get("key_columns"))]
-        mapping = spec.get("map") or {}
         table_rel = safe_relpath(table_path, index.input_root)
-        for row in rows:
-            key = None
-            key_column = None
-            for column in key_columns:
-                value = _lookup(row, column)
-                if value and str(value).strip().casefold() in candidates:
-                    key = str(value).strip()
-                    key_column = column
-                    break
-            if key is None:
-                continue
+        if table_rel == relpath:
+            continue
+        mapping = spec.get("map") or {}
+        scope = os.path.dirname(table_rel)
+        columns = [str(c) for c in as_list(spec.get("key_columns"))]
+        cache_key = (table_path, tuple(columns))
+        if cache_key not in index._by_key:
+            bucket = {}
+            for row in index.rows_for(table_path):
+                entries = [(c, str(_lookup(row, c)).strip().replace(chr(92), "/"))
+                           for c in columns if _lookup(row, c)]
+                if not entries:
+                    continue
+                # A path in any key column outranks a basename; never fall back
+                # to a short name on a different row's explicit path.
+                path_keys = [(c,k) for c,k in entries if "/" in k and
+                             (c.casefold() in ("path","filepath","路径","相对路径") or
+                              k.removeprefix("./") in index.file_paths)]
+                key_column, key = next(iter(path_keys), entries[0])
+                lookup_key = ("path", key.removeprefix("./")) if "/" in key else ("name",key.casefold())
+                bucket.setdefault(lookup_key,[]).append((row,key_column,key))
+            index._by_key[cache_key] = bucket
+        bucket = index._by_key[cache_key]
+        matches = list(bucket.get(("path",relpath),[]))
+        for candidate in candidates:
+            matches.extend(bucket.get(("name",candidate),[]))
+        for row,key_column,key in sorted(matches,key=lambda m:m[0]["__row__"]):
+            if "/" in key:
+                if key.removeprefix("./") != relpath:
+                    continue
+            else:
+                if key.casefold() not in candidates:
+                    continue
+                paths = index.lookup.get((scope, key.casefold()), set())
+                if len(paths) != 1 or relpath not in paths:
+                    marker = (table_rel, row.get("__row__"))
+                    if marker not in index.ambiguous:
+                        index.ambiguous.add(marker)
+                        index.warnings.append(dict(kind="ambiguous_companion", table=table_rel,
+                            row=row.get("__row__"), key=key, candidates=sorted(paths)))
+                    continue
             for field, aliases in mapping.items():
                 if field not in field_specs(policy):
                     continue
@@ -508,7 +579,7 @@ def extract_from_companions(relpath, policy, index):
                     "confidence": 0.95, "table": table_rel,
                     "key": key, "key_column": key_column,
                 })
-            break  # first matching row wins; later rows are not merged silently
+
     return sources
 
 
@@ -592,7 +663,8 @@ def extract(records, policy, input_root, case_dir=None):
     rows = []
     conflicts = []
     by_file = {}
-    warnings = list(index.warnings)
+    index.index_files(records)
+    warnings = index.warnings
 
     for record in records:
         if record.get("kind") != "file" or not record.get("accepted"):

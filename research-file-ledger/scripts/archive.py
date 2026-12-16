@@ -17,6 +17,8 @@ from __future__ import annotations
 
 import gzip
 import hashlib
+import tempfile
+import stat
 import os
 import tarfile
 import zipfile
@@ -26,7 +28,7 @@ from lib_core import ensure_dir, errno_name, sanitize_relative, sha256_file, wit
 
 def _bad_member(name):
     text = str(name).replace("\\", "/")
-    if text.startswith("/") or text.startswith("~"):
+    if text.startswith(("/", "~")) or (text[1:2] == ":" and text[:1].isalpha()):
         return "absolute_path"
     if any(part == ".." for part in text.split("/")):
         return "path_traversal"
@@ -54,6 +56,8 @@ def inspect_archive(path, policy):
                     if info.is_dir():
                         continue
                     reason = _bad_member(info.filename)
+                    if stat.S_ISLNK(info.external_attr >> 16):
+                        reason = "link_member"
                     if info.flag_bits & 0x1:
                         reason = "encrypted"
                     result["uncompressed_bytes"] += info.file_size
@@ -127,6 +131,37 @@ def expand_archive(path, dest_root, policy, archive_sha, events=None, label=None
                            "kind": kind, "reason": reason, "detail": detail,
                            "stage": "archive_expand"})
 
+    def save(reader, destination, name):
+        nonlocal total, written
+        if not within(destination, target_root):
+            emit("archive_member_rejected", name, "escape_detected")
+            return
+        if destination in extracted:
+            emit("archive_member_rejected", name, "duplicate_destination")
+            return
+        folder = os.path.dirname(destination)
+        ensure_dir(folder)
+        temporary = None
+        try:
+            with tempfile.NamedTemporaryFile(dir=folder, delete=False) as writer:
+                temporary = writer.name
+                while True:
+                    block = reader.read(min(1 << 20, max_bytes - total + 1))
+                    if not block:
+                        break
+                    if len(block) > max_bytes - total:
+                        emit("archive_too_large", name, "解压后超出限额")
+                        return
+                    total += len(block)
+                    writer.write(block)
+            os.replace(temporary, destination)
+            temporary = None
+            extracted.append(destination)
+            written += 1
+        finally:
+            if temporary and os.path.exists(temporary):
+                os.unlink(temporary)
+
     if zipfile.is_zipfile(path):
         try:
             archive = zipfile.ZipFile(path)
@@ -138,6 +173,8 @@ def expand_archive(path, dest_root, policy, archive_sha, events=None, label=None
                 if info.is_dir():
                     continue
                 reason = _bad_member(info.filename)
+                if stat.S_ISLNK(info.external_attr >> 16):
+                    reason = "link_member"
                 if info.flag_bits & 0x1:
                     reason = "encrypted"
                 if reason:
@@ -155,27 +192,17 @@ def expand_archive(path, dest_root, policy, archive_sha, events=None, label=None
                 if not within(destination, target_root):
                     emit("archive_member_rejected", info.filename, "escape_detected")
                     continue
-                ensure_dir(os.path.dirname(destination))
                 try:
-                    with archive.open(info) as reader, open(destination, "wb") as writer:
-                        while True:
-                            block = reader.read(1 << 20)
-                            if not block:
-                                break
-                            writer.write(block)
-                            total += len(block)
-                except (OSError, RuntimeError) as exc:
-                    emit("archive_unreadable", info.filename,
-                         "成员读取失败：%s" % errno_name(exc))
-                    continue
-                extracted.append(destination)
-                written += 1
+                    with archive.open(info) as reader:
+                        save(reader, destination, info.filename)
+                except (OSError, RuntimeError, EOFError, zipfile.BadZipFile) as exc:
+                    emit("archive_unreadable", info.filename, "成员读取失败：" + str(exc))
         return extracted
 
     if tarfile.is_tarfile(path):
         try:
             archive = tarfile.open(path, "r:*")
-        except (OSError, tarfile.TarError) as exc:
+        except (OSError, EOFError, tarfile.TarError) as exc:
             emit("archive_unreadable", "", "压缩包无法打开：%s" % errno_name(exc))
             return extracted
         with archive:
@@ -202,48 +229,21 @@ def expand_archive(path, dest_root, policy, archive_sha, events=None, label=None
                 if not within(destination, target_root):
                     emit("archive_member_rejected", member.name, "escape_detected")
                     continue
-                handle = archive.extractfile(member)
-                if handle is None:
-                    emit("archive_unreadable", member.name, "成员无内容")
-                    continue
-                ensure_dir(os.path.dirname(destination))
                 try:
-                    with handle, open(destination, "wb") as writer:
-                        while True:
-                            block = handle.read(1 << 20)
-                            if not block:
-                                break
-                            writer.write(block)
-                            total += len(block)
-                except (OSError, tarfile.TarError) as exc:
-                    emit("archive_unreadable", member.name,
-                         "成员读取失败：%s" % errno_name(exc))
-                    continue
-                extracted.append(destination)
-                written += 1
+                    with archive.extractfile(member) as handle:
+                        save(handle, destination, member.name)
+                except (OSError, EOFError, tarfile.TarError) as exc:
+                    emit("archive_unreadable", member.name, "成员读取失败：" + str(exc))
         return extracted
 
     if os.path.basename(path).lower().endswith(".gz"):
         rel, _changed = sanitize_relative(os.path.basename(path)[:-3] or "payload")
         destination = os.path.join(target_root, rel)
-        ensure_dir(os.path.dirname(destination))
         try:
-            with gzip.open(path, "rb") as reader, open(destination, "wb") as writer:
-                while True:
-                    block = reader.read(1 << 20)
-                    if not block:
-                        break
-                    writer.write(block)
-                    total += len(block)
-                    if total > max_bytes:
-                        emit("archive_too_large", rel, "解压后超出限额")
-                        writer.close()
-                        os.unlink(destination)
-                        return extracted
+            with gzip.open(path, "rb") as reader:
+                save(reader, destination, rel)
         except (OSError, EOFError) as exc:
-            emit("archive_unreadable", rel, "gzip 解压失败：%s" % errno_name(exc))
-            return extracted
-        extracted.append(destination)
+            emit("archive_unreadable", rel, "gzip 解压失败：" + str(exc))
     else:
         emit("archive_unreadable", "", "不支持的压缩格式")
     return extracted
@@ -306,10 +306,13 @@ def verify_archive(archive_path, manifest_rows):
     expected = {row["path"]: row["sha256"] for row in manifest_rows}
     seen = set()
     mismatches = []
+    if len(expected) != len(manifest_rows):
+        mismatches.append({"issue":"duplicate_manifest_entry"})
     try:
         with tarfile.open(archive_path, "r:gz") as archive:
             for member in archive:
-                if not member.isreg():
+                if not member.isreg() or member.name in seen:
+                    mismatches.append({"path":member.name, "issue":"non_regular_or_duplicate"})
                     continue
                 handle = archive.extractfile(member)
                 if handle is None:
@@ -329,7 +332,7 @@ def verify_archive(archive_path, manifest_rows):
                 elif expected[member.name] != value:
                     mismatches.append({"path": member.name, "issue": "hash_mismatch",
                                        "expected": expected[member.name], "actual": value})
-    except (OSError, tarfile.TarError) as exc:
+    except (OSError, EOFError, tarfile.TarError) as exc:
         return {"ok": False, "checked": len(seen), "mismatches": mismatches,
                 "error": errno_name(exc), "detail": str(exc)}
     missing = sorted(set(expected) - seen)

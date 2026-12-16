@@ -261,7 +261,10 @@ def analyse(records, ingested, metadata_by_file, policy):
     candidates = {}
     for record in accepted:
         fields = metadata_by_file.get(record["relpath"]) or {}
-        doi = (fields.get("doi") or {}).get("value")
+        doi_field = fields.get("doi") or {}
+        if doi_field.get("status") == "conflict":
+            continue
+        doi = doi_field.get("value")
         if doi:
             key = ("doi", str(doi).lower())
         else:
@@ -274,27 +277,17 @@ def analyse(records, ingested, metadata_by_file, policy):
     name_collisions = []
 
     def partition(members):
-        """Never chain documents that belong to different projects."""
-        projects = {}
+        """Never use a missing or conflicting project to bridge two groups."""
+        buckets = {}
         for item in members:
-            value = ((metadata_by_file.get(item["relpath"]) or {})
-                     .get("project_id") or {}).get("value")
-            projects[item["relpath"]] = str(value) if value else None
-        known = {value for value in projects.values() if value}
-        if len(known) > 1:
-            buckets = {}
-            for item in members:
-                buckets.setdefault(projects[item["relpath"]] or "__unknown__", []).append(item)
-            return list(buckets.values())
-        tops = {item["relpath"].split("/")[0] if "/" in item["relpath"] else ""
-                for item in members}
-        if not known and len(tops) > 1:
-            buckets = {}
-            for item in members:
-                buckets.setdefault(item["relpath"].split("/")[0]
-                                   if "/" in item["relpath"] else "", []).append(item)
-            return list(buckets.values())
-        return [members]
+            path = item["relpath"]
+            field = (metadata_by_file.get(path) or {}).get("project_id") or {}
+            if field.get("status") == "conflict":
+                continue
+            project = field.get("value")
+            key = ("project", str(project)) if project else ("folder", path.partition("/")[0] if "/" in path else "")
+            buckets.setdefault(key, []).append(item)
+        return list(buckets.values())
 
     for key, all_members in sorted(candidates.items(), key=lambda pair: str(pair[0])):
         for members in partition(all_members):
@@ -319,12 +312,19 @@ def analyse(records, ingested, metadata_by_file, policy):
                 return (token if token is not None else 0,
                         item.get("mtime") or 0, item["sha256"], item["relpath"])
 
-            ordered = sorted(representatives, key=order)
+            # A label such as "final", DOI or mtime alone cannot order revisions.
+            numbers = [number for number, _ in tokens if number is not None]
+            ordered = sorted((r for r in representatives if order(r)[0] in numbers
+                              and version_token(os.path.basename(r["relpath"]), policy)[0] is not None),
+                             key=order)
+            if len(numbers) != len(set(numbers)):
+                continue
             relations = []
             for earlier, later in zip(ordered, ordered[1:]):
                 if earlier["sha256"] == later["sha256"]:
                     continue
                 relations.append({
+                    "basis": "inferred_numeric_order", "confirmed": False,
                     "superseded": earlier["relpath"],
                     "superseded_target": target_by_source.get(earlier["relpath"]),
                     "superseded_by": later["relpath"],
@@ -363,8 +363,7 @@ def analyse(records, ingested, metadata_by_file, policy):
                 } for item in ordered],
                 "relations": relations,
                 "confidence": confidence,
-                "note": "按内容哈希与%s重建版本链；同哈希成员不重复进入链"
-                        % (" DOI 标识" if key[0] == "doi" else "文件名版本标记（已在 policy 声明）"),
+                "note": "仅按显式数字版本号推断顺序，不证明替代关系。未编号成员不参与排序。",
             })
             chained.update(item["relpath"] for item in ordered)
 

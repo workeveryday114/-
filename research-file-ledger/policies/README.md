@@ -240,3 +240,7 @@ policy 是交给 Agent 的"约定"，用 JSON 写。它可以很轻：
 - `examples/demo.policy.json`：演示用（1 MiB 单文件上限、展开压缩包、中文伴随表、GitHub 示例同款）。
 
 需要贴合本实验室规范时，复制一份、改 `library.levels`、`categories`、`metadata.fields` 与 `retention` 四块即可。
+
+1.3.0 对伴随表优先使用包含目录的输入根相对路径。仅给文件名或词干时，在表的作用域内必须唯一。遇到歧义查看 metadata_warnings，并改用精确路径；同一文件多行不一致时记录冲突。默认年份规则跳过 P 或 p 紧接的四位数字。自定义重名后缀必须包含一个 {index}。
+
+ancestors:N 从父目录开始向上查找最多 N 层，止于输入根。same_dir 默认兼容历史全局回退；需要限制到本目录时，在对应表规范设置 allow_fallback 为 false。

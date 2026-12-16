@@ -150,7 +150,7 @@
 - 访问范围不落到 ACL；
 - 无 GUI，无增量索引数据库（每次全量扫描；大库依赖哈希缓存）；
 - `result.json` 中元数据表上限 10000 行，超大库以 CSV 为准；
-- `task.md` 的自然语言约定不解析，只认 `case.json` 里的结构化 policy；
+- `task.md` 的自然语言由 Agent 编制计划，Python 核实引文并执行支持的操作。显式 policy 优先；
 - 全局伴随表按文件名匹配，同名不同内容时可能给出同一字段，需人工复核 `conflicts`。
 
 这些限制都写进了 `SKILL.md` 与结果的 `uncertainty`，而不是藏起来。

@@ -15,6 +15,7 @@ Design rules:
 from __future__ import annotations
 
 import hashlib
+import tempfile
 import os
 import shutil
 import stat
@@ -125,6 +126,8 @@ def plan(records, policy, metadata_by_file, library_root):
                     action = "already_present"
                 else:
                     action = "collision"
+            if action == "collision" and collision_mode == "error":
+                action = "reject_collision"
             while action == "collision":
                 index += 1
                 suffix = suffix_format.format(index=index)
@@ -140,7 +143,7 @@ def plan(records, policy, metadata_by_file, library_root):
                     continue
                 action = "copied"
                 break
-            if action == "already_present":
+            if index == 1:
                 collisions = {"index": 1, "applied": False}
             else:
                 collisions = {"index": index, "applied": True,
@@ -201,7 +204,7 @@ def _fsync_dir(path):
 def _copy_hashed(source, temp):
     digest = hashlib.sha256()
     total = 0
-    with open(source, "rb") as reader, open(temp, "xb") as writer:
+    with os.fdopen(temp, "wb") as writer, open(source, "rb") as reader:
         while True:
             block = reader.read(1 << 20)
             if not block:
@@ -286,7 +289,10 @@ def execute(plans, policy, journal, library_root, move=False, recheck=False):
                 continue
             item["action"] = "copied"
 
+        temp = None
         try:
+            if item["action"] == "reject_collision":
+                raise _IngestError("target_collision", "命名规则禁止重名，保留源件")
             relative_target = os.path.relpath(target, library_root)
             if len(relative_target.encode("utf-8")) > max_target_path:
                 raise _IngestError(
@@ -299,10 +305,8 @@ def execute(plans, policy, journal, library_root, move=False, recheck=False):
                 os.chmod(parent, int(str(dir_mode), 8))
             except (OSError, ValueError):
                 pass
-            temp = os.path.join(parent, ".partial-%s" % os.path.basename(target))
-            if os.path.lexists(temp):
-                os.unlink(temp)
-            staging_sha, copied = _copy_hashed(source, temp)
+            fd, temp = tempfile.mkstemp(prefix=".rfl-stage-", dir=parent)
+            staging_sha, copied = _copy_hashed(source, fd)
             log = journal.log("ingest", "staged", source=item["source_relpath"],
                               target=item["target_relpath"], result="ok",
                               bytes_=copied, sha_before=source_sha,
@@ -337,8 +341,8 @@ def execute(plans, policy, journal, library_root, move=False, recheck=False):
                 os.link(temp, target)
             except FileExistsError:
                 raise _IngestError("target_collision", "目标在落位瞬间被创建，拒绝覆盖")
-            except OSError:
-                os.replace(temp, target)
+            except OSError as exc:
+                raise _IngestError("copy_failed", "无法独占落位，保留源件：" + str(exc))
             else:
                 os.unlink(temp)
             _fsync_dir(parent)
@@ -400,7 +404,7 @@ def execute(plans, policy, journal, library_root, move=False, recheck=False):
             journal.log("ingest", exc.kind, source=item["source_relpath"],
                         target=item["target_relpath"], result="failed",
                         detail=exc.message, sha_before=source_sha)
-            _cleanup_temp(target)
+            _cleanup_temp(temp)
         except OSError as exc:
             counts["failed"] += 1
             failures.append({
@@ -415,7 +419,7 @@ def execute(plans, policy, journal, library_root, move=False, recheck=False):
             journal.log("ingest", "copy_failed", source=item["source_relpath"],
                         target=item["target_relpath"], result="failed",
                         detail=str(exc), sha_before=source_sha)
-            _cleanup_temp(target)
+            _cleanup_temp(temp)
     return {"ingested": ingested, "failures": failures, "counts": counts}
 
 
@@ -426,8 +430,9 @@ class _IngestError(Exception):
         self.message = message
 
 
-def _cleanup_temp(target):
-    temp = os.path.join(os.path.dirname(target), ".partial-%s" % os.path.basename(target))
+def _cleanup_temp(temp):
+    if not temp:
+        return
     try:
         if os.path.lexists(temp):
             os.unlink(temp)

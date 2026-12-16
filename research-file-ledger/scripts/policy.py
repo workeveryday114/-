@@ -122,7 +122,7 @@ DEFAULT_POLICY = {
                 "description": "材料所属年份（实验年/发表年），不做发布日期推断",
                 "sources": ["filename", "companion", "manual"],
                 "patterns": [
-                    {"id": "year-4digit", "regex": r"(?<!\d)((?:19|20)\d{2})(?!\d)",
+                    {"id": "year-4digit", "regex": r"(?<![Pp\d])((?:19|20)\d{2})(?!\d)",
                      "group": 1},
                 ],
                 "range": [1900, 2100],
@@ -336,7 +336,7 @@ def _load_policy_file(path, case_dir, info):
     return normalise_fragment(loaded)
 
 
-def load_policy(case=None, case_dir=None):
+def load_policy(case=None, case_dir=None, planned_levels=None):
     """Resolve the policy for a case.
 
     Precedence (low to high): builtin default < case constraints/rules/spec <
@@ -346,6 +346,9 @@ def load_policy(case=None, case_dir=None):
     case = case or {}
     info = {"source": "builtin_default", "path": None, "issues": [], "warnings": []}
     policy = copy.deepcopy(DEFAULT_POLICY)
+    if planned_levels:
+        policy["library"]["levels"] = list(planned_levels)
+        info["source"] = "agent_plan"
     for source, fragment in _policy_fragments(case):
         policy = deep_merge(policy, normalise_fragment(fragment))
         info["source"] = source
@@ -403,6 +406,15 @@ def validate(policy, source="inline"):
         return copy.deepcopy(DEFAULT_POLICY), [{
             "level": "error", "key": "policy", "message": "policy 必须是 JSON 对象"}], []
 
+    for section in ("library", "metadata", "naming", "limits", "scan"):
+        if not isinstance(policy.get(section), dict):
+            policy[section] = copy.deepcopy(DEFAULT_POLICY[section])
+            _issue(warnings, "warning", section, "无效配置，恢复默认对象")
+    suffix = policy["naming"].get("suffix_format")
+    if (not isinstance(suffix, str) or suffix.count("{index}") != 1
+            or any(c in suffix.replace("{index}", "") for c in ("{", "}", "/", chr(92), chr(0)))):
+        policy["naming"]["suffix_format"] = "__c{index}"
+        _issue(warnings, "warning", "naming.suffix_format", "重名模板须包含一个 {index}，恢复默认")
     levels = deep_get(policy, "library.levels")
     if not isinstance(levels, list) or not levels:
         _issue(warnings, "warning", "library.levels", "未声明目录层级，回退为 category/ext_class")

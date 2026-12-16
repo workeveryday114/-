@@ -1,9 +1,9 @@
 # 提交说明（Submission）
 
 > 题目：`challenge-2bfd9194` 科研资料库与文件管理 — *Research File Ingestion, Versioning, and Archiving*
-> 作品：`research-file-ledger` v1.0.1（Skill 包，不是案例答案）
+> 作品：`research-file-ledger` v1.3.3（Skill 包，不是案例答案）
 > 演示数据：全部为合成数据（`examples/make_demo_case.py` 生成），与平台固定案例无关。
-> 公开地址：<https://github.com/workeveryday114/-/tree/main/research-file-ledger>
+> 历史版本公开地址（本地 1.3.3 尚未发布）：<https://github.com/workeveryday114/-/tree/main/research-file-ledger>
 
 ## 一、好任务：这道题真正难在哪
 
@@ -19,6 +19,8 @@
 
 ## 二、好作品：交付了什么
 
+请先按 SKILL.md 将题面要求逐项转为计划。Python 按计划组织目录、检索字段、核对版本说明并重放验收。未解决项单列，保留原始输入。
+
 ### 2.1 结构
 
 ```text
@@ -29,7 +31,7 @@ EVALUATION.md            # 真实运行证据、12 场景验证、基线对照
 policies/                # 默认约定 + 逐字段说明
 scripts/                 # 11 个模块，纯标准库
 examples/                # 合成演示库 + 示例产物（全标 SAMPLE）
-tests/                   # 34 个测试
+tests/                   # 64 个测试
 validation/              # 12 个对抗场景 + 脚本化基线 + 对照表
 ```
 
@@ -70,9 +72,9 @@ validation/              # 12 个对抗场景 + 脚本化基线 + 对照表
 
 完整数据见 [EVALUATION.md](EVALUATION.md)，这里只摘三条：
 
-1. **34 个测试全过**，**12 个对抗场景 0 不变量失败**（每个场景独立读盘复算，不只看 `result.json` 的自述）；
+1. **64 个测试全过**，**12 个对抗场景 0 不变量失败**（每个场景独立读盘复算，不只看 `result.json` 的自述）；
 2. **两次全新运行**：指纹相同、归档 SHA-256 相同、目录树逐字节相同；`--resume` 重跑 22 个文件全部 `already_present`，复制 0 次；`--verify-delivery` 退出码 0；
-3. **仿平台评测 4 种案例形态**（目录 / materials 列表 / 235 文件规模 / 只读+bad-name 边界）：修复后四个形态均通过、分维度 40/25/15/10/10（诊断用，不是官方分数）；这轮评测发现并修掉 12 处问题，清单见 [EVALUATION.md](EVALUATION.md) 第 9 节；
+3. **旧版 1.0.1 仿平台评测 4 种案例形态**（目录 / materials 列表 / 235 文件规模 / 只读+bad-name 边界）：修复后四个形态均通过、分维度 40/25/15/10/10（诊断用，不是官方分数）；这轮评测发现并修掉 12 处问题，清单见 [EVALUATION.md](EVALUATION.md) 第 9 节；
 4. **同条件对照**（脚本化"无 Skill"基线，非平台 Agent 实测）：基线同名覆盖 2 次、丢 2 份内容、不可读文件无记录、0 次哈希校验；本 Skill 内容 21/21 有下落、6 项阻断异常全部列明、22 个目标双重校验、归档可复算。
 
 演示案例的 `status=partial` 与 `6 项阻断` 是刻意保留的：如果把超限/不可读文件静默丢掉，状态会变成 `complete`，但那正是题面禁止的行为。
@@ -87,31 +89,11 @@ validation/              # 12 个对抗场景 + 脚本化基线 + 对照表
 - [x] 包内无账号、密码、令牌、API Key
 - [x] 纯标准库、离线、无模型调用
 - [x] `GITHUB_URL.txt` 在包根目录
-- [x] 已推送到公开 GitHub 仓库（`workeveryday114/-` 的 `research-file-ledger/` 目录）
+- [ ] 本地 1.3.3 尚未发布，GITHUB_URL.txt 仅指向历史项目。
 
-## 五、GitHub 发布（已完成）
+## 五、本地运行验证
 
-`GITHUB_URL.txt` 指向：
-
-```text
-https://github.com/workeveryday114/-/tree/main/research-file-ledger
-```
-
-- 仓库：`workeveryday114/-`（public，`main` 分支）
-- 目录：`research-file-ledger/`
-- 内容：本包全文（不含 `.runs/`、`examples/demo-case/` 等生成物）
-- 校验：匿名浏览即可打开；`raw.githubusercontent.com` 上的 `SKILL.md` 可直接取到
-
-如需更新：
-
-```bash
-git clone git@github.com:workeveryday114/-.git && cd ./-
-rsync -a --delete --exclude '.runs' --exclude 'examples/demo-case' \
-  /path/to/research-file-ledger/ research-file-ledger/
-git add research-file-ledger && git commit -m "update research-file-ledger" && git push origin main
-```
-
-演示库不入库，用 `python3 examples/make_demo_case.py` 一键重建（生成的 `examples/demo-case/` 已在 `.gitignore` 之外，请勿提交）。
+新增了 SQLite 索引与交付复核。两批合成测试分别有 500、2000 份小文本，各含一半重复数据。已核对源文件、目标摘要、目录和年份查询，详见 EVALUATION.md 第 12 节。该验证未使用官方案例。
 
 ## 六、已知限制（与 SKILL.md 一致）
 
@@ -120,4 +102,4 @@ git add research-file-ledger && git commit -m "update research-file-ledger" && g
 - 7z/rar 只列成员不展开；
 - `access_scope` 是清单标签，不修改系统 ACL；
 - 单写者假设，不要对同一输出目录并行跑两个实例；
-- 演示数据规模小（25 个文件 / 1.5 MB），未做大库性能基准。
+- 规模测试使用小文本，未验证超大二进制文件性能。

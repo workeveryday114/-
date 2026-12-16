@@ -22,7 +22,7 @@ import unicodedata
 from pathlib import Path
 
 SKILL_NAME = "research-file-ledger"
-SKILL_VERSION = "1.0.1"
+SKILL_VERSION = "1.3.3"
 CHUNK = 1 << 20
 
 # Windows reserved device names, harmless on POSIX but a portability bug.

@@ -290,13 +290,16 @@ def scan(root, policy, hash_cache=None, progress=None, skip_hashes=False,
             rel = record["relpath"]
             size = record.get("bytes") or 0
             cached = hash_cache.get(rel)
-            if cached and cached.get("fingerprint") == record.get("fingerprint") \
+            if (isinstance(cached, dict) and isinstance(cached.get("sha256"), str)
+                    and len(cached["sha256"]) == 64
+                    and all(c in "0123456789abcdef" for c in cached["sha256"])
+                    and not (hash_cap and size > hash_cap)) and cached.get("fingerprint") == record.get("fingerprint") \
                     and cached.get("bytes") == size:
                 record["sha256"] = cached["sha256"]
                 record["hash_source"] = "cache"
                 record["hash_mtime_iso"] = cached.get("hashed_at")
                 stats["hash_cache_hits"] += 1
-                new_cache[rel] = cached
+                new_cache[rel] = dict(cached)
                 continue
             if hash_cap and size > hash_cap:
                 record["anomalies"].append("hash_error")
@@ -330,6 +333,9 @@ def scan(root, policy, hash_cache=None, progress=None, skip_hashes=False,
     for record in records:
         if record.get("kind") != "file":
             continue
+        if skip_hashes and not record.get("sha256"):
+            record["anomalies"].append("hash_error")
+            record["anomaly_reasons"]["hash_error"] = "扫描未计算哈希，不允许直接落库"
         blocking = BLOCKING_ANOMALIES.intersection(record.get("anomalies") or [])
         record["accepted"] = not blocking
         record["blocking_anomalies"] = sorted(blocking)

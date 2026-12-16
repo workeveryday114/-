@@ -103,8 +103,19 @@ def check_metadata_provenance(rows, policy):
 def check_dedup_by_content(records, duplicates, versions, name_collisions):
     violations = []
     by_relpath = {record["relpath"]: record for record in records}
+    expected_groups = {}
+    for record in records:
+        if record.get("kind") == "file" and record.get("accepted") and record.get("sha256"):
+            expected_groups.setdefault(record["sha256"], set()).add(record["relpath"])
+    seen = set()
     for group in duplicates:
-        members = [group.get("canonical")] + list(group.get("copies") or [])
+        members = [group.get("canonical") or {}] + list(group.get("copies") or [])
+        digest = group.get("sha256")
+        actual = {m.get("relpath") for m in members}
+        if (len(actual) < 2 or len(actual) != len(members) or digest in seen or
+                actual != expected_groups.get(digest) or group.get("count") != len(actual)):
+            violations.append({"group": group.get("id"), "issue":"duplicate_members_mismatch"})
+        seen.add(digest)
         hashes = set()
         for member in members:
             record = by_relpath.get(member.get("relpath"))
@@ -115,9 +126,20 @@ def check_dedup_by_content(records, duplicates, versions, name_collisions):
             hashes.add(record.get("sha256"))
         if len(hashes) > 1 or (hashes and group.get("sha256") not in hashes):
             violations.append({"group": group.get("id"), "issue": "duplicate_group_hash_mismatch"})
+    for digest, paths in expected_groups.items():
+        if len(paths)>1 and digest not in seen:
+            violations.append({"issue":"missing_duplicate_group","sha256":digest})
     for chain in versions:
-        kinds = {relation.get("basis") for relation in chain.get("relations") or []}
+        tokens = {m.get("relpath"):m.get("version_token") for m in chain.get("members",[])}
         for relation in chain.get("relations") or []:
+            a, b = relation.get("superseded"), relation.get("superseded_by")
+            if (relation.get("basis") != "inferred_numeric_order" or relation.get("confirmed") is not False
+                    or a not in by_relpath or b not in by_relpath
+                    or by_relpath[a].get("sha256") != relation.get("sha_before")
+                    or by_relpath[b].get("sha256") != relation.get("sha_after")
+                    or type(tokens.get(a)) is not int or type(tokens.get(b)) is not int
+                    or tokens[a] >= tokens[b]):
+                violations.append({"chain":chain.get("id"),"issue":"invalid_version_evidence"})
             if relation.get("sha_before") == relation.get("sha_after"):
                 violations.append({"chain": chain.get("id"),
                                    "issue": "version_pair_same_hash",
@@ -127,7 +149,6 @@ def check_dedup_by_content(records, duplicates, versions, name_collisions):
             violations.append({"chain": chain.get("id"), "issue": "chain_without_basis"})
         if not (chain.get("relations") or []):
             violations.append({"chain": chain.get("id"), "issue": "empty_chain"})
-        del kinds
     for collision in name_collisions:
         hashes = {member.get("sha256") for member in collision.get("members") or []}
         if len(hashes) < 2:
@@ -147,7 +168,6 @@ def check_dedup_by_content(records, duplicates, versions, name_collisions):
 
 def check_unprocessed_coverage(records, unprocessed):
     listed = {(row.get("path"), row.get("kind")) for row in unprocessed}
-    listed_paths = {row.get("path") for row in unprocessed}
     violations = []
     expected = 0
     for record in records:
@@ -158,8 +178,8 @@ def check_unprocessed_coverage(records, unprocessed):
             continue
         expected += 1
         missing = [kind for kind in kinds if (record["relpath"], kind) not in listed]
-        if missing and record["relpath"] not in listed_paths:
-            violations.append({"path": record["relpath"], "missing_kinds": missing})
+        if missing:
+            violations.append({"path": record["relpath"], "missing_kinds": sorted(missing)})
     return {
         "id": "unprocessed_coverage",
         "title": "未处理清单覆盖扫描到的每一类异常（无静默跳过）",
@@ -211,7 +231,7 @@ def check_reproducible(ingested, records, policy_fingerprint, expected=None):
 def check_archive(archive_info, manifest_rows):
     violations = []
     if not archive_info.get("entries") and not archive_info.get("path") \
-            and not archive_info.get("name"):
+            and not archive_info.get("name") and not archive_info.get("error") and not manifest_rows:
         return {"id": "archive_integrity",
                 "title": "归档包逐成员复核哈希，清单与包内容一致",
                 "ok": True, "entries": 0, "note": "没有可归档文件，未生成归档包",
@@ -244,6 +264,8 @@ def check_status_honesty(status, unprocessed, failures, checks):
     blocking = [row for row in unprocessed if row.get("kind") in BLOCKING_UNPROCESSED]
     failed_checks = [check["id"] for check in checks if not check["ok"]]
     violations = []
+    if status not in ("empty", "partial", "error", "complete"):
+        violations.append({"issue":"invalid_status"})
     if status == "complete":
         if blocking:
             violations.append({"issue": "complete_with_blocking_unprocessed",

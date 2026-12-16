@@ -29,6 +29,10 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import archive as archive_module
 import audit as audit_module
+import task_plan
+import library_index
+import sqlite3
+import tempfile
 import contract as contract_module
 import ingest as ingest_module
 import inventory as inventory_module
@@ -93,6 +97,8 @@ def resolve_input_root(case, case_dir, cli_value):
                     if not os.path.isabs(candidate):
                         candidate = os.path.join(case_dir or "", candidate)
                     return os.path.abspath(candidate), "case.%s.%s" % (parent, key)
+    if material_entries(case):
+        return None, None
     for candidate in ("/input/files", "/input/data", "/input/source", "/input/raw",
                       "/input/materials", "/input", "/app/input"):
         if os.path.isdir(candidate):
@@ -258,7 +264,7 @@ def _write_csvs(out_dir, bundles):
                 relation.get("superseded_by_target"), diff.get("bytes_delta"),
                 diff.get("first_diff_offset"), diff.get("changed_bytes"),
                 diff.get("changed_ratio"), text_diff.get("changed_lines"),
-                text_diff.get("similarity"), diff.get("note")])
+                text_diff.get("similarity"), "仅数字版本号推断，未确认替代关系。 " + (diff.get("note") or "")])
     written["version_relations"] = csv_write(
         os.path.join(out_dir, "version-relations.csv"),
         ["chain", "superseded", "superseded_by", "superseded_target",
@@ -342,7 +348,7 @@ def run_pipeline(case, case_path, input_root, out_dir, work_dir, args, root_sour
     case_dir = os.path.dirname(os.path.abspath(case_path)) if case_path else None
     case_id = str(case.get("case_id") or case.get("id") or case.get("task_id")
                   or (Path(input_root).name if input_root else "unknown-case"))
-    policy, policy_info = load_policy(case, case_dir)
+    policy, policy_info = load_policy(case, case_dir, task_plan.levels(args.plan))
     policy_hash = policy_fingerprint(policy)
     run_id = "%s-%s" % (utc_stamp(), sha256_text(case_id + "|" + str(input_root)
                                                  + "|" + policy_hash)[:6])
@@ -395,11 +401,6 @@ def run_pipeline(case, case_path, input_root, out_dir, work_dir, args, root_sour
             task_md = os.path.join(os.path.dirname(case_abs), "task.md")
             if os.path.isfile(task_md):
                 excluded_inputs.add(os.path.abspath(task_md))
-                uncertainty.append({
-                    "kind": "task_md",
-                    "message": "task.md 与材料同目录，已不当作材料；其中若有自然语言约定，"
-                               "请显式写入 case.json 的 policy/rules 才会生效",
-                })
     inventory = inventory_module.scan(input_root, policy, hash_cache=hash_cache,
                                       exclude_abs=excluded_inputs)
     if inventory.get("root_error"):
@@ -478,9 +479,10 @@ def run_pipeline(case, case_path, input_root, out_dir, work_dir, args, root_sour
                 staging_root = os.path.join(work_dir, "extracted",
                                             (record.get("sha256") or "")[:8])
                 sub_inventory = inventory_module.scan(staging_root, policy)
+                expanded_set = {os.path.abspath(x) for x in extracted}
                 added = 0
                 for sub_record in sub_inventory.get("records") or []:
-                    if sub_record.get("kind") != "file":
+                    if sub_record.get("kind") != "file" or os.path.abspath(sub_record["abspath"]) not in expanded_set:
                         continue
                     sub_rel = sub_record["relpath"]
                     sub_record["relpath"] = "%s!/%s" % (record["relpath"], sub_rel)
@@ -640,6 +642,8 @@ def run_pipeline(case, case_path, input_root, out_dir, work_dir, args, root_sour
         "manifest": manifest_rows, "unprocessed": unprocessed,
         "journal_entries": journal.entries,
     })
+    if args.plan:
+        csvs["library_index"] = library_index.build(out_dir)
     summary = {
         "input_files": stats.get("files_scanned"),
         "input_bytes": stats.get("bytes_scanned"),
@@ -664,7 +668,7 @@ def run_pipeline(case, case_path, input_root, out_dir, work_dir, args, root_sour
         "task": "research_file_ingestion",
         "skill": {
             "name": "research-file-ledger",
-            "version": "1.0.1",
+            "version": "1.3.3",
             "policy_source": policy_info["source"],
             "policy_path": policy_info["path"],
             "policy_fingerprint": policy_hash,
@@ -767,6 +771,13 @@ def run_pipeline(case, case_path, input_root, out_dir, work_dir, args, root_sour
                            % (archive["relpath"], len(archive["rejected"])),
             })
 
+    if args.plan:
+        result["task_plan"] = args.plan
+        result["task_results"] = task_plan.evaluate(args.plan, out_dir, policy)
+        json_write(os.path.join(out_dir, "task-plan.json"), args.plan)
+        for tid, check in result["task_results"].items():
+            journal.log("task", tid, result="ok" if check["ok"] else "pending",
+                        detail=check["detail"])
     # ---- contract projection ----------------------------------------------
     contract = contract_module.extract_contract(case)
     if isinstance(contract, dict) and contract:
@@ -784,6 +795,22 @@ def run_pipeline(case, case_path, input_root, out_dir, work_dir, args, root_sour
                 "fields": [gap["field"] for gap in gaps],
             })
 
+    pending = [key + " " + item["detail"] for key, item in result.get("task_results", {}).items() if not item["ok"]]
+    if case_dir and os.path.isfile(os.path.join(case_dir, "task.md")) and not args.plan:
+        pending.append("task.md 尚未由 Agent 编制计划")
+    if args.plan and result["contract_gaps"]:
+        answers = result.get("task_results", {})
+        absent = [g["field"] for g in result["contract_gaps"] if g["field"] not in answers]
+        if absent:
+            pending.append("未映射字段 " + ", ".join(absent) +
+                           "，将对应任务的 id 改为字段原名，保留 op；当前 id 为 " + ", ".join(answers))
+        elif not pending:
+            pending.append("请核对输出字段类型和任务返回值")
+    if pending:
+        uncertainty.append({"kind": "task_pending", "items": pending})
+        if result["status"] in ("complete", "empty"):
+            result["status"] = status = "partial"
+        result["status_reason"] = "待核验：" + "、".join(pending) + "。文件处理：" + result["status_reason"]
     # ---- phase 6: self-check + report -------------------------------------
     phase_start = time.time()
     audit_report = audit_module.run_checks(
@@ -809,8 +836,19 @@ def run_pipeline(case, case_path, input_root, out_dir, work_dir, args, root_sour
                               "blocking": len(audit_report["blocking"])}})
     result["phases"] = [_phase_entry(item, ingested) for item in phases]
     result["artifacts"] = _collect_artifacts(out_dir, work_dir, csvs, inputs_path)
+    if contract:
+        final, _ = contract_module.project(result, contract)
+        for key in result["output_contract"]:
+            if result["output_contract"][key] is not None:
+                result["output_contract"][key] = final[key]
     result["runtime_seconds"] = round(time.time() - started, 3)
     json_write(os.path.join(out_dir, "result.json"), result)
+    if args.plan:
+        # Keep an independent record in the trusted work directory.
+        json_write(os.path.join(work_dir, "delivery-check.json"), {
+            "result_sha256": _sha_of_file(os.path.join(out_dir, "result.json")),
+            "contract": contract,
+            "tables": {os.path.basename(path): _sha_of_file(path) for path in csvs.values()}})
     json_write(os.path.join(out_dir, "audit.json"), audit_report)
     text_write(os.path.join(out_dir, "ARTIFACTS.txt"),
                _artifacts_text(result["artifacts"]))
@@ -922,7 +960,7 @@ def _empty_result(case_id, policy, policy_info, policy_hash, run_id, inventory,
     return {
         "case_id": case_id,
         "task": "research_file_ingestion",
-        "skill": {"name": "research-file-ledger", "version": "1.0.1",
+        "skill": {"name": "research-file-ledger", "version": "1.3.3",
                   "policy_source": policy_info["source"],
                   "policy_fingerprint": policy_hash},
         "generated_at": utc_now(), "run_id": run_id, "status": status,
@@ -959,7 +997,7 @@ def _prune_empty_dirs(root):
 # Verify delivery
 
 
-def verify_delivery(out_dir, work_dir):
+def verify_delivery(out_dir, work_dir, original_plan=None):
     result_path = os.path.join(out_dir, "result.json")
     if not os.path.isfile(result_path):
         print(json.dumps({"ok": False, "error": "result.json 不存在：%s" % result_path},
@@ -973,9 +1011,13 @@ def verify_delivery(out_dir, work_dir):
                    else result.get("migration_table") or [])
     for row in source_rows:
         entry = dict(row)
-        if not entry.get("target_abspath"):
-            entry["target_abspath"] = os.path.join(out_dir, "library",
-                                                   entry.get("target_relpath") or "")
+        # A moved delivery must be checked at the requested destination.
+        library = Path(out_dir).resolve() / "library"
+        target = library / (entry.get("target_relpath") or "")
+        if library.is_symlink() or target.is_symlink() or library not in target.resolve().parents:
+            entry["target_abspath"] = None
+        else:
+            entry["target_abspath"] = str(target)
         ingested.append(entry)
     inventory = json_read(os.path.join(work_dir, "inventory.json"), default={})
     records = inventory.get("records") or []
@@ -985,6 +1027,11 @@ def verify_delivery(out_dir, work_dir):
     archive_info = dict(result.get("archive") or {})
     archive_info.setdefault("verification", None)
     manifest_rows = result.get("archive_manifest") or []
+    if len(manifest_rows) < (archive_info.get("entries") or 0):
+        manifest_rows = list(library_index.table(out_dir, "archive-manifest.csv"))
+    all_metadata = result.get("metadata") or []
+    if len(all_metadata) >= MAX_ROWS_IN_RESULT:
+        all_metadata = list(library_index.table(out_dir, "metadata.csv"))
     archive_name = archive_info.get("name")
     if archive_name:
         archive_path = os.path.join(out_dir, "archive", archive_name)
@@ -1008,10 +1055,35 @@ def verify_delivery(out_dir, work_dir):
     saved_policy = json_read(os.path.join(work_dir, "policy.json"), default=None)
     policy, _info = load_policy({"policy": saved_policy} if isinstance(saved_policy, dict) else {})
     audit_report = audit_module.run_checks(
-        result, records, ingested, result.get("metadata") or [], version_bundle,
+        result, records, ingested, all_metadata, version_bundle,
         archive_info, manifest_rows, result.get("unprocessed") or [], policy,
         result.get("skill", {}).get("policy_fingerprint"),
         expected_fingerprint=result.get("fingerprint"), verify_disk=True)
+    receipt_path = os.path.join(work_dir, "delivery-check.json")
+    if original_plan or "task_plan" in result or os.path.isfile(os.path.join(out_dir, "task-plan.json")):
+        try:
+            plan = json_read(os.path.join(out_dir, "task-plan.json"))
+            same = (original_plan is None or original_plan == plan) and plan == result.get("task_plan") and bool(plan) and (
+                task_plan.evaluate(plan, out_dir, policy) == result.get("task_results"))
+        except (OSError, ValueError, TypeError, KeyError, AttributeError, sqlite3.Error):
+            same = False
+        audit_report["task_replay"] = same
+        if not same:
+            audit_report["ok"] = False
+            audit_report["blocking"].append("task_replay")
+        receipt = json_read(receipt_path, default={})
+        checks = {"result_digest": receipt.get("result_sha256") == _sha_of_file(result_path)}
+        projected = result.get("output_contract") or {}
+        checks["contract_consistency"] = set(projected) == set(receipt.get("contract", {})) and all(
+            result.get(k) == v for k, v in projected.items())
+        for k, digest in receipt.get("tables", {}).items():
+            path = os.path.join(out_dir, os.path.basename(k))
+            checks["table_" + k] = bool(path and digest and _sha_of_file(path) == digest)
+        audit_report["delivery_checks"] = checks
+        for key, passed in checks.items():
+            if not passed:
+                audit_report["ok"] = False
+                audit_report["blocking"].append(key)
     audit_report["mode"] = "verify_delivery"
     json_write(os.path.join(out_dir, "audit-verify.json"), audit_report)
     print(json.dumps({
@@ -1030,6 +1102,7 @@ def verify_delivery(out_dir, work_dir):
 def parse_args(argv):
     parser = argparse.ArgumentParser(
         description="科研资料库落库与归档（Research File Ledger）")
+    parser.add_argument("--plan", help="Agent 编写的任务计划 JSON")
     parser.add_argument("--case", default=DEFAULT_CASE, help="case.json 路径")
     parser.add_argument("--input-dir", default=None, help="覆盖案例输入根目录")
     parser.add_argument("--out", default=None, help="输出目录（默认 /app/output）")
@@ -1052,11 +1125,17 @@ def main(argv=None):
     args = parse_args(argv)
     out_dir = resolve_output_root(args.out)
     work_dir = resolve_work_root(args.work)
-    if args.verify_delivery:
-        return verify_delivery(out_dir, work_dir)
-
     case = load_case(args.case)
     case_dir = os.path.dirname(case["_case_path"]) if case.get("_case_path") else None
+    try:
+        args.plan = task_plan.read_plan(args.plan, args.case, case)
+        if args.verify_delivery:
+            return verify_delivery(out_dir, work_dir, args.plan)
+        if args.plan and args.move:
+            raise ValueError("计划模式只允许复制")
+    except (OSError, ValueError) as exc:
+        print(json.dumps({"status":"error", "plan_error":str(exc)}, ensure_ascii=False))
+        return 2
     input_root, root_source = resolve_input_root(case, case_dir, args.input_dir)
     materials = material_entries(case)
     if input_root is None and materials:
@@ -1076,13 +1155,23 @@ def main(argv=None):
         print(json.dumps(result, ensure_ascii=False, indent=2)[:2000])
         return 1
     if args.dry_run:
-        policy, policy_info = load_policy(case, case_dir)
-        inventory = inventory_module.scan(input_root, policy)
-        meta = metadata_module.extract(inventory["records"], policy, input_root, case_dir)
+        policy, policy_info = load_policy(case, case_dir, task_plan.levels(args.plan))
+        with tempfile.TemporaryDirectory() as scratch:
+            issues = []
+            if root_source == "case.materials":
+                input_root, _, issues = stage_materials(materials, case_dir, scratch)
+            excluded = {os.path.abspath(args.case), os.path.join(case_dir, "task.md")} if case_dir else set()
+            inventory = inventory_module.scan(input_root, policy, exclude_abs=excluded)
+            meta = metadata_module.extract(inventory["records"], policy, input_root, case_dir)
         plans = ingest_module.plan(inventory["records"], policy, meta["by_file"],
                                    os.path.join(out_dir, "library"))
         preview = {
             "dry_run": True,
+            "material_issues": issues,
+            "tasks": (args.plan or {}).get("tasks", []),
+            "effective_levels": policy["library"]["levels"],
+            "layout_conflict": bool(task_plan.levels(args.plan) and
+                                    task_plan.levels(args.plan) != policy["library"]["levels"]),
             "case_id": case.get("case_id"),
             "input_root": input_root,
             "input_root_source": root_source,
