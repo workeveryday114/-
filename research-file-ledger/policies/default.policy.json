@@ -491,5 +491,12 @@
     "file_mode": "0444",
     "dir_mode": "0755",
     "preserve_mtime": true
+  },
+  "content": {
+    "enabled": true,
+    "max_chars": 2000000,
+    "max_file_bytes": 209715200,
+    "pdf_timeout": 90,
+    "search_limit": 50
   }
 }

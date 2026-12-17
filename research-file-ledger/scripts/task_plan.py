@@ -9,7 +9,7 @@ from pathlib import Path
 from policy import LEVEL_TOKENS, ext_class
 from lib_core import ext_of, sanitize_component
 
-OPS = {"alias": {"value"}, "index": set(), "query": {"field", "value"}, "review": {"verdict", "conclusion", "citations"}, "layout": {"levels"}, "inventory": set(), "missing": {"field"},
+OPS = {"alias": {"value"}, "index": set(), "query": {"field", "value"}, "search": {"value"}, "review": {"verdict", "conclusion", "citations"}, "layout": {"levels"}, "inventory": set(), "missing": {"field"},
        "require": {"field"}, "find": {"field", "value"}, "pending": {"reason"},
        "lookup": {"path"}, "current": {"path", "note", "evidence"}}
 
@@ -153,6 +153,11 @@ def evaluate(plan, out, policy):
             ok = bool(files) and library_index.verify(out, files)
             hits = [{"path":"library.sqlite", "files":len(files)}]
             detail = "按每条原始路径查回目标及内容摘要"
+        elif op == "search":
+            hits = library_index.search_content(out, t["value"])
+            ok = bool(files) and (Path(out) / "library.sqlite").is_file()
+            detail = ("全文检索命中 %d 处（含原文行号与片段）" % len(hits)
+                      if hits else "全文检索未命中；已记录检索范围，不能据此断言资料不存在")
         elif op in ("alias", "query"):
             hits = library_index.search(out, t["value"], t.get("field"))
             if op == "alias":

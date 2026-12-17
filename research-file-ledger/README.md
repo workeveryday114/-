@@ -6,7 +6,7 @@
 - 入口脚本：`scripts/run_case.py`
 - 平台安装位置：`/skills/weekly-skill/`（`$SKILL` 指该目录）
 - 默认输入：`/input/case.json`；默认输出：`/app/output/`；默认工作区：`/app/work/`
-- 版本：1.3.3；依赖：Python 3.9+；不写任何密钥
+- 版本：1.4.0；依赖：Python 3.9+；不写任何密钥
 
 ---
 
@@ -14,13 +14,16 @@
 
 ### 在平台里跑
 
-先按 [SKILL.md](SKILL.md) 阅读题面、实际材料并生成 /app/work/plan.json。自然语言由宿主 Agent 解读。Python 脚本离线执行。
+默认不需要计划文件：一条命令完成盘点、落库、元数据、版本、归档、正文抽取和 SQLite 索引。计划模式是可选的增强项（需要 task_results / current / review 时再用）。
 
 ```bash
 cd /app/work
-python3 -B /skills/weekly-skill/scripts/run_case.py --plan plan.json --dry-run
+python3 -B /skills/weekly-skill/scripts/run_case.py --dry-run
+python3 -B /skills/weekly-skill/scripts/run_case.py
+python3 -B /skills/weekly-skill/scripts/run_case.py --verify-delivery
+
+# 可选：Agent 读题后生成计划，再逐项核验
 python3 -B /skills/weekly-skill/scripts/run_case.py --plan plan.json
-python3 -B /skills/weekly-skill/scripts/run_case.py --plan plan.json --verify-delivery
 ```
 
 ### 在本仓库里跑（合成演示库）
@@ -69,7 +72,13 @@ research-file-ledger/
 │   ├── audit.py                # 8 项自检
 │   ├── contract.py             # output_contract 映射
 │   ├── policy.py               # 约定加载/校验/合并
-│   └── lib_core.py             # 哈希、路径、JSON/CSV 工具
+│   ├── lib_core.py             # 哈希、路径、JSON/CSV 工具
+│   ├── fulltext.py             # 正文抽取（txt/docx/pptx/xlsx/pdf）
+│   ├── library_index.py        # SQLite 索引 + 内容全文检索
+│   ├── task_plan.py            # 可选计划校验/求值
+│   ├── plan_template.py        # 生成待填计划
+│   ├── notices.py              # 管理性版本说明解析
+│   └── aliases.py              # 别名/实体候选分组
 ├── examples/
 │   ├── make_demo_case.py       # 生成混乱演示库（确定性）
 │   ├── case.json               # 演示案例
@@ -77,7 +86,7 @@ research-file-ledger/
 │   ├── overrides.json          # 人工补录示例
 │   ├── expected/               # 示例产物（全部标 SAMPLE）
 │   └── README.md
-├── tests/test_pipeline.py      # 34 个单元/端到端测试
+├── tests/                      # 93 个测试（pipeline/task_plan/revision/content/entities）
 └── validation/
     ├── simulate_cases.py       # 12 个对抗场景 + 不变量断言
     ├── platform_eval.py        # 仿平台评测：4 种案例形态 + 基线 + 分维度打分
@@ -355,11 +364,14 @@ CSV 以 UTF-8-BOM 写出（Excel 可直接打开）；排序按 Unicode 码位�
 ## 8. 测试与验证
 
 ```bash
-python3 -m unittest discover -s tests -v        # 64 个测试
+python3 -m unittest discover -s tests -v        # 93 个测试
 python3 validation/simulate_cases.py            # 12 个对抗场景
 python3 validation/platform_eval.py             # 仿平台评测（4 种案例形态 + 基线 + 评分）
 python3 validation/compare.py                   # 基线与本 Skill 的同条件对照
 python3 validation/baseline_naive.py --json     # 单独跑脚本化基线
+
+# 正文检索（输出目录内的 library.sqlite）
+python3 -B scripts/library_index.py .runs/out "关键词" --content
 ```
 
 ---
@@ -390,3 +402,18 @@ python3 -B scripts/library_index.py /app/output --rebuild
 ### 生成计划骨架
 
 先运行 `python3 -B scripts/plan_template.py --case /input/case.json` 查看案例输出约定和可用动作。对照题面，为每个操作提供一个“字段=动作”参数，例如 `folders=layout question=review`。生成的 JSON 是待填模板。这个工具不决定问题含义或自动构造证据。请按 SKILL.md 逐项补齐后预演、执行、复核。
+
+## 1.4.0 路线修正（2026-12-16/17）
+
+在 1.3.3 官方 63.6667、1.0.0 官方 67.6667 之后，1.4.0 不再把所有希望押在 plan 上：
+
+- **默认完整流程**：无 plan 时照常执行盘点/落库/元数据/版本/归档/正文/索引，不再退回“基础整理 + partial”；
+- **先落 partial 占位**：进程开始即写 `result.json`（status=partial），避免超时后没有结果；
+- **正文与全文检索**：txt/docx/pptx/xlsx/PDF（`pdftotext`，可选）抽取正文，写入 SQLite `content` 表；`library_index.py --content` 返回源/目标/哈希/行号/片段；计划新增 `search` 操作；
+- **初始检索证据**：`case.json` 的 `searches`/`queries`/`questions` 自动检索并写入 `auto_queries`；
+- **管理性说明**：从交接说明/版本备注中解析“当前稿/旧稿/替代”，输出 `admin_notes`、`current_version` 和 `admin-notes.csv`；
+- **别名候选**：同内容哈希、同 DOI、标题高度相似的候选分组输出 `alias_groups`/`alias-groups.csv`（不改写版本链）；
+- **测试**：93 项通过；正文抽取/检索/计划 search/占位结果/说明与别名均有回归；仿平台评测 100.0，12 个对抗场景 0 失败。
+- **版本口径回摆**：恢复 1.0.1 的“单一已知项目不因其他文件缺项目而断链”规则；冲突项目仍分区；同内容重复副本共享元数据伴随行。
+
+边界：不做 OCR；pdf 文本层缺失记为 `content_no_text`；标题相似度是启发式；管理说明解析只采信显式命名的说明文件。

@@ -1,9 +1,9 @@
 # 提交说明（Submission）
 
 > 题目：`challenge-2bfd9194` 科研资料库与文件管理 — *Research File Ingestion, Versioning, and Archiving*
-> 作品：`research-file-ledger` v1.3.3（Skill 包，不是案例答案）
+> 作品：`research-file-ledger` v1.4.0（本地候选；当前官方最好成绩来自 v1.0.0 的 67.6667）
 > 演示数据：全部为合成数据（`examples/make_demo_case.py` 生成），与平台固定案例无关。
-> 历史版本公开地址（本地 1.3.3 尚未发布）：<https://github.com/workeveryday114/-/tree/main/research-file-ledger>
+> 公开地址（v1.4.0 已发布）：<https://github.com/workeveryday114/-/tree/main/research-file-ledger>
 
 ## 一、好任务：这道题真正难在哪
 
@@ -89,7 +89,7 @@ validation/              # 12 个对抗场景 + 脚本化基线 + 对照表
 - [x] 包内无账号、密码、令牌、API Key
 - [x] 纯标准库、离线、无模型调用
 - [x] `GITHUB_URL.txt` 在包根目录
-- [ ] 本地 1.3.3 尚未发布，GITHUB_URL.txt 仅指向历史项目。
+- [x] 本地 1.4.0 已发布到 GitHub（待平台提交）；当前官方最好成绩是 1.0.0 的 67.6667。
 
 ## 五、本地运行验证
 

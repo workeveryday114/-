@@ -277,17 +277,32 @@ def analyse(records, ingested, metadata_by_file, policy):
     name_collisions = []
 
     def partition(members):
-        """Never use a missing or conflicting project to bridge two groups."""
-        buckets = {}
+        """Split only on conflicting known projects, or on folders when no
+        project is known.  A missing project must not break a chain whose
+        explicit numeric tokens and stem already agree (1.0.1 behaviour)."""
+        projects = {}
         for item in members:
-            path = item["relpath"]
-            field = (metadata_by_file.get(path) or {}).get("project_id") or {}
+            field = (metadata_by_file.get(item["relpath"]) or {}).get("project_id") or {}
             if field.get("status") == "conflict":
                 continue
-            project = field.get("value")
-            key = ("project", str(project)) if project else ("folder", path.partition("/")[0] if "/" in path else "")
-            buckets.setdefault(key, []).append(item)
-        return list(buckets.values())
+            value = field.get("value")
+            projects[item["relpath"]] = str(value) if value else None
+        members = [item for item in members if item["relpath"] in projects]
+        known = {value for value in projects.values() if value}
+        if len(known) > 1:
+            buckets = {}
+            for item in members:
+                buckets.setdefault(projects[item["relpath"]] or "__unknown__", []).append(item)
+            return list(buckets.values())
+        tops = {item["relpath"].split("/")[0] if "/" in item["relpath"] else ""
+                for item in members}
+        if not known and len(tops) > 1:
+            buckets = {}
+            for item in members:
+                buckets.setdefault(item["relpath"].split("/")[0]
+                                   if "/" in item["relpath"] else "", []).append(item)
+            return list(buckets.values())
+        return [members]
 
     for key, all_members in sorted(candidates.items(), key=lambda pair: str(pair[0])):
         for members in partition(all_members):

@@ -94,7 +94,9 @@ class TestPlan(unittest.TestCase):
 
     def test_no_plan(self):
         self.run_cli(use_plan=False)
-        self.assertEqual(self.result()["status"], "partial")
+        r = self.result()
+        self.assertEqual(r["status"], "complete")
+        self.assertTrue(any(u["kind"] == "task_plan_absent" for u in r["uncertainty"]))
 
     def test_unknown_and_duplicate(self):
         for key, value in [("op", "shell"), ("id", "layout"), ("field", "")]:
@@ -192,7 +194,7 @@ class TestPlan(unittest.TestCase):
         db=self.out/"library.sqlite"
         db.write_bytes(b"corrupt")
         self.assertEqual(self.run_cli("--verify-delivery"),1)
-        library_index.build(self.out)
+        self.assertEqual(self.run_cli(),0,self.log)
         self.assertEqual(self.run_cli("--verify-delivery"),0,self.log)
 
     def test_ambiguous_index_lookup(self):

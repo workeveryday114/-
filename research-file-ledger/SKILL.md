@@ -1,6 +1,6 @@
 ---
 name: research-file-ledger
-description: 先读题编制可核验的任务计划，按交接说明定位当前稿，按元数据检索，再把一批科研文件按约定真正落库、去重、重建版本链并归档，交付可复跑的迁移表、带出处的元数据表、重复与版本清单、归档清单、操作日志和未处理清单。以 SHA-256 内容哈希为准判定重复，同名不同内容绝不覆盖，异常不静默跳过，有失败项时不报 complete。
+description: 先读题、按交接说明定位当前稿，提取可检索正文并建立 SQLite 索引，再把一批科研文件按约定真正落库、去重、重建版本链并归档，交付可复跑的迁移表、带出处的元数据表、重复与版本清单、别名与管理说明、全文检索证据、归档清单、操作日志和未处理清单。计划模式可选；不提供计划也执行完整核心流程。以 SHA-256 内容哈希为准判定重复，同名不同内容绝不覆盖，异常不静默跳过，有失败项时不报 complete。
 whenToUse: 需要对科研资料目录做盘点、入库、去重、版本整理、归档与交付时；需要一份别人能按记录复跑、复核的迁移表/元数据表/操作日志时；需要区分"没找到"与"不存在"、区分同名覆盖与版本替代时。
 compatibility: Python 3.9+，仅标准库，离线运行；不需要模型调用、网络或外部服务。
 ---
@@ -14,6 +14,23 @@ compatibility: Python 3.9+，仅标准库，离线运行；不需要模型调用
 1. 每个入库文件都能对上源文件的 SHA-256；
 2. 每个元数据字段都能说出出自哪个文件的哪一部分；
 3. 换一个人拿日志和迁移表，能复跑出同一棵目录树。
+3. 换一个人拿日志和迁移表，能复跑出同一棵目录树。
+
+## 默认流程（无需 plan）
+
+一条命令即可完成盘点、落库、元数据、版本、归档、正文抽取、SQLite 索引、别名分组和管理性说明提取：
+
+```bash
+cd /app/work
+python3 -B /skills/weekly-skill/scripts/run_case.py
+```
+
+- 进程启动时先写 `result.json`（`status=partial`，占位）再执行；900 秒预算内即使被终止，也有一个诚实的 partial 结果，而不是没有结果。
+- 没有 `plan.json` 时不会退化为“只做基础整理”；完整核心流程照常运行。题面中的检索/问答/当前稿等 task 级要求，会在 `uncertainty` 标记 `task_plan_absent`，需要 Agent 补计划后重跑。
+- `case.json` 里的 `searches` / `queries` / `questions` 会自动做全文检索，结果写入 `auto_queries`（证据，不冒充最终答案）。
+- 全文检索：`python3 -B scripts/library_index.py /app/output "关键词" --content`。
+- 计划模式仍可用：`python3 -B scripts/run_case.py --plan plan.json`，提供 task_results、current/review 等逐项核验；计划不再是一个强制门槛。
+
 
 ## 什么时候用
 
@@ -23,7 +40,7 @@ compatibility: Python 3.9+，仅标准库，离线运行；不需要模型调用
 
 不适用：只想要一句"帮我整理一下"、不需要可复核记录的场合；纯图片美化、OCR 识别、云端同步都不在本 Skill 范围内。
 
-## 1.3.3 先生成空计划，再填证据
+## 计划模式（可选）：先生成空计划，再填证据
 
 多项任务时，先查看案例中需要返回的字段，再把每项要求映射到一个操作。以下仅示意，实际字段名、动作和数量由当前案例决定。没有同名契约字段的额外操作用独立 id。status、case_id、migration_table、duplicates 等由脚本直接生成，不添加同名任务。
 
@@ -90,12 +107,13 @@ review 示例（合成）：`{"id":"check","op":"review","source":"task.md","quo
 | index | 无 | 建库后核对全量源路径、目标、内容哈希。多源证据无需为每条引文另建 lookup |
 | alias | value | 以文件名、原路径、目标路径或 SHA-256 查询 SQLite。仅唯一命中时完成，否则列候选待核验 |
 | query | field、value | 用 SQLite 对字段作 NFC + 不区分大小写的精确检索，value 用字符串，返回原始位置和目标。年份用 year，项目号用 project_id |
+| search | value | 对已抽取正文做全文检索，返回原相对路径、目标、哈希、行号与片段。未命中会记录检索范围，不能据此断言资料不存在 |
 | lookup | path | 用迁移表中的源相对路径查目标和 SHA-256 |
 | current | path、note、evidence | Agent 阅读完整交接说明后选当前稿。note 为已入库 UTF-8 说明的源相对路径，最大 2 MB。evidence 是含目标源相对路径的明确肯定原文。程序查验引文和目标，记录行号，不判定语义，不重排推断版本链。否定句、歧义或冲突用 pending |
 | review | verdict、conclusion、citations | 有依据的核查结论，支持多条引文 |
 | pending | reason | 写明未完成原因和恢复条件。不能直接执行的要求也要列出，禁止虚构结果 |
 
-查询范围为全部成功入库文件，包括伴随表。若题面要求限定文献子集、全文语义检索或其他操作，不能用全库字段查询冒充完成。无 task.md 的旧案例仍支持直接运行。存在 task.md 而未提供计划时，仅执行基础整理并报告 partial。
+查询范围为全部成功入库文件，包括伴随表。若题面要求限定文献子集、全文语义检索或其他操作，不能用全库字段查询冒充完成。无 task.md 的旧案例仍支持直接运行。存在 task.md 而未提供计划时，仍执行默认核心流程；题面要求会在 `uncertainty` 中标记 `task_plan_absent`，不因此一律把状态降为 partial。
 
 ```bash
 cd /app/work
@@ -118,6 +136,7 @@ python3 -B "$runner" --plan plan.json --verify-delivery
 | `case_id` | 建议 | 原样写回结果；缺失时用输入目录名 |
 | `input_root` | 是 | 待落库目录。也接受 `source_root` / `input_dir` / `files_root` / `dataset_root` / `input.root`；缺省时探测 `/input/files`、`/input/data`、`/input/materials`、`/input` |
 | `materials` | 否 | 以列表形式给出材料路径（平台若不给目录树时使用）。每条可为字符串或 `{path, name}`；缺失/无来源的条目会进未处理清单并把状态降为 `partial` |
+| `searches` / `queries` / `questions` | 否 | 自动全文检索的查询串（字符串或 `{query,text,question}`）；结果写入 `auto_queries`，不冒充最终答案 |
 | `policy` / `policy_path` | 否 | 目录规范与字段字典。也接受 `constraints` / `rules` / `spec` / `conventions` 中的同名片段（如 `directory`、`field_dictionary`）；缺失时使用内置默认，并在 `uncertainty` 说明 |
 | `output_contract` | 否 | 期望的输出字段表。也接受 `output.contract`、`output.fields`、`submission.contract`、字符串列表或 schema 形式；支持中英文字段名。映射不到写 `null` 并列入 `contract_gaps` |
 
@@ -137,13 +156,16 @@ python3 -B "$runner" --plan plan.json --verify-delivery
 | `archive-manifest.csv` | 归档内每个成员的哈希、大小、权限、保存期、访问范围、来源 | 归档完整性 |
 | `archive/*.tar.gz` | 确定性归档包（gzip mtime=0、成员排序、固定元数据） | 可复跑 |
 | `unprocessed.csv` | 所有异常：原因、证据、建议处置（含按约定排除项） | 不许静默跳过 |
+| `library.sqlite` | 可重建索引：文件/原名/目标/哈希、元数据字段、正文全文、管理说明可检索 | 检索、恢复 |
+| `alias-groups.csv` | 同一作品不同名称的候选分组（同哈希/同 DOI/标题相似）与证据 | 别名与实体 |
+| `admin-notes.csv` | 从交接说明/版本备注中提取的当前稿、旧稿、替代关系，带文件与行号 | 版本管理 |
 | `operation-log.csv` + `/app/work/journal.jsonl` | 逐步日志：时间、动作、源、目标、结果、前后哈希 | 可审计 |
 | `tree.txt` | ASCII 目录树 | 目录层级 |
 | `inputs.json` | 输入统计：文件数、字节、深度直方图、扩展名/分类分布、不可读/链接/超限计数 | 盘点 |
 | `result.json` | 结构化结果：`case_id`、`status`、`summary`、`phases`、`main_result`、`evidence`、`uncertainty`、`contract` 映射、`fingerprint` | 机读交付 |
 | `audit.json` | 8 项自检的逐项结论与违规明细 | 可靠体验 |
 
-`result.json` 的 `status` 只有四档：`complete` / `partial` / `empty` / `error`。
+`result.json` 还包含 `content`（正文抽取统计）、`auto_queries`（自动检索证据）、`alias_groups`、`admin_notes`、`current_version`。`status` 只有四档：`complete` / `partial` / `empty` / `error`。
 **只要还有阻断级未处理项、落库失败或自检不通过，就只能是 `partial`**，并在 `status_reason` 写明原因。
 
 ## Python 执行流程
@@ -194,8 +216,11 @@ python3 -B "$runner" --plan plan.json --verify-delivery
 - **版本**　候选按作品标识、项目或目录分区。明确的数字版号支持推测次序，confirmed 为 false。仅有 final、时间戳或 DOI 不支持替代方向。未编号成员保留在迁移表，提交当前稿结论时仍须核对交接证据。
 - **同名不同内容但缺版本证据**：只登记为 `name_collisions`，**不擅自判定替代关系**。
 
-### 第 5 步｜归档（清单 + 完整性校验）
+### 第 5 步｜正文抽取、索引与归档（清单 + 完整性校验）
 
+- 归档前抽取可检索正文：txt/docx/pptx/xlsx 直接解析，PDF 使用可选的 `pdftotext` 读取文本层；没有文本层的 PDF 记 `content_no_text`，不做 OCR；
+- 抽取结果写入 SQLite `content` 表，并输出 `work/fulltext/<sha256>.txt`；`library_index.py <OUT> "<query>" --content` 返回原路径、目标、哈希、行号和片段；
+- 从交接说明/版本备注中解析当前稿、旧稿和替代关系（`admin_notes` / `current_version`）；同内容、同 DOI、标题高度相似的文件写入别名候选组（不改写版本链）；
 - 归档包确定性构建：成员排序、`mtime=0`、`uid/gid=0`、固定权限，gzip 头 `mtime=0`；
 - 同一棵树重复构建得到**同一个哈希**（示例：`e192978f…`）；
 - 构建后重新打开归档，逐成员复算哈希并与清单比对；不一致即 `archive.verified=false`，并降级状态。
@@ -234,7 +259,9 @@ python3 -B "$runner" --plan plan.json --verify-delivery
 ## 限制（请连同结果一起读）
 
 - PDF 元数据来自 `/Info` 的正则解析，属启发式（置信度 0.55），编码异常时会留空而不是猜；
-- 不做 OCR：扫描件只能登记文件与元数据，不抽取正文；
+- 不做 OCR：扫描件只能登记文件与元数据，不抽取正文；PDF 通过可选 `pdftotext` 提取文本层，缺失时记 `content_no_text`；
+- 正文按文件最多 2,000,000 字符进入索引；`result.json` 只给统计，完整正文在 `/app/work/fulltext/`，可检索索引在 `library.sqlite`；
+- 别名分组只给出候选（同哈希/同 DOI/标题相似）；标题相似度是启发式，不替代 Agent 对版本关系的判断；
 - 版本识别依赖文件名版本标记或 DOI，不做标题语义聚类；没有证据就报同名冲突；
 - Office 差异比较的是 `word/document.xml` 的文本，不分析修订记录/批注；
 - 归档展开支持 zip/tar/gz；7z/rar 只登记成员清单，不展开；
@@ -257,7 +284,10 @@ python3 -B scripts/run_case.py --dry-run --case examples/case.json
 python3 -B scripts/run_case.py --case examples/case.json \
     --out .runs/out --work .runs/work
 
-# 4) 交付前复核（重新读盘、复算哈希）
+# 4) 检查正文检索（可选）
+python3 -B scripts/library_index.py .runs/out "P1234" --content
+
+# 5) 交付前复核（重新读盘、复算哈希）
 python3 -B scripts/run_case.py --verify-delivery --out .runs/out --work .runs/work
 ```
 

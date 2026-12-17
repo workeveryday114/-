@@ -33,11 +33,14 @@ import task_plan
 import library_index
 import sqlite3
 import tempfile
+import aliases as aliases_module
 import contract as contract_module
+import fulltext
 import ingest as ingest_module
 import inventory as inventory_module
 import journal as journal_module
 import metadata as metadata_module
+import notices as notices_module
 import versions as versions_module
 from lib_core import (
     csv_write,
@@ -287,6 +290,19 @@ def _write_csvs(out_dir, bundles):
           row.get("suggestion"), row.get("evidence"), row.get("bytes"),
           row.get("sha256"), row.get("depth"), row.get("stage")]
          for row in bundles["unprocessed"]])
+    written["alias_groups"] = csv_write(
+        os.path.join(out_dir, "alias-groups.csv"),
+        ["group", "basis", "confidence", "members", "note"],
+        [[item.get("id"), item.get("basis"), item.get("confidence"),
+          "; ".join(member.get("relpath") or ""
+                    for member in item.get("members") or []),
+          item.get("note")] for item in bundles.get("aliases") or []])
+    written["admin_notes"] = csv_write(
+        os.path.join(out_dir, "admin-notes.csv"),
+        ["kind", "files", "note", "line", "text", "confidence"],
+        [[item.get("kind"), "; ".join(item.get("files") or []),
+          item.get("note"), item.get("line"), item.get("text"),
+          item.get("confidence")] for item in bundles.get("notices") or []])
     written["operation_log"] = csv_write(
         os.path.join(out_dir, "operation-log.csv"),
         ["seq", "ts", "phase", "action", "source", "target", "result", "bytes",
@@ -339,6 +355,65 @@ def _sha_of_file(path):
         return None
 
 
+def _early_result(case, case_id, out_dir, policy_info, policy_hash, run_id):
+    contract = contract_module.extract_contract(case)
+    keys = list(contract) if isinstance(contract, dict) else []
+    payload = {
+        "case_id": case_id,
+        "task": "research_file_ingestion",
+        "skill": {"name": "research-file-ledger", "version": "1.4.0",
+                  "policy_source": policy_info["source"],
+                  "policy_fingerprint": policy_hash},
+        "generated_at": utc_now(),
+        "run_id": run_id,
+        "status": "partial",
+        "status_reason": "运行中：已先写入 partial 占位结果；完成后会覆盖为最终结果",
+        "phases": [],
+        "summary": {},
+        "errors": [],
+        "uncertainty": [{"kind": "in_progress",
+                         "message": "结果正在生成；占位文件不代表最终完成状态"}],
+        "output_contract": {key: None for key in keys},
+        "contract_gaps": [],
+        "audit": {},
+        "self_check": {},
+    }
+    target = os.path.join(out_dir, "result.json")
+    if os.path.exists(target):
+        target = os.path.join(out_dir, "result.inprogress.json")
+    try:
+        json_write(target, payload)
+    except OSError:
+        return None
+    return target
+
+
+def case_queries(case):
+    """Collect explicit search/question items from case.json (no prose guessing)."""
+    queries = []
+    for key in ("searches", "queries", "questions", "search_queries"):
+        raw = case.get(key)
+        if isinstance(raw, str):
+            raw = [raw]
+        if not isinstance(raw, list):
+            continue
+        for item in raw:
+            if isinstance(item, str) and item.strip():
+                queries.append(item.strip())
+            elif isinstance(item, dict):
+                value = item.get("query") or item.get("text") or item.get("question")
+                if isinstance(value, str) and value.strip():
+                    queries.append(value.strip())
+    seen = set()
+    result = []
+    for query in queries:
+        if query.casefold() in seen:
+            continue
+        seen.add(query.casefold())
+        result.append(query)
+    return result
+
+
 # ---------------------------------------------------------------------------
 # Main pipeline
 
@@ -356,6 +431,10 @@ def run_pipeline(case, case_path, input_root, out_dir, work_dir, args, root_sour
     ensure_dir(work_dir)
     journal = journal_module.Journal(os.path.join(work_dir, "journal.jsonl"), run_id)
     json_write(os.path.join(work_dir, "policy.json"), policy)
+    early_path = _early_result(case, case_id, out_dir, policy_info, policy_hash, run_id)
+    if early_path:
+        journal.log("report", "placeholder", target=early_path, result="ok",
+                    detail="先写入 partial 占位结果，防止超时后没有 result.json")
 
     errors = []
     uncertainty = []
@@ -564,8 +643,28 @@ def run_pipeline(case, case_path, input_root, out_dir, work_dir, args, root_sour
                    "seconds": round(time.time() - phase_start, 3),
                    "counts": version_bundle["stats"]})
 
-    # ---- phase 5: archive --------------------------------------------------
+    # ---- phase 5: extract text, build content index, then archive ----------
     phase_start = time.time()
+    content_bundle = fulltext.extract_library(ingested, work_dir, policy)
+    for item in content_bundle.get("uncertainties") or []:
+        uncertainty.append(item)
+    alias_bundle = aliases_module.analyse(records, ingested, meta["by_file"])
+    notice_bundle = notices_module.analyse(content_bundle["rows"], ingested)
+    if notice_bundle.get("conflict"):
+        uncertainty.append({"kind": "notice_conflict",
+                            "message": notice_bundle.get("message")})
+    if notice_bundle.get("current"):
+        journal.log("content", "current_notice",
+                    source=notice_bundle["current"].get("note"),
+                    target=notice_bundle["current"].get("path"), result="ok",
+                    detail="管理性版本说明指定当前稿（第 %s 行）"
+                           % notice_bundle["current"].get("line"))
+    journal.log("content", "extracted", result="ok",
+                detail="抽取 %d/%d 个文件，字符 %d，无文本 %d"
+                       % (content_bundle["stats"].get("extracted", 0),
+                          content_bundle["stats"].get("files", 0),
+                          content_bundle["stats"].get("chars", 0),
+                          content_bundle["stats"].get("no_text", 0)))
     manifest_rows = [{
         "path": item["target_relpath"],
         "sha256": item["target_sha256"],
@@ -607,7 +706,9 @@ def run_pipeline(case, case_path, input_root, out_dir, work_dir, args, root_sour
     phases.append({"step": 5, "name": "archive", "status": "ok",
                    "seconds": round(time.time() - phase_start, 3),
                    "counts": {"entries": archive_info.get("entries"),
-                              "verified": archive_info.get("verified")}})
+                              "verified": archive_info.get("verified"),
+                              "content_extracted": content_bundle["stats"].get("extracted"),
+                              "content_chars": content_bundle["stats"].get("chars")}})
 
     # ---- unprocessed -------------------------------------------------------
     material_unprocessed = [{
@@ -641,9 +742,40 @@ def run_pipeline(case, case_path, input_root, out_dir, work_dir, args, root_sour
         "versions": version_bundle["versions"],
         "manifest": manifest_rows, "unprocessed": unprocessed,
         "journal_entries": journal.entries,
+        "aliases": alias_bundle["groups"],
+        "notices": notice_bundle["notes"],
     })
-    if args.plan:
-        csvs["library_index"] = library_index.build(out_dir)
+    try:
+        csvs["library_index"] = library_index.build(out_dir, content_bundle["rows"])
+    except Exception as exc:  # noqa: BLE001 - an index failure must not hide the report
+        errors.append({"kind": "content_index", "message": "SQLite 索引构建失败：%s" % exc})
+        uncertainty.append({"kind": "content_index",
+                            "message": "全文索引构建失败，检索任务可能不可用：%s" % exc})
+        try:
+            csvs["library_index"] = library_index.build(out_dir)
+        except Exception as fallback:  # noqa: BLE001
+            errors.append({"kind": "content_index",
+                           "message": "SQLite 基础索引也失败：%s" % fallback})
+    auto_queries = []
+    content_limit = int((policy.get("content") or {}).get("search_limit") or 50)
+    index_ready = os.path.isfile(os.path.join(out_dir, "library.sqlite"))
+    for query in case_queries(case):
+        try:
+            hits = (library_index.search_content(out_dir, query, content_limit)
+                    if index_ready else [])
+        except Exception:  # noqa: BLE001 - a query must not hide the report
+            hits = []
+        auto_queries.append({
+            "query": query,
+            "hits": hits,
+            "count": len(hits),
+            "note": "自动全文检索证据；没有 Agent 判读，不冒充最终答案",
+        })
+        if not hits:
+            uncertainty.append({
+                "kind": "auto_query_no_hit",
+                "message": "自动全文检索未命中：%s（检索范围见 content/index）" % query,
+            })
     summary = {
         "input_files": stats.get("files_scanned"),
         "input_bytes": stats.get("bytes_scanned"),
@@ -662,13 +794,18 @@ def run_pipeline(case, case_path, input_root, out_dir, work_dir, args, root_sour
         "blocking_unprocessed": len(blocking),
         "archive_entries": archive_info.get("entries"),
         "archive_verified": archive_info.get("verified"),
+        "content_files": content_bundle["stats"].get("files"),
+        "content_extracted": content_bundle["stats"].get("extracted"),
+        "content_chars": content_bundle["stats"].get("chars"),
+        "alias_groups": alias_bundle["total"],
+        "admin_notes": len(notice_bundle["notes"]),
     }
     result = {
         "case_id": case_id,
         "task": "research_file_ingestion",
         "skill": {
             "name": "research-file-ledger",
-            "version": "1.3.3",
+            "version": "1.4.0",
             "policy_source": policy_info["source"],
             "policy_path": policy_info["path"],
             "policy_fingerprint": policy_hash,
@@ -713,6 +850,15 @@ def run_pipeline(case, case_path, input_root, out_dir, work_dir, args, root_sour
         "archive": {key: archive_info.get(key) for key in
                     ("name", "sha256", "bytes", "entries", "verified", "error")},
         "archive_manifest": _cap(manifest_rows, notes),
+        "content": {
+            "stats": content_bundle["stats"],
+            "text_dir": content_bundle["text_dir"],
+            "index": "library.sqlite",
+        },
+        "auto_queries": auto_queries,
+        "alias_groups": alias_bundle["groups"],
+        "admin_notes": notice_bundle["notes"],
+        "current_version": notice_bundle.get("current"),
         "operation_log": {
             "path": journal.path and str(journal.path),
             "entries": len(journal.entries),
@@ -797,7 +943,12 @@ def run_pipeline(case, case_path, input_root, out_dir, work_dir, args, root_sour
 
     pending = [key + " " + item["detail"] for key, item in result.get("task_results", {}).items() if not item["ok"]]
     if case_dir and os.path.isfile(os.path.join(case_dir, "task.md")) and not args.plan:
-        pending.append("task.md 尚未由 Agent 编制计划")
+        uncertainty.append({
+            "kind": "task_plan_absent",
+            "message": "未提供 plan.json；已执行默认核心流程（盘点/落库/元数据/版本/归档/全文索引）。"
+                       "task.md 中的检索、问答、当前版本核查等要求需要 Agent 补计划后重跑；"
+                       "本结果不声称完成这些任务。",
+        })
     if args.plan and result["contract_gaps"]:
         answers = result.get("task_results", {})
         absent = [g["field"] for g in result["contract_gaps"] if g["field"] not in answers]
@@ -960,7 +1111,7 @@ def _empty_result(case_id, policy, policy_info, policy_hash, run_id, inventory,
     return {
         "case_id": case_id,
         "task": "research_file_ingestion",
-        "skill": {"name": "research-file-ledger", "version": "1.3.3",
+        "skill": {"name": "research-file-ledger", "version": "1.4.0",
                   "policy_source": policy_info["source"],
                   "policy_fingerprint": policy_hash},
         "generated_at": utc_now(), "run_id": run_id, "status": status,

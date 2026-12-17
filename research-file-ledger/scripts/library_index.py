@@ -14,7 +14,7 @@ def table(root, name):
     with (Path(root) / name).open(encoding="utf-8-sig", newline="") as handle:
         yield from csv.DictReader(handle)
 
-def build(out):
+def build(out, content_rows=None):
     root = Path(out)
     fd, tmp = tempfile.mkstemp(dir=root, suffix=".db")
     os.close(fd)
@@ -24,6 +24,8 @@ def build(out):
             CREATE TABLE files(source TEXT PRIMARY KEY, target TEXT UNIQUE, sha256 TEXT, bytes INTEGER);
             CREATE TABLE names(key TEXT, source TEXT, kind TEXT, PRIMARY KEY(key,source,kind));
             CREATE TABLE fields(source TEXT, field TEXT, value TEXT, locator TEXT, state TEXT, key TEXT);
+            CREATE TABLE content(source TEXT PRIMARY KEY, sha256 TEXT, method TEXT, status TEXT,
+                                 error TEXT, chars INTEGER, truncated INTEGER, text TEXT);
             CREATE INDEX field_value ON fields(field,key);
             CREATE INDEX by_digest ON files(sha256);
             """)
@@ -41,6 +43,11 @@ def build(out):
                 if r["status"] in ("filled","conflict"):
                     db.execute("INSERT INTO fields SELECT source,?,?,?,?,? FROM files WHERE source=?",
                                (r["field"],r["value"],r["locator"],r["status"],norm(r["value"]),r["file"]))
+            for r in content_rows or []:
+                db.execute("INSERT OR REPLACE INTO content VALUES(?,?,?,?,?,?,?,?)",
+                           (r.get("source"), r.get("sha256"), r.get("method"),
+                            r.get("status"), r.get("error"), int(r.get("chars") or 0),
+                            int(bool(r.get("truncated"))), r.get("text") or ""))
             if db.execute("PRAGMA integrity_check").fetchone()[0] != "ok":
                 raise ValueError("索引完整性检查失败")
         os.replace(tmp, root/"library.sqlite")
@@ -59,6 +66,57 @@ def verify(out, files):
         expected={(path,r["target_relpath"],r["source_sha256"],norm(path))
                   for path,r in files.items()}
         return set(rows)==expected
+
+def search_content(out, query, limit=50):
+    """Substring/full-text search over extracted content; returns line + snippet."""
+    query = unicodedata.normalize("NFC", str(query or "")).strip()
+    if not query:
+        return []
+    terms = [term.casefold() for term in query.split()]
+    uri=(Path(out)/"library.sqlite").resolve().as_uri()+"?mode=ro"
+    with closing(sqlite3.connect(uri,uri=True)) as db:
+        db.row_factory=sqlite3.Row
+        rows=db.execute("""SELECT c.source,c.sha256,c.method,c.chars,c.text,f.target
+            FROM content c JOIN files f USING(source)
+            WHERE c.status='extracted' ORDER BY c.source""").fetchall()
+        hits=[]
+        for row in rows:
+            text=row["text"] or ""
+            folded=text.casefold()
+            if not all(term in folded for term in terms):
+                continue
+            positions=[folded.find(term) for term in terms if folded.find(term)>=0]
+            position=min(positions) if positions else 0
+            line=text.count("\n",0,position)+1
+            start=max(0,position-120)
+            end=min(len(text),position+240)
+            snippet=text[start:end].replace("\n"," ")
+            hits.append({
+                "source":row["source"], "target":row["target"],
+                "sha256":row["sha256"], "method":row["method"],
+                "line":line, "snippet":snippet,
+            })
+            if len(hits)>=limit:
+                break
+        return hits
+
+
+def verify_content(out, files):
+    """Check that content rows belong to verified files and carry matching digests."""
+    path=Path(out)/"library.sqlite"
+    if not path.is_file():
+        return False
+    uri=path.resolve().as_uri()+"?mode=ro"
+    with closing(sqlite3.connect(uri,uri=True)) as db:
+        rows=db.execute("SELECT source,sha256,status FROM content").fetchall()
+        for source,digest,status in rows:
+            row=files.get(source)
+            if row is None:
+                return False
+            if status=="extracted" and digest != row.get("source_sha256"):
+                return False
+    return True
+
 
 def search(out, query, field=None):
     uri=(Path(out)/"library.sqlite").resolve().as_uri()+"?mode=ro"

@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.4.0 — 2026-12-17（本地，GitHub 已发布，未提交官方）
+
+路线修正版：默认路径不再依赖 plan；启动先写 partial 结果；新增正文抽取与 SQLite 全文检索（txt/docx/pptx/xlsx/pdf）；计划新增 search；case.json 的 searches/questions 自动检索；新增管理性版本说明解析（current/retired）与别名候选分组；恢复 1.0.1 的版本/项目分区与同内容副本元数据回退；测试 93 项。
+
 ## 1.3.3 — 2026-12-14（本地）
 
 新增 plan_template.py，按 Agent 选定的字段和操作生成待填的 JSON。

@@ -98,8 +98,9 @@ class TestRevision(unittest.TestCase):
         self.put("a_v2.txt","second")
         records=inventory.scan(str(self.path),self.policy)["records"]
         metadata_by_file={"a_v1.txt":{"project_id":{"value":"P8123"}}}
-        self.assertFalse(versions.analyse(records,[],metadata_by_file,self.policy)["versions"])
-        chains=versions.analyse(records,[],{},self.policy)["versions"]
+        chains=versions.analyse(records,[],metadata_by_file,self.policy)["versions"]
+        self.assertEqual(len(chains),1)
+        self.assertFalse(chains[0]["relations"][0]["confirmed"])
         self.assertTrue(audit.check_dedup_by_content(records,[],chains,[])["ok"])
         chains[0]["relations"][0]["confirmed"]=True
         self.assertFalse(audit.check_dedup_by_content(records,[],chains,[])["ok"])

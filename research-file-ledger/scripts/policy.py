@@ -196,6 +196,13 @@ DEFAULT_POLICY = {
              "priority": 30},
         ],
     },
+    "content": {
+        "enabled": True,
+        "max_chars": 2_000_000,
+        "max_file_bytes": 200 * 1024 ** 2,
+        "pdf_timeout": 90,
+        "search_limit": 50,
+    },
     "dedup": {
         "canonical": "original_then_shallowest_then_oldest",
     },

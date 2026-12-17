@@ -414,12 +414,14 @@ class CompanionIndex:
         self.lookup = {}
         self.ambiguous = set()
         self.file_paths = set()
+        self.hashes = {}
         for r in records:
             if r.get("kind") != "file" or "!/" in r["relpath"]:
                 continue
             path = r["relpath"]
             name = os.path.basename(path)
             self.file_paths.add(path)
+            self.hashes[path] = r.get("sha256")
             scopes = {os.path.dirname(path), ""}
             if any(str(spec.get("scope","")).startswith("ancestors:") for spec in self.specs):
                 scopes.update(str(p) for p in Path(path).parents if str(p) != ".")
@@ -551,12 +553,17 @@ def extract_from_companions(relpath, policy, index):
                     continue
                 paths = index.lookup.get((scope, key.casefold()), set())
                 if len(paths) != 1 or relpath not in paths:
-                    marker = (table_rel, row.get("__row__"))
-                    if marker not in index.ambiguous:
-                        index.ambiguous.add(marker)
-                        index.warnings.append(dict(kind="ambiguous_companion", table=table_rel,
-                            row=row.get("__row__"), key=key, candidates=sorted(paths)))
-                    continue
+                    # Identical-content copies are the same file for metadata
+                    # purposes; only genuinely different files are ambiguous.
+                    digests = {index.hashes.get(item) for item in paths}
+                    if not (relpath in paths and len(digests) == 1
+                            and None not in digests):
+                        marker = (table_rel, row.get("__row__"))
+                        if marker not in index.ambiguous:
+                            index.ambiguous.add(marker)
+                            index.warnings.append(dict(kind="ambiguous_companion", table=table_rel,
+                                row=row.get("__row__"), key=key, candidates=sorted(paths)))
+                        continue
             for field, aliases in mapping.items():
                 if field not in field_specs(policy):
                     continue
