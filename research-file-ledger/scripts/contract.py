@@ -68,6 +68,19 @@ ALIASES = {
     "directory_structure": "directory_tree",
     "tree_structure": "directory_tree",
     "folders": "directory_tree",
+    "content": "content",
+    "content_index": "content",
+    "content_stats": "content",
+    "fulltext": "content",
+    "full_text": "content",
+    "text_index": "content",
+    "auto_queries": "auto_queries",
+    "auto_search": "auto_queries",
+    "admin_notes": "admin_notes",
+    "current_version": "current_version",
+    "current": "current_version",
+    "active_version": "current_version",
+    "current_file": "current_version",
     "metadata_records": "metadata",
     "metadata_entries": "metadata",
     "field_values": "metadata",
@@ -119,6 +132,7 @@ ALIASES = {
     "操作日志": "operation_log", "日志": "operation_log",
     "证据": "evidence", "不确定性": "uncertainty", "自检": "self_check",
     "摘要": "summary", "结果": "main_result",
+    "内容": "content", "正文": "content", "全文": "content", "索引": "content",
 }
 
 SCHEMA_KEYS = {"type", "description", "required", "schema", "dtype", "format",
@@ -174,6 +188,25 @@ def _normalise(name):
     return str(name).strip().lower().replace(" ", "_").replace("-", "_")
 
 
+def _task_value(answer, spec):
+    """Prefer an explicit plan task result over an automatically derived field."""
+    if not isinstance(answer, dict) or not answer.get("ok"):
+        return None
+    matches = answer.get("matches") or []
+    if matches and isinstance(matches[0], dict) and "verdict" in matches[0]:
+        kind = spec.get("type") if isinstance(spec, dict) else spec
+        if kind in (None, "object", "dict"):
+            return matches[0]
+        if kind in ("string", "str"):
+            return matches[0].get("conclusion")
+        if kind in ("array", "list"):
+            return [matches[0]]
+    kind = spec.get("type") if isinstance(spec, dict) else spec
+    if kind in (None, "array", "list") or (isinstance(spec, dict) and "array" in str(kind)):
+        return matches
+    return None
+
+
 def project(canonical, contract):
     """Return (projection, gaps); gaps explain every ``null`` in the projection."""
     if not isinstance(contract, dict) or not contract:
@@ -183,6 +216,19 @@ def project(canonical, contract):
     for field, spec in contract.items():
         field = str(field)
         path, items = _spec_path(field, spec)
+        agent_entry = None
+        for entry in ((canonical.get("agent_decisions") or {}).get("entries") or []):
+            if entry.get("verified") and entry.get("id") == field:
+                agent_entry = entry
+        if agent_entry is not None and agent_entry.get("value") is not None:
+            projection[field] = agent_entry["value"]
+            continue
+        task_answer = (canonical.get("task_results") or {}).get(field) \
+            if isinstance(canonical.get("task_results"), dict) else None
+        task_value = _task_value(task_answer, spec)
+        if task_value is not None:
+            projection[field] = task_value
+            continue
         value = None
         if path:
             value = deep_get(canonical, path)

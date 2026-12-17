@@ -35,6 +35,7 @@ import sqlite3
 import tempfile
 import aliases as aliases_module
 import contract as contract_module
+import decisions as decisions_module
 import fulltext
 import ingest as ingest_module
 import inventory as inventory_module
@@ -290,8 +291,8 @@ def _write_csvs(out_dir, bundles):
           row.get("suggestion"), row.get("evidence"), row.get("bytes"),
           row.get("sha256"), row.get("depth"), row.get("stage")]
          for row in bundles["unprocessed"]])
-    written["alias_groups"] = csv_write(
-        os.path.join(out_dir, "alias-groups.csv"),
+    written["alias_candidates"] = csv_write(
+        os.path.join(out_dir, "alias-candidates.csv"),
         ["group", "basis", "confidence", "members", "note"],
         [[item.get("id"), item.get("basis"), item.get("confidence"),
           "; ".join(member.get("relpath") or ""
@@ -361,7 +362,7 @@ def _early_result(case, case_id, out_dir, policy_info, policy_hash, run_id):
     payload = {
         "case_id": case_id,
         "task": "research_file_ingestion",
-        "skill": {"name": "research-file-ledger", "version": "1.4.0",
+        "skill": {"name": "research-file-ledger", "version": "1.5.0",
                   "policy_source": policy_info["source"],
                   "policy_fingerprint": policy_hash},
         "generated_at": utc_now(),
@@ -429,6 +430,12 @@ def run_pipeline(case, case_path, input_root, out_dir, work_dir, args, root_sour
                                                  + "|" + policy_hash)[:6])
     ensure_dir(out_dir)
     ensure_dir(work_dir)
+    if not getattr(args, "decisions", None):
+        for candidate in (os.path.join(work_dir, "decisions.json"),
+                          os.path.join(out_dir, "decisions.json")):
+            if os.path.isfile(candidate):
+                args.decisions = candidate
+                break
     journal = journal_module.Journal(os.path.join(work_dir, "journal.jsonl"), run_id)
     json_write(os.path.join(work_dir, "policy.json"), policy)
     early_path = _early_result(case, case_id, out_dir, policy_info, policy_hash, run_id)
@@ -797,7 +804,7 @@ def run_pipeline(case, case_path, input_root, out_dir, work_dir, args, root_sour
         "content_files": content_bundle["stats"].get("files"),
         "content_extracted": content_bundle["stats"].get("extracted"),
         "content_chars": content_bundle["stats"].get("chars"),
-        "alias_groups": alias_bundle["total"],
+        "alias_candidates": alias_bundle["total"],
         "admin_notes": len(notice_bundle["notes"]),
     }
     result = {
@@ -805,7 +812,7 @@ def run_pipeline(case, case_path, input_root, out_dir, work_dir, args, root_sour
         "task": "research_file_ingestion",
         "skill": {
             "name": "research-file-ledger",
-            "version": "1.4.0",
+            "version": "1.5.0",
             "policy_source": policy_info["source"],
             "policy_path": policy_info["path"],
             "policy_fingerprint": policy_hash,
@@ -856,9 +863,12 @@ def run_pipeline(case, case_path, input_root, out_dir, work_dir, args, root_sour
             "index": "library.sqlite",
         },
         "auto_queries": auto_queries,
-        "alias_groups": alias_bundle["groups"],
+        "alias_candidates": alias_bundle["groups"],
         "admin_notes": notice_bundle["notes"],
-        "current_version": notice_bundle.get("current"),
+        "current_version": None,
+        "current_version_candidates": ([notice_bundle["current"]]
+                                       if notice_bundle.get("current") else []),
+        "current_version_candidate_paths": notice_bundle.get("current_candidates") or [],
         "operation_log": {
             "path": journal.path and str(journal.path),
             "entries": len(journal.entries),
@@ -933,22 +943,42 @@ def run_pipeline(case, case_path, input_root, out_dir, work_dir, args, root_sour
         for key, value in projection.items():
             if value is not None and key not in result:
                 result[key] = value
-        if gaps:
-            uncertainty.append({
-                "kind": "contract_gap",
-                "message": "%d 个契约字段无法映射到实际产物，已写 null 并列出原因"
-                           % len(gaps),
-                "fields": [gap["field"] for gap in gaps],
-            })
+
+    # ---- Agent decisions: semantic conclusions need citations --------------
+    if getattr(args, "decisions", None):
+        decision_report = decisions_module.apply(
+            result, args.decisions, out_dir, work_dir, ingested, contract, case_id)
+        journal.log("agent", "decisions", result=decision_report["status"],
+                    detail="采用 %d 条，未通过 %d 条"
+                           % (decision_report["applied"], decision_report["invalid"]))
+        if result.get("status") == "partial":
+            status = "partial"
+    if result.get("contract_gaps"):
+        uncertainty.append({
+            "kind": "contract_gap",
+            "message": "%d 个契约字段无法映射到实际产物，已写 null 并列出原因"
+                       % len(result["contract_gaps"]),
+            "fields": [gap["field"] for gap in result["contract_gaps"]],
+        })
+        if result.get("status") in ("complete", "empty"):
+            result["status"] = status = "partial"
+            result["status_reason"] = ("输出契约仍有 %d 个字段未完成；"
+                                       % len(result["contract_gaps"])
+                                       + result.get("status_reason", ""))
 
     pending = [key + " " + item["detail"] for key, item in result.get("task_results", {}).items() if not item["ok"]]
-    if case_dir and os.path.isfile(os.path.join(case_dir, "task.md")) and not args.plan:
+    if (case_dir and os.path.isfile(os.path.join(case_dir, "task.md"))
+            and not args.plan and not getattr(args, "decisions", None)):
         uncertainty.append({
             "kind": "task_plan_absent",
-            "message": "未提供 plan.json；已执行默认核心流程（盘点/落库/元数据/版本/归档/全文索引）。"
-                       "task.md 中的检索、问答、当前版本核查等要求需要 Agent 补计划后重跑；"
+            "message": "未提供 Agent 决策文件；已准备盘点/落库/元数据/版本/归档/全文索引与候选证据。"
+                       "task.md 中的检索、问答、当前版本核查等语义要求需要 Agent 写入 decisions.json 后重跑；"
                        "本结果不声称完成这些任务。",
         })
+        if result.get("status") in ("complete", "empty"):
+            result["status"] = status = "partial"
+            result["status_reason"] = ("等待 Agent 决策文件；"
+                                       + result.get("status_reason", ""))
     if args.plan and result["contract_gaps"]:
         answers = result.get("task_results", {})
         absent = [g["field"] for g in result["contract_gaps"] if g["field"] not in answers]
@@ -986,6 +1016,7 @@ def run_pipeline(case, case_path, input_root, out_dir, work_dir, args, root_sour
                    "counts": {"checks": len(audit_report["checks"]),
                               "blocking": len(audit_report["blocking"])}})
     result["phases"] = [_phase_entry(item, ingested) for item in phases]
+    decisions_module.write_brief(result, contract, work_dir, out_dir)
     result["artifacts"] = _collect_artifacts(out_dir, work_dir, csvs, inputs_path)
     if contract:
         final, _ = contract_module.project(result, contract)
@@ -1079,6 +1110,8 @@ def _collect_artifacts(out_dir, work_dir, csvs, inputs_path):
         "inventory": os.path.join(work_dir, "inventory.json"),
         "metadata_work": os.path.join(work_dir, "metadata.json"),
         "ingest_work": os.path.join(work_dir, "ingest.json"),
+        "agent_brief": os.path.join(out_dir, "agent-brief.json"),
+        "decisions": os.path.join(work_dir, "decisions.json"),
     }
     for key, path in csvs.items():
         known[key] = path
@@ -1111,7 +1144,7 @@ def _empty_result(case_id, policy, policy_info, policy_hash, run_id, inventory,
     return {
         "case_id": case_id,
         "task": "research_file_ingestion",
-        "skill": {"name": "research-file-ledger", "version": "1.4.0",
+        "skill": {"name": "research-file-ledger", "version": "1.5.0",
                   "policy_source": policy_info["source"],
                   "policy_fingerprint": policy_hash},
         "generated_at": utc_now(), "run_id": run_id, "status": status,
@@ -1253,7 +1286,9 @@ def verify_delivery(out_dir, work_dir, original_plan=None):
 def parse_args(argv):
     parser = argparse.ArgumentParser(
         description="科研资料库落库与归档（Research File Ledger）")
-    parser.add_argument("--plan", help="Agent 编写的任务计划 JSON")
+    parser.add_argument("--plan", help="可选的旧计划 JSON（默认不需要）")
+    parser.add_argument("--decisions", default=None,
+                        help="Agent 提交的 decisions.json；未指定时自动检测 work/decisions.json")
     parser.add_argument("--case", default=DEFAULT_CASE, help="case.json 路径")
     parser.add_argument("--input-dir", default=None, help="覆盖案例输入根目录")
     parser.add_argument("--out", default=None, help="输出目录（默认 /app/output）")
