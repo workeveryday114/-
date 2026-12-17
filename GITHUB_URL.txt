@@ -1,2 +1,2 @@
-https://github.com/workeveryday114/-/tree/research-kb-qa-v1
+https://github.com/workeveryday114/-/tree/research-kb-qa-v1-agent
 SKILL.md

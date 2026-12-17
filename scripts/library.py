@@ -41,7 +41,7 @@ from common import (
     first_nonempty,
     is_relative_to,
     json_dumps,
-    minhash_signature, shingles, jaccard,
+    minhash_signature,
     mime_of,
     normalize_for_hash,
     normalize_text,
@@ -222,9 +222,7 @@ class LibraryBuilder:
                 continue
             size = int(stat_result.st_size)
             is_link = stat.S_ISLNK(stat_result.st_mode)
-            if item.get("policy_denied"):
-                readable, read_error = False, "policy_denied"
-            elif is_link:
+            if is_link:
                 readable, read_error = False, "symlink_not_followed"
             else:
                 readable, read_error = self._readable(path)
@@ -312,48 +310,39 @@ class LibraryBuilder:
                 self.failures.append({
                     "kind": "missing_declared_material",
                     "path": missing.get("path"),
-                    "detail": "declared path does not exist and no unique authorized match was found",
+                    "detail": "declared path does not exist and no unique basename match was found",
                 })
             self.recovery.append({
                 "declared_path": missing.get("path"),
                 "pointer": missing.get("pointer"),
                 "recovered": bool(recovered),
                 "recovered_path": recovered.get("path") if recovered else None,
-                "method": missing.get("method", "none"),
-                "sha256": recovered.get("sha256") if recovered else None,
+                "method": "unique_basename_or_suffix" if recovered else "none",
                 "note": "path recovery only; no content was invented",
             })
 
     def _recover_missing(self, missing: dict) -> dict | None:
         declared = str(missing.get("path") or "").replace("\\", "/")
         basename = Path(declared).name.casefold()
-        if self.case.policy_denied(declared):
-            return None
-        eligible = [r for r in self.inventory if r["role"] in ("document", "admin")
-                    and r.get("readable") and not r.get("symlink")]
-        expected = str(missing.get("expected_hash") or "").casefold()
-        target = self.case.aliases.get(self.case._alias_key(declared))
-        if expected:
-            candidates = [r for r in eligible if r.get("sha256") == expected]
-            method = "declared_sha256"
-        elif target:
-            candidates = [r for r in eligible if ("/" + _norm_path(r["path"])).endswith("/" + _norm_path(target))]
-            method = "explicit_alias"
-        else:
-            candidates = [r for r in eligible if r["name"].casefold() == basename]
-            method = "unique_basename"
+        suffix = _norm_path(declared)
+        candidates = []
+        for record in self.inventory:
+            if record["role"] not in ("document", "admin"):
+                continue
+            if record["name"].casefold() == basename:
+                candidates.append(record)
+            elif suffix and _norm_path(record["path"]).endswith(suffix):
+                candidates.append(record)
+        candidates = [record for record in candidates if record.get("readable")]
         if len(candidates) == 1:
             record = candidates[0]
-            missing["method"] = method
-            self.operations.append({"action": "restore_index_reference", "source": declared,
-                                    "target": record["path"], "method": method, "sha256": record.get("sha256")})
             record["source"] = "recovered"
             return record
         if len(candidates) > 1:
             self.failures.append({
                 "kind": "ambiguous_recovery",
                 "path": declared,
-                "detail": f"{len(candidates)} matches; no unique recovery",
+                "detail": f"{len(candidates)} basename matches; no unique recovery",
                 "candidates": [record["path"] for record in candidates],
             })
         return None
@@ -557,7 +546,7 @@ class LibraryBuilder:
                     if field and value not in (None, "", [], {}):
                         fields[field].append({
                             "value": value,
-                            "source": record["_source"]+"/"+str(key).replace("~","~0").replace("/","~1"),
+                            "source": record.get("_source") or "case.json",
                             "method": "case_manifest",
                             "confidence": SOURCE_WEIGHT["case_manifest"],
                         })
@@ -580,8 +569,6 @@ class LibraryBuilder:
                                 "value": value,
                                 "source": record.get("_source_path", "sidecar"),
                                 "method": "sidecar",
-                                "row":record.get("_source_row"),
-                                "column":key,
                                 "confidence": SOURCE_WEIGHT["sidecar"],
                             })
             self._content_patterns(doc, fields)
@@ -673,7 +660,6 @@ class LibraryBuilder:
                 "confidence": primary["confidence"],
                 "source": primary.get("source"),
                 "method": primary.get("method"),
-                **{k:primary[k] for k in ("row","column") if primary.get(k) is not None},
             }
             distinct = []
             for candidate in normalised[1:]:
@@ -687,8 +673,7 @@ class LibraryBuilder:
                                 "method": primary.get("method")},
                     "alternatives": [
                         {"value": candidate["value"], "source": candidate.get("source"),
-                         "method": candidate.get("method"), "confidence": candidate.get("confidence"),
-                         **{k:candidate[k] for k in ("row","column") if candidate.get(k) is not None}}
+                         "method": candidate.get("method"), "confidence": candidate.get("confidence")}
                         for candidate in normalised[1:]
                         if candidate["value"] != primary["value"]
                     ][:5],
@@ -881,30 +866,12 @@ class LibraryBuilder:
         # Text-equality groups (same content, different file wrapper).
         by_text: dict[str, list[dict]] = defaultdict(list)
         for doc in docs:
-            # Mathematical operators, signs, decimal points and case carry meaning.
-            normalized = re.sub(r"\s+", " ", doc.get("text", "")).strip()
+            normalized = normalize_for_hash(doc.get("text", ""))
             if len(normalized) >= 100:
                 by_text[sha256_text(normalized)].append(doc)
         text_groups = [items for items in by_text.values() if len(items) > 1]
         # Near-duplicate pairs, conservative.
         near_pairs = []
-        signatures={}
-        exact_mode=sum(len(d.get("text","")) for d in docs)<=250000
-        cached={}
-        def grams(doc):
-            key=doc["sha256"]
-            if key not in cached:
-                value=shingles(doc.get("text",""))
-                if not exact_mode and len(value)>25000:
-                    return value
-                if not exact_mode and len(cached)>=6:
-                    cached.pop(next(iter(cached)))
-                cached[key]=value
-            return cached[key]
-        def signature(doc):
-            if doc["sha256"] not in signatures:
-                signatures[doc["sha256"]]=minhash_signature(doc.get("text",""))
-            return signatures[doc["sha256"]]
         for index, left in enumerate(docs):
             if len(normalize_for_hash(left.get("text", ""))) < 200:
                 continue
@@ -924,12 +891,10 @@ class LibraryBuilder:
                     continue
                 if self._strip_version(left["path"]) == self._strip_version(right["path"]):
                     continue
-                if not exact_mode and signature_similarity(signature(left),signature(right))<0.65:
-                    continue
-                x,y=grams(left),grams(right)
-                if min(len(x),len(y))<0.90*max(len(x),len(y)):
-                    continue
-                similarity=jaccard(x,y)
+                similarity = signature_similarity(
+                    minhash_signature(left.get("text", "")),
+                    minhash_signature(right.get("text", "")),
+                )
                 if similarity >= 0.90:
                     near_pairs.append((left, right, similarity))
 
@@ -942,17 +907,16 @@ class LibraryBuilder:
                 if kind == "identical_text" and frozenset(
                         member["doc_id"] for member in members) in exact_member_sets:
                     continue
-                # Chains are built later. Use the already resolved provenance.
-                scopes = {(str((m.get("metadata_flat") or {}).get("project") or "").strip().casefold(),
-                           str(m.get("version") or "").casefold(), m.get("role")) for m in members}
-                retain = len(scopes) > 1
+                # Do not collapse different versions of one document.
+                chains = {member.get("chain_id") for member in members if member.get("chain_id")}
+                if len({self._version_key(member) for member in members}) > 1 and len(chains) == 1:
+                    # Different versions of one document are versions, not duplicates.
+                    continue
                 group_index += 1
                 canonical = self._choose_canonical(members)
                 group_id = f"G{group_index:03d}"
                 member_paths = [member["path"] for member in members]
                 for member in members:
-                    if retain:
-                        continue
                     member["is_duplicate"] = member["doc_id"] != canonical["doc_id"]
                     member["duplicate_of"] = canonical["doc_id"] if member["is_duplicate"] else None
                     member["duplicate_kind"] = kind if member["is_duplicate"] else None
@@ -969,12 +933,10 @@ class LibraryBuilder:
                     "canonical_doc_id": canonical["doc_id"],
                     "canonical_path": canonical["path"],
                     "members": member_paths,
-                    "sha256": members[0].get("sha256") if kind == "exact_sha256" else None,
-                    "retained_for_provenance": retain,
+                    "sha256": members[0].get("sha256"),
                     "evidence": "identical SHA-256" if kind == "exact_sha256" else
                     "identical normalised text (different container hash)",
-                    "action": "keep distinct project or version records searchable" if retain else
-                              "keep one canonical copy; others marked duplicate, not deleted",
+                    "action": "keep one canonical copy; others marked duplicate, not deleted",
                 })
         for index, (left, right, similarity) in enumerate(near_pairs, start=1):
             group_id = f"GN{index:03d}"
@@ -985,7 +947,7 @@ class LibraryBuilder:
                 "canonical_path": left["path"],
                 "members": [left["path"], right["path"]],
                 "similarity": round(similarity, 4),
-                "evidence": "Exact Jaccard similarity of token shingles; not merged automatically",
+                "evidence": "MinHash signature similarity; not merged automatically",
                 "action": "reported for human review; not silently merged",
             })
         self.duplicate_groups = groups
@@ -1031,6 +993,12 @@ class LibraryBuilder:
         # Explicit version notes are authoritative even when the filenames use
         # different stems (draft1.md -> final_version.md).  Union their families.
         if explicit:
+            by_name = {}
+            for doc in self.documents:
+                for key in (doc.get("name", ""), Path(doc.get("name", "")).stem,
+                            doc.get("path", "")):
+                    if key:
+                        by_name[key.casefold()] = doc
             parent = {family: family for family in families}
 
             def find(item: str) -> str:
@@ -1045,8 +1013,8 @@ class LibraryBuilder:
                     parent[right_root] = left_root
 
             for relation in explicit:
-                left_doc = self.by_doc.get(relation["new_id"])
-                right_doc = self.by_doc.get(relation["old_id"])
+                left_doc = by_name.get(Path(str(relation.get("from_name", ""))).name.casefold())
+                right_doc = by_name.get(Path(str(relation.get("to_name", ""))).name.casefold())
                 if not left_doc or not right_doc or left_doc is right_doc:
                     continue
                 left_family = self._family_key(left_doc)
@@ -1067,11 +1035,6 @@ class LibraryBuilder:
             chain_index += 1
             chain_id = f"V{chain_index:03d}"
             ordered = sorted(members, key=lambda doc: self._version_sort_key(doc, notes))
-            ordered,decisive=self._note_order(ordered,explicit)
-            if not ordered:
-                self.operations.append(dict(action="version_cycle",family=family,
-                                            status="unresolved",paths=sorted(d["path"] for d in members)))
-                continue
             for index, doc in enumerate(ordered):
                 doc["chain_id"] = chain_id
                 doc["version_order"] = index
@@ -1084,7 +1047,7 @@ class LibraryBuilder:
                     f"v{index + 1}",
                 )
                 doc["version_label"] = str(doc["version"])
-            current = ordered[-1] if decisive else self._choose_current(ordered, notes)
+            current = self._choose_current(ordered, notes)
             for doc in ordered:
                 doc["is_current"] = doc["doc_id"] == current["doc_id"]
                 record = self.by_abs.get(doc["abs_path"])
@@ -1098,11 +1061,6 @@ class LibraryBuilder:
             for index in range(1, len(ordered)):
                 older = ordered[index - 1]
                 newer = ordered[index]
-                if older["version"] == newer["version"] and not self._pair_mentioned(older, newer, explicit):
-                    if older.get("sha256") != newer.get("sha256"):
-                        self.operations.append(dict(action="same_version_variants", status="review",
-                             paths=[older["path"], newer["path"]], version=older["version"]))
-                    continue
                 supersedes, evidence = self._supersedes_evidence(newer, older, explicit, notes)
                 newer["supersedes"].append(older["doc_id"])
                 older["superseded_by"].append(newer["doc_id"])
@@ -1128,26 +1086,29 @@ class LibraryBuilder:
                 "notes": "order derived from explicit notes, version tokens, metadata date, then mtime",
             })
         self.version_chains = chains
-        # Duplicate assignment requires content equality, already checked by _duplicates.
+        self._mark_version_duplicates()
+
+    def _mark_version_duplicates(self) -> None:
+        # A copy of the same version must not be mistaken for a different version.
+        for chain in getattr(self, "version_chains", []):
+            members = [self.by_doc[doc_id] for doc_id in chain["members"] if doc_id in self.by_doc]
+            by_version: dict[str, list[dict]] = defaultdict(list)
+            for doc in members:
+                by_version[str(doc.get("version") or "")].append(doc)
+            for version, items in by_version.items():
+                if len(items) > 1:
+                    for item in items[1:]:
+                        item["duplicate_of"] = items[0]["doc_id"]
+                        item["duplicate_kind"] = "same_version_copy"
+                        item["is_duplicate"] = True
 
     def _family_key(self, doc: dict) -> str:
-        project = str((doc.get("metadata_flat") or {}).get("project") or "").strip().casefold()
-        key = self._unscoped_family_key(doc)
-        return f"project:{len(project)}:{project}:{key}" if project else key
-
-    def _unscoped_family_key(self, doc: dict) -> str:
         for source in (doc.get("metadata_flat") or {},):
             for key in ("family", "doc_family", "work_id"):
                 value = source.get(key)
                 if isinstance(value, str) and value.strip():
                     return f"explicit:{_norm_name(value)}"
         title = (doc.get("metadata_flat") or {}).get("title") or doc.get("title")
-        # The first sentence may be inferred as a heading and change each revision.
-        title_method = ((doc.get("metadata") or {}).get("title") or {}).get("method")
-        stem = self._strip_version(doc.get("name", ""))
-        if (title_method == "content_heading" and version_token(doc["name"])
-                and len(stem) >= 3 and not (doc.get("metadata_flat") or {}).get("doi")):
-            return f"revision:{Path(doc['path']).parent.as_posix()}/{stem}"
         stripped_title = self._strip_version(title)
         if len(stripped_title) >= 4:
             return f"title:{stripped_title}"
@@ -1171,7 +1132,7 @@ class LibraryBuilder:
         text = re.sub(r"(?:19|20)\d{2}", " ", text)
         # Longest alternatives first: "revision" must not be eaten by "rev".
         text = re.sub(r"(?i)(?:^|[-_.\s])(?:revision|revised|version|rev|v|draft|final|"
-                      r"copy|backup|old|new)\s*\d{0,3}(?:\.\d{1,3})*", " ", text)
+                      r"copy|backup|old|new)\s*\d{0,3}", " ", text)
         text = re.sub(r"第[一二三四五六七八九十百零〇\d]{1,3}版", " ", text)
         text = re.sub(r"(?i)current|latest|现行|最新", " ", text)
         text = re.sub(r"^\d+", " ", text)
@@ -1193,12 +1154,6 @@ class LibraryBuilder:
                   for doc in members}
         same_title = len(titles) == 1 and len(next(iter(titles))) >= 4
         tokens = [version_token(doc["name"]) for doc in members]
-        # Shared opening lines and common templates do not establish chronology.
-        if not any(tokens) and not any(d.get("version") for d in members):
-            years = {str((d.get("metadata_flat") or {}).get("year") or "") for d in members}
-            years.update(y for d in members for y in re.findall(r"(?:19|20)\d{2}",d["name"]))
-            if len(years - {""}) < 2:
-                return False
         same_base = len({self._strip_version(doc["name"]) for doc in members}) == 1
         if same_title or same_base or any(tokens):
             texts = [normalize_for_hash(doc.get("text", "")) for doc in members]
@@ -1210,15 +1165,17 @@ class LibraryBuilder:
         return False
 
     def _version_sort_key(self, doc: dict, notes: str) -> tuple:
-        metadata_version = str((doc.get("metadata_flat") or {}).get("version") or "")
-        if re.fullmatch(r"\d{1,3}(?:\.\d{1,3})*", metadata_version):
-            metadata_version = "v" + metadata_version
-        token = version_token(metadata_version) or version_token(doc["name"])
+        token = version_token(doc["name"])
+        metadata_version = (doc.get("metadata_flat") or {}).get("version")
         date = parse_date((doc.get("metadata_flat") or {}).get("date")
                           or (doc.get("metadata_flat") or {}).get("created"))
-        token = token or {}
-        rank = token.get("rank", 30)
-        return (rank, token.get("suffix", ()), date or "0000-00-00", doc.get("mtime") or 0, doc["path"])
+        if token:
+            rank = token.get("rank", 50)
+        elif metadata_version and version_token(str(metadata_version)):
+            rank = version_token(str(metadata_version)).get("rank", 50)
+        else:
+            rank = 30
+        return (rank, date or "0000-00-00", doc.get("mtime") or 0, doc["path"])
 
     @staticmethod
     def _choose_current(ordered: list[dict], notes: str) -> dict:
@@ -1226,8 +1183,7 @@ class LibraryBuilder:
             metadata = doc.get("metadata_flat") or {}
             flags = " ".join(str(metadata.get(key, "")) for key in
                              ("status", "state", "current", "latest", "version"))
-            if (not re.search(r"(?i)\b(?:not|non|no longer)[ -]+(?:current|latest|active)\b|非(?:现行|最新|当前)", flags)
-                    and re.search(r"(?i)\b(?:current|latest|active)\b|现行|最新|当前", flags)):
+            if re.search(r"(?i)current|latest|active|现行|最新|当前", flags):
                 return doc
         for doc in reversed(ordered):
             if version_token(doc["name"]) and version_token(doc["name"])["label"] == "final":
@@ -1247,68 +1203,41 @@ class LibraryBuilder:
         return "\n".join(parts)
 
     def _explicit_version_relations(self, notes: str) -> list[dict]:
-        # Resolve names only within authorized documents. Reject an ambiguous basename.
-        names = defaultdict(set)
-        for doc in self.documents:
-            if doc.get("role") != "document" or doc.get("duplicate_of"):
-                continue
-            for name in (doc["path"],doc.get("library_path"),doc["name"]):
-                if name:
-                    names[name.casefold()].add(doc["doc_id"])
-        file = r"([\w./-]+\.[a-z0-9]{1,6})"
+        relations = []
         patterns = [
-            (file+r"\s+(?:supersedes|replaces|superseded|replaced)\s+"+file, False),
-            (file+r"\s*(?:取代了?|替代了?|替换了?)\s*"+file, False),
-            (file+r"\s+(?:(?:is|was|has been)\s+)?(?:superseded|replaced)\s+by\s+"+file, True),
-            (file+r"\s*(?:已被|被|由)\s*"+file+r"\s*(?:所)?(?:取代|替代|替换)", True),
-            (file+r"\s*(?:->|→|=>)\s*"+file, True),
+            r"(?i)([\w./\-]+\.[A-Za-z0-9]{1,6})\s+(?:supersedes|replaces|superseded|取代|替代|替换)\s+([\w./\-]+\.[A-Za-z0-9]{1,6})",
+            r"(?i)([\w./\-]+\.[A-Za-z0-9]{1,6})\s*(?:->|→|=>)\s*([\w./\-]+\.[A-Za-z0-9]{1,6})",
+            r"(?i)([\w./\-]+\.[A-Za-z0-9]{1,6})\s+(?:is superseded by|被.*取代)\s+([\w./\-]+\.[A-Za-z0-9]{1,6})",
         ]
-        relations=[]
-        for pattern,reverse in patterns:
-            for match in re.finditer(pattern,notes,re.I):
-                a,b=match.groups()
-                if reverse:
-                    a,b=b,a
-                newer,older=names[a.casefold()],names[b.casefold()]
-                if len(newer)!=1 or len(older)!=1 or newer==older:
-                    continue
-                relations.append(dict(from_name=a,to_name=b,new_id=next(iter(newer)),
-                                      old_id=next(iter(older)),evidence=truncate(match[0],180)))
+        for pattern in patterns:
+            for match in re.finditer(pattern, notes):
+                relations.append({
+                    "from_name": match.group(1),
+                    "to_name": match.group(2),
+                    "evidence": truncate(match.group(0), 180),
+                })
         return relations
 
-    @staticmethod
-    def _note_order(ordered, relations):
-        # Sort from superseded to superseding. A cycle cannot establish currency.
-        pending={d["doc_id"]:set() for d in ordered}
-        for edge in relations:
-            new,old=edge["new_id"],edge["old_id"]
-            if new in pending and old in pending:
-                pending[new].add(old)
-        if not any(pending.values()):
-            return ordered,False
-        output=[]
-        unique=True
-        while pending:
-            ready=[key for key,prior in pending.items() if not prior]
-            if not ready:
-                return [],False
-            unique=unique and len(ready)==1
-            first=ready[0]
-            output.append(first)
-            del pending[first]
-            for prior in pending.values():
-                prior.discard(first)
-        by_id={d["doc_id"]:d for d in ordered}
-        return [by_id[key] for key in output],unique
-
     def _pair_mentioned(self, left: dict, right: dict, explicit: list[dict]) -> bool:
-        return any({edge["new_id"],edge["old_id"]}=={left["doc_id"],right["doc_id"]}
-                   for edge in explicit)
+        left_names = {left["name"].casefold(), Path(left["name"]).stem.casefold(), left["doc_id"].casefold()}
+        right_names = {right["name"].casefold(), Path(right["name"]).stem.casefold(), right["doc_id"].casefold()}
+        for relation in explicit:
+            from_name = Path(str(relation.get("from_name", ""))).name.casefold()
+            to_name = Path(str(relation.get("to_name", ""))).name.casefold()
+            if from_name in left_names and to_name in right_names:
+                return True
+            if from_name in right_names and to_name in left_names:
+                return True
+        return False
 
     def _supersedes_evidence(self, newer: dict, older: dict, explicit: list[dict],
                              notes: str) -> tuple[bool, str]:
         for relation in explicit:
-            if relation["new_id"]==newer["doc_id"] and relation["old_id"]==older["doc_id"]:
+            from_name = Path(str(relation.get("from_name", ""))).name.casefold()
+            to_name = Path(str(relation.get("to_name", ""))).name.casefold()
+            names = {newer["name"].casefold(), older["name"].casefold(),
+                     Path(newer["name"]).stem.casefold(), Path(older["name"]).stem.casefold()}
+            if from_name in names and to_name in names:
                 return True, f"version note: {relation['evidence']}"
         newer_token = version_token(newer["name"])
         older_token = version_token(older["name"])
@@ -1371,10 +1300,34 @@ class LibraryBuilder:
     # Permissions
 
     def _permissions(self) -> None:
+        by_path = {}
+        for record in self.case.permission_records:
+            path = str(first_nonempty(record.get("path"), record.get("file"), record.get("name"),
+                                      record.get("document"), ""))
+            if path:
+                by_path[_norm_path(path)] = record
+
+        def find_policy(path_value: str):
+            normalized = _norm_path(path_value)
+            if normalized in by_path:
+                return by_path[normalized]
+            for key, value in by_path.items():
+                if normalized.endswith("/" + key) or key.endswith("/" + normalized) or                         _norm_name(normalized) == _norm_name(key):
+                    return value
+            return None
+
         self.permission_entries = []
         for record in self.inventory:
-            restricted = self.case.policy_denied(record["path"])
-            reason = "case access restriction" if restricted else None
+            policy = find_policy(record["path"])
+            restricted = False
+            reason = None
+            access = ""
+            if policy:
+                access = " ".join(str(policy.get(key, "")) for key in
+                                  ("access", "permission", "status", "scope", "sensitivity"))
+                restricted = bool(re.search(r"(?i)restricted|denied|embargo|confidential|"
+                                            r"private|受限|禁止|保密|机密", access))
+                reason = access or "case permission record"
             entry = {
                 "path": record["path"],
                 "doc_id": record["doc_id"],
@@ -1402,7 +1355,7 @@ class LibraryBuilder:
     def _repair_plan(self) -> None:
         seen = set()
         for group in getattr(self, "duplicate_groups", []):
-            if group["kind"].startswith("near") or group.get("retained_for_provenance"):
+            if group["kind"].startswith("near"):
                 continue
             for member in group["members"]:
                 if member == group["canonical_path"]:

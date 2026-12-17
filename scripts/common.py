@@ -172,14 +172,8 @@ def split_sentences(text: str, max_len: int = 420) -> list[dict]:
         char = text[index]
         if char in "。！？!?；;":
             end = index + 1
-            while end < length and text[end] in "”’」』":
-                end += 1
-            if end < length and text[end] in "，、":
-                index = end
-                continue
             spans.append((start, end))
             start = end
-            index = end - 1
         elif char == "." and index + 1 < length:
             nxt = text[index + 1]
             if nxt.isspace():
@@ -189,8 +183,6 @@ def split_sentences(text: str, max_len: int = 420) -> list[dict]:
                 # are sentence ends, not initials.  Only treat "a"/"i" as
                 # likely initials.
                 is_abbrev = last in _ABBREV or last in ("a", "i")
-                if last == "ms" and re.search(r"\d\s+ms$", text[max(0,index-16):index],re.I):
-                    is_abbrev = False
                 if not is_abbrev:
                     end = index + 1
                     spans.append((start, end))
@@ -360,25 +352,21 @@ def shingles(value: str, width: int = 5) -> set[str]:
 
 
 def minhash_signature(value: str, size: int = 64) -> list[int]:
-    import struct
-    if size<=0:
-        return []
-    tokens=shingles(value)
+    tokens = shingles(value)
     if not tokens:
-        return [0]*size
-    # SHA-256 has only eight 32-bit words. SHAKE provides all requested slots.
-    words=struct.Struct(f">{size}I")
-    signature=[2**32-1]*size
+        return [0] * size
+    signature = [2**32 - 1] * size
     for token in tokens:
-        digest=hashlib.shake_256(token.encode("utf-8","replace")).digest(words.size)
-        for index,part in enumerate(words.unpack(digest)):
-            if part<signature[index]:
-                signature[index]=part
+        digest = hashlib.sha256(token.encode("utf-8", "replace")).digest()
+        for index in range(size):
+            part = int.from_bytes(digest[index * 4:index * 4 + 4], "big")
+            if part < signature[index]:
+                signature[index] = part
     return signature
 
 
 def signature_similarity(left: list[int], right: list[int]) -> float:
-    if len(left)!=len(right) or not any(left) or not any(right):
+    if not left or not right:
         return 0.0
     return sum(1 for a, b in zip(left, right) if a == b) / len(left)
 
@@ -421,7 +409,7 @@ def parse_date(value: Any) -> str | None:
 
 _VERSION_TOKEN = re.compile(
     r"(?i)(?:^|[-_. ])(?P<kind>v|ver|version|rev|revision|draft|old|new|"
-    r"第|初稿|草稿|修订|终稿|定稿)\s*(?P<num>\d{1,3})(?P<suffix>(?:\.\d{1,3})*)(?!\.\d)(?=$|[-_. 版稿])"
+    r"第|初稿|草稿|修订|终稿|定稿)\s*(?P<num>\d{1,3})(?:\.\d{1,3})?(?=$|[-_. 版稿])"
 )
 _CN_VERSION = re.compile(r"第([一二三四五六七八九十百零〇\d]{1,3})版|([一二三四五六七八九十]{1,3})稿")
 
@@ -440,7 +428,7 @@ def version_token(value: str) -> dict | None:
         number = int(match.group("num"))
         kind = (match.group("kind") or "").casefold()
         rank = 50
-        label = f"v{number}" + match.group("suffix")
+        label = f"v{number}"
         if kind in ("final", "定稿", "终稿") or "final" in lowered:
             label = "final"
             rank = 90
@@ -455,8 +443,7 @@ def version_token(value: str) -> dict | None:
             rank = 30 + number
         else:
             rank = 40 + number
-        return {"label": label, "number": number, "rank": rank, "kind": kind or "version",
-                "suffix": tuple(int(n) for n in match.group("suffix").split(".") if n)}
+        return {"label": label, "number": number, "rank": rank, "kind": kind or "version"}
     cn = _CN_VERSION.search(text)
     if cn:
         raw = cn.group(1) or cn.group(2)

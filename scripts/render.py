@@ -25,7 +25,7 @@ import compat
 from contract import contract_report, project
 from validate import apply_status
 
-SKILL_VERSION = "4.28.1"
+SKILL_VERSION = "1.0.0"
 SKILL_NAME = "source-linked-research-kb-qa"
 
 
@@ -279,7 +279,6 @@ def write_outputs(case, canonical: dict, work: Path, out: Path,
     write_json(out / "catalog.json", canonical.get("documents", []))
     write_json(out / "evidence.json", canonical.get("evidence", []))
     write_json(out / "search-log.json", canonical.get("search_log", []))
-    write_json(out / "recovery.json", canonical.get("recovery", []))
     write_json(out / "operations-log.json", canonical.get("operations", []))
     write_json(out / "duplicates.json", canonical.get("duplicates", []))
     write_json(out / "duplicate-groups.json", canonical.get("duplicate_groups", []))
@@ -335,9 +334,6 @@ def _write_index(path: Path, library: dict) -> None:
                     "version": doc.get("version"),
                     "chain_id": doc.get("chain_id"),
                     "is_current": doc.get("is_current"),
-                    "aliases": doc.get("aliases", []),
-                    "recovered_from": [r["declared_path"] for r in library.get("recovery", [])
-                                       if r.get("recovered_path") == doc.get("path")],
                     "block_id": block.get("block_id"),
                     "kind": block.get("kind"),
                     "section": block.get("section"),

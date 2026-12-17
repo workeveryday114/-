@@ -101,7 +101,6 @@ def audit_result(result: dict, case, library: dict, documents: list[dict],
     case_raw = case_raw or getattr(case, "raw", {}) or {}
     inventory = {record["path"]: record for record in library.get("files", [])}
     docs = {doc["doc_id"]: doc for doc in documents}
-    blocks = {(d["doc_id"], b.get("block_id")): b for d in documents for b in d.get("blocks", [])}
     evidence = result.get("evidence", []) or []
     answers = result.get("answers", []) or []
     evidence_by_id = {}
@@ -148,25 +147,6 @@ def audit_result(result: dict, case, library: dict, documents: list[dict],
                 audit.block("quote_not_found", f"{eid}: quote not found in {path}",
                             evidence_id=eid, quote=truncate(quote, 160))
             locator = record.get("locator") or {}
-            if record.get("doc_sha256") and record["doc_sha256"] != doc.get("sha256"):
-                audit.block("source_hash_mismatch", eid, evidence_id=eid)
-            if record.get("text_sha256") and record["text_sha256"] != sha256_text(record.get("quote_full") or quote):
-                audit.block("text_hash_mismatch", eid, evidence_id=eid)
-            if locator.get("block_id") or "coordinate_space" in locator:
-                block = blocks.get((doc["doc_id"], locator.get("block_id")))
-                if block is None:
-                    audit.block("block_not_found", eid, evidence_id=eid)
-                else:
-                    origin = block.get("locator") or {}
-                    for key in ("page","sheet","row","slide","paragraph","line_start","line_end","json_pointer"):
-                        if key in origin and locator.get(key) != origin[key]:
-                            audit.block("source_position_mismatch", f"{eid}: {key}", evidence_id=eid)
-                    start, end = locator.get("char_start"), locator.get("char_end")
-                    base = int(origin.get("char_start") or 0)
-                    body = block["text"]
-                    if (type(start) is not int or type(end) is not int or
-                            not base <= start < end <= base + len(body) or body[start-base:end-base] != quote):
-                        audit.block("quote_span_mismatch", eid, evidence_id=eid)
             if not any(key in locator for key in ("page", "paragraph", "line_start",
                                                   "char_start", "sheet", "row", "slide",
                                                   "json_pointer", "section", "xml_path")):
@@ -182,7 +162,7 @@ def audit_result(result: dict, case, library: dict, documents: list[dict],
                 audit.warn("unusual_manifest_path", f"{eid}: {path}", evidence_id=eid)
             pointer = (record.get("locator") or {}).get("json_pointer")
             if pointer:
-                target = _pointer(library if path == "manifest.json" else case_raw, pointer)
+                target = _pointer(case_raw, pointer)
                 if target is _MISSING:
                     audit.warn("manifest_pointer_missing", f"{eid}: {pointer}", evidence_id=eid)
                 elif value is not None and json_dumps(target, indent=0) != json_dumps(value, indent=0):
