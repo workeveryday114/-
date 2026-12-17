@@ -228,7 +228,7 @@ python3 scripts/run_case.py audit --case /input/case.json --work /app/work --out
 
 ### 3. 元数据
 
-字段字典见 `templates/metadata_fields.json`。每个字段保存：
+字段字典与来源优先级内置于脚本；每个字段保存：
 
 ```json
 {"value": "...", "confidence": 0.9, "source": "library/metadata.csv", "method": "sidecar"}
@@ -295,19 +295,21 @@ python3 scripts/run_case.py audit --case /input/case.json --work /app/work --out
 
 ## 最小调用示例（示例，不是正式案例结果）
 
-输入（`examples/case.json` + `examples/library/`，合成资料）：
+输入（`examples/case.json` + `examples/library/`，仅 2 个合成文件）：
 
 ```json
 {
-  "case_id": "SYNTH-9DOC-001",
+  "case_id": "SYNTH-MINI-001",
   "library_root": "library",
   "questions": [
-    {"id": "Q1", "question": "What is the final sample size, and which version supersedes which?"}
+    {"id": "Q1", "question": "What is the final sample size in protocol v2?"},
+    {"id": "Q2", "question": "Which protocol version is current?"},
+    {"id": "Q3", "question": "What is the quantum entanglement result?"}
   ]
 }
 ```
 
-调用：
+调用方式：
 
 ```bash
 cd /skills/weekly-skill
@@ -317,47 +319,30 @@ python3 scripts/run_case.py run \
   --work /tmp/kb-example-work
 ```
 
-示意输出（**示例**，数字只属于合成案例）：
+示意输出（**示例**，只属于合成资料）：
 
 ```json
 {
-  "case_id": "SYNTH-9DOC-001",
-  "status": "success",
-  "internal_status": "complete",
-  "answers": [{
-    "question_id": "Q1",
-    "answer": "《Project P-2026-17 Proposal v2》的 sample_size 为 60 [E0001]；02_proposal_v2.md 取代 01_proposal_v1.md [E0003]。",
-    "citations": ["E0001", "E0003"],
-    "uncertainty": {"level": "sufficient", "score": 0.9}
-  }],
-  "evidence": [{
-    "evidence_id": "E0001",
-    "path": "library/09_metadata.csv",
-    "version": "v2",
-    "locator": {"field": "sample_size", "method": "sidecar"},
-    "quote": "sample_size: 60"
-  }]
+  "case_id": "SYNTH-MINI-001",
+  "status": "partial",
+  "internal_status": "partial",
+  "answers": [
+    {"question_id": "Q1", "uncertainty": {"level": "sufficient"},
+     "answer": "《Protocol v2》的 sample_size 为 60 [E0001]"},
+    {"question_id": "Q2", "uncertainty": {"level": "sufficient"},
+     "answer": "版本链 V001 的当前版本是 02_protocol_v2.md（v2）[E0002][E0003]"},
+    {"question_id": "Q3", "uncertainty": {"level": "insufficient"},
+     "answer": "在本次检索范围内没有找到支持该问题的依据；这不等于该说法不成立"}
+  ],
+  "evidence": [
+    {"evidence_id": "E0001", "path": "library/02_protocol_v2.md",
+     "locator": {"field": "sample_size", "line_start": 4},
+     "quote": "sample_size: 60"}
+  ]
 }
 ```
 
-不要把这个示例当成任何正式案例的答案；正式案例必须现场运行。
-
-## 开发回归（仅在可写副本中运行，正式任务无需运行合成测试）
-
-```bash
-python3 -m unittest discover -s tests -v
-python3 validation/run_synthetic.py
-python3 validation/simulated_eval.py
-```
-
-逐项确认：
-
-1. 每个入库文件都能对上源文件哈希？不可读的有没有进清单？
-2. 每个元数据字段都有 `source`？有没有拿文件名猜作者/年份？
-3. 重复与版本是按内容/显式说明判断的？有没有把版本当重复、把副本当新版本？
-4. 每条引用的 quote 能否在原文中逐字找到？locator 能否一步回到原文？
-5. 说“没有依据”的地方，有没有写清缺什么？
-6. 换一个人拿 `qa-report.md` + `evidence.json` + `inventory.csv` 能不能重走一遍？
+正式案例必须现场运行；这个示例不能当作任何正式案例的答案。
 
 ## 资源、依赖与限制
 
@@ -393,7 +378,5 @@ python3 validation/simulated_eval.py
 | `scripts/validate.py` | 逐条证据回查、状态诚实性、self-check |
 | `scripts/contract.py` | output_contract 投影 |
 | `scripts/render.py` | canonical result 与所有输出文件 |
-| `tests/` | 离线回归测试（合成资料，不含正式答案） |
-| `validation/` | 与“无版本/无定位”基线的合成对照 |
 
-版本：4.28.1。修改脚本后先跑 `python3 -m unittest discover -s tests -v`。
+版本：4.28.1。正式运行只需 SKILL.md、scripts/ 和 examples/ 这三个部分。
