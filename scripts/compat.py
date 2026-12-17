@@ -129,12 +129,6 @@ def citations(canonical: dict, library: dict) -> list[dict]:
         quote = record.get("quote") or ""
         output.append({
             "label": record.get("evidence_id"),
-            "doc_id": record.get("doc_id"),
-            "locator": locator,
-            "confidence": record.get("confidence"),
-            "derived_value": record.get("derived_value"),
-            "original_quote": record.get("original_quote"),
-            "quote_role": "document_anchor" if record.get("original_source_type") else "source",
             "evidence_id": record.get("evidence_id"),
             "question_id": record.get("question_id"),
             "file": record.get("path"),
@@ -174,20 +168,19 @@ def supporting_passages(canonical: dict, library: dict) -> list[dict]:
             output.append({
                 "rank": rank,
                 "question_id": answer.get("question_id"),
-                "file": record.get("file"),
+                "file": record.get("path"),
                 "section": locator.get("section"),
                 "page": locator.get("page"),
                 "line_start": locator.get("line_start"),
                 "line_end": locator.get("line_end"),
                 "char_start": locator.get("char_start"),
                 "char_end": locator.get("char_end"),
-                "quote_role": record.get("quote_role"),
                 "quote": quote,
                 "quote_sha256": sha256_text(quote),
                 "score": round(10.0 * float(record.get("confidence") or 0.0), 3),
                 "matched_terms": [term for term in terms if term.casefold() in quote.casefold()][:12],
                 "citation": eid,
-                "version_label": record.get("version_label") or _version_label(doc),
+                "version_label": record.get("version") or _version_label(doc),
                 "version_year": _year(doc),
             })
     return output
@@ -296,8 +289,6 @@ def index_records(library: dict) -> list[dict]:
             "version_label": record.get("version_label") or "",
             "extractor": (record.get("ext") or "").lstrip(".") or "text",
             "encoding": record.get("encoding") or "utf-8",
-            "readable": bool(record.get("readable")),
-            "read_error": record.get("read_error"),
             "permissions": {
                 "readable": bool(record.get("readable")),
                 "mode": record.get("mode"),
@@ -362,10 +353,9 @@ def duplicate_files(library: dict) -> list[dict]:
             output.append({
                 "file": member,
                 "duplicate_of": canonical,
-                "sha256": doc.get("sha256") or group.get("sha256"),
-                "retained_for_provenance": bool(group.get("retained_for_provenance")),
+                "sha256": group.get("sha256") or doc.get("sha256"),
                 "bytes": doc.get("size"),
-                "scope": "full" if group.get("kind") == "exact_sha256" else "extracted_text",
+                "scope": "full",
                 "kind": group.get("kind"),
                 "group_id": group.get("group_id"),
             })
@@ -468,7 +458,7 @@ def run_evidence(case, library: dict, canonical: dict) -> dict:
                         if record.get("sha256")},
         "source_mutation": "none",
         "input_files_modified": False,
-        "generator": "source-linked-research-kb-qa v4.28.1",
+        "generator": "source-linked-research-kb-qa v1.0.0",
     }
 
 
@@ -538,7 +528,7 @@ def build(case, library: dict, canonical: dict) -> dict:
         "empty_or_unproduced_fields": [],
         "accepted_extra_contract_keys": ["case_id", "internal_status",
                                          "quality_review", "uncertainty"],
-        "generator_version": "4.28.1",
+        "generator_version": "1.0.0",
     }
     contract_notes = [
         f"{item['key']} mapped to {item['mapped_to']} ({item['mode']})."
@@ -559,7 +549,7 @@ def build(case, library: dict, canonical: dict) -> dict:
                     f"{len(citations_list)} citation(s), {len(library.get('documents', []))} "
                     f"file(s) indexed, status={status}"),
         "run_log": [
-            "entry: source-linked-research-kb-qa v4.28.1",
+            "entry: source-linked-research-kb-qa v1.0.0",
             f"case: {case.case_id}",
             f"indexed files: {len(library.get('documents', []))}",
             f"questions: {len(case.questions)}",

@@ -182,7 +182,7 @@ class BlockBuilder:
 
     def add(self, text: str, *, kind: str = "paragraph", locator: dict | None = None,
             section: str = "", ocr: bool = False, raw_text: str | None = None) -> dict | None:
-        clean = text.strip() if raw_text is not None else normalize_text(text)
+        clean = normalize_text(text)
         if not clean:
             return None
         if self.index >= self.max_blocks:
@@ -381,15 +381,7 @@ def _ocr_pdf(path: Path, result: dict, limits: dict) -> bool:
 
 
 def _ocr_image(path: str) -> tuple[list[str], str | None]:
-    # A uniform raster contains no glyphs. Avoid initializing OCR on blank scans.
-    try:
-        from PIL import Image
-        with Image.open(path) as image:
-            low, high = image.convert("L").getextrema()
-            if low == high:
-                return [], None
-    except (ImportError, OSError, ValueError):
-        pass
+    # rapidocr_onnxruntime is preinstalled in the organizer image.
     try:
         from rapidocr_onnxruntime import RapidOCR  # type: ignore
         engine = RapidOCR()
@@ -611,21 +603,6 @@ def _extract_xlsx_zip(path: Path, result: dict, limits: dict) -> None:
                                           if node.tag.split("}")[-1] == "t"))
         except ET.ParseError:
             pass
-    # Resolve sheet labels through workbook relationships, including non-default order.
-    import posixpath
-    labels={}
-    try:
-        wb=ET.fromstring(_zip_text(path,"xl/workbook.xml") or "")
-        rels=ET.fromstring(_zip_text(path,"xl/_rels/workbook.xml.rels") or "")
-        targets={r.get("Id"):posixpath.normpath(posixpath.join("xl",r.get("Target",""))).lstrip("/")
-                 for r in rels if r.get("TargetMode")!="External"}
-        for sheet in wb.iter():
-            if sheet.tag.split("}")[-1]=="sheet":
-                key=next((v for k,v in sheet.attrib.items() if k.split("}")[-1]=="id"),None)
-                if key in targets:
-                    labels[targets[key]]=sheet.get("name")
-    except ET.ParseError:
-        result["warnings"].append("xlsx_sheet_names_unavailable")
     builder = BlockBuilder(result, limits["max_blocks"])
     with zipfile.ZipFile(path) as archive:
         sheets = sorted(name for name in archive.namelist()
@@ -635,43 +612,31 @@ def _extract_xlsx_zip(path: Path, result: dict, limits: dict) -> None:
                 root = ET.fromstring(archive.read(sheet_name))
             except (ET.ParseError, KeyError):
                 continue
-            header={}
-            rows=0
+            rows = 0
             for row in root.iter():
                 if row.tag.split("}")[-1] != "row":
                     continue
-                rows = _safe_int(row.get("r")) or rows+1
+                rows += 1
                 if rows > limits["max_rows"]:
-                    result["truncated"]=True
                     break
-                cells={}
-                for n,cell in enumerate(row,1):
+                cells = []
+                for cell in row:
                     if cell.tag.split("}")[-1] != "c":
                         continue
-                    ref=re.match(r"[A-Za-z]+",cell.get("r",""))
-                    col=0
-                    if ref:
-                        for c in ref[0].upper():
-                            col=26*col+ord(c)-64
-                    value=""
+                    value = ""
                     for node in cell:
-                        if node.tag.split("}")[-1]=="v":
-                            value=node.text or ""
-                        elif node.tag.split("}")[-1]=="is":
-                            value="".join(t.text or "" for t in node.iter() if t.tag.split("}")[-1]=="t")
-                    if cell.get("t")=="s":
-                        value=shared[int(value)] if value.isdigit() and int(value)<len(shared) else ""
-                    if value.strip():
-                        cells[col or n]=value
-                if not cells:
-                    continue
-                locator={"sheet":labels.get(sheet_name) or Path(sheet_name).stem,"row":rows}
-                if not header:
-                    header=cells
-                    builder.add(" | ".join(cells.values()),kind="table_header",locator=locator)
-                else:
-                    pairs=[f"{header.get(k) or 'col'+str(k)}: {v}" for k,v in cells.items()]
-                    builder.add(" | ".join(pairs),kind="table_row",locator=locator)
+                        if node.tag.split("}")[-1] == "v" and node.text:
+                            value = node.text
+                        elif node.tag.split("}")[-1] == "is":
+                            value = "".join(part.text or "" for part in node.iter()
+                                            if part.tag.split("}")[-1] == "t")
+                    if value and value.isdigit() and int(value) < len(shared):
+                        value = shared[int(value)]
+                    if value:
+                        cells.append(value)
+                if cells:
+                    builder.add(" | ".join(cells), kind="table_row",
+                                locator={"sheet": Path(sheet_name).stem, "row": rows})
     result["full_text"] = "\n\n".join(block["text"] for block in result["blocks"])
     if not result["blocks"]:
         result["status"] = "empty"
@@ -1152,7 +1117,7 @@ def _decode(data: bytes) -> str:
             best, best_score = text, score
         if "\ufffd" not in text:
             break
-    return (best or data.decode("utf-8", "replace")).replace("\r\n", "\n").replace("\r", "\n")
+    return normalize_text(best or data.decode("utf-8", "replace"))
 
 
 def _looks_textual(path: Path) -> bool:
