@@ -56,7 +56,7 @@ python3 scripts/run_case.py run \
 2. **引用必须回查。** 每条非弃权 claim 至少一个 `E#`；`E#` 含相对路径、版本、locator、原文片段、`quote_sha256` 与文件哈希。`quote` 必须是原文连续片段，不能改写。
 3. **结构化问题优先。** 作者、年份、版本、权限、重复、文件类型、目录层级等问题先走结构化模型，不从正文猜；文件名不能单独证明作者/年份。
 4. **重复按内容，版本按证据。** 重复先按完整 SHA-256，同文不同容器再按规范化全文；版本依赖显式 `supersedes/取代`、版本标记、同标题/基名与内容相似度；当前版本优先级：显式 current/latest > final > 最高版本 > 最新 mtime。同一版本的多份副本不当作新版本。
-5. **不混版本。** 单条 claim 只引用一个版本；跨版本变化拆成“新版新增”和“旧版被替换”两条；历史版本不能当当前版本引用。
+5. **不混版本、不混年份。** 单条 claim 只引用一个版本；跨版本变化拆成“新版新增”和“旧版被替换”两条；历史版本不能当当前版本引用。研究实施年份不能由发表、接收、预印本或方案注册年份替代；问题指定年份时，只采用明确对应研究时间的原句。
 6. **缺口与冲突要说话。** 无依据时写“在本次检索范围内没有找到支持该问题的依据；这不等于该说法不成立”，并列出缺的词/文件/时间/实验；冲突并列呈现出处，不擅自选边；权限受限、无文本层、读取失败分别说明。
 7. **状态诚实。** 存在缺口、冲突、不可读、无文本层、权限限制时不能输出 `success`；有 blocking 时由审计降级为 `partial`，不靠改状态消除问题。
 8. **审计。** 交付前检查：引文能否逐字回查、locator 是否存在、是否混用版本、每个非弃权 claim 是否有证据、每个弃权是否写原因、六维是否覆盖。
@@ -95,4 +95,4 @@ python3 scripts/run_case.py run \
 
 纯 Python 标准库；无网络、无模型调用。可选 Poppler（`pdftotext`/`pdfinfo`/`pdftoppm`）、`openpyxl`、`rapidocr_onnxruntime`/`tesseract`、`beautifulsoup4`；缺失时降级并记录，不伪造文本。资源限制：≤50 个 UTF-8 文本文件、每个 ≤500KB、总计 ≤2MB、无 symlink；运行预算 64 次模型请求 / 900 秒。不读取 `answer/gold/rubric/score/solution/checker` 类文件，不在 Skill 中写凭证。
 
-版本：1.3.1。包内只保留 `SKILL.md`、`SUBMISSION.md`、`README.md`、`GITHUB_URL.txt`、`scripts/` 和最小 `examples/`。
+版本：4.28.1。包内只保留 `SKILL.md`、`SUBMISSION.md`、`README.md`、`GITHUB_URL.txt`、`scripts/` 和最小 `examples/`。

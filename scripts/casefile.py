@@ -106,6 +106,8 @@ class Case:
         self.scan_root = self.library_root
         self.scanned_files, self.directory_errors = self._scan(self.scan_root)
         self.files = self._merge_files()
+        for item in self.files:
+            item["policy_denied"] = self.policy_denied(item["rel_path"])
         self.version_notes = self._version_notes()
         self.excluded = [item for item in self.files if item.get("role") == "excluded"]
         self.documents = [item for item in self.files if item.get("role") != "excluded"]
@@ -408,7 +410,7 @@ class Case:
                                           "path": None})
         # Read admin note files, but never guess their semantics.
         for item in self.files:
-            if item.get("role") != "admin":
+            if item.get("role") != "admin" or item.get("policy_denied") or item.get("symlink"):
                 continue
             if not re.search(r"(?i)version|revision|history|change|alias|manifest|catalog|"
                              r"readme|notes?|索引|版本|说明|目录", item["name"]):
@@ -435,20 +437,20 @@ class Case:
                 # A single document record or a mapping of ids to records.
                 if any(field in value for field in ("path", "file", "filename", "title", "doi", "authors")):
                     record = dict(value)
-                    record.setdefault("_source", f"/{key}")
+                    record["_source"] = f"/{key}"
                     records.append(record)
                 else:
                     for sub_key, sub_value in value.items():
                         if isinstance(sub_value, dict):
                             record = dict(sub_value)
                             record.setdefault("id", str(sub_key))
-                            record.setdefault("_source", f"/{key}/{sub_key}")
+                            record["_source"] = f"/{key}/"+str(sub_key).replace("~","~0").replace("/","~1")
                             records.append(record)
             elif isinstance(value, list):
                 for index, item in enumerate(value):
                     if isinstance(item, dict):
                         record = dict(item)
-                        record.setdefault("_source", f"/{key}/{index}")
+                        record["_source"] = f"/{key}/{index}"
                         records.append(record)
         # De-duplicate by path/id/title.
         output = []
@@ -521,11 +523,12 @@ class Case:
                         "path": str(resolved),
                         "declared": True,
                         "pointer": pointer,
-                        **{key: inherited[key] for key in ("id", "title", "version", "role")
+                        **{key: inherited[key] for key in ("id", "title", "version", "project", "role")
                            if key in inherited},
                     })
                 else:
-                    missing.append({"path": text, "pointer": pointer, "reason": "declared_path_missing"})
+                    missing.append({"path": text, "pointer": pointer, "reason": "declared_path_missing",
+                                    "expected_hash": inherited.get("sha256")})
                 return
             if isinstance(value, list):
                 for index, item in enumerate(value):
@@ -540,7 +543,7 @@ class Case:
                     Path(str(value.get("name"))).suffix else None,
                 )
                 merged = {**inherited, **{key: value.get(key) for key in
-                                          ("id", "title", "version", "role") if value.get(key)}}
+                                          ("id", "title", "version", "project", "role", "sha256") if value.get(key)}}
                 if isinstance(path, str) and path.strip():
                     add(path, pointer, merged)
                     return
@@ -685,8 +688,23 @@ class Case:
     def question_list(self) -> list[dict]:
         return self.questions
 
+    def policy_denied(self, path):
+        def norm(value):
+            return str(value).replace(chr(92), "/").casefold().removeprefix("./").removeprefix("/input/").strip("/")
+        path = "/" + norm(path) + "/"
+        for rule in self.permission_records:
+            key = next((rule[k] for k in ("path", "file", "name", "document") if rule.get(k)), "")
+            if not key or "/" + norm(key) + "/" not in path:
+                continue
+            access = " ".join(str(rule.get(k, "")) for k in
+                              ("access", "permission", "status", "scope", "sensitivity"))
+            if rule.get("readable") is False or rule.get("restricted") is True or re.search(
+                    r"(?i)\b(restricted|denied|embargo|confidential|private|forbidden)\b|受限|禁止|保密|机密", access):
+                return True
+        return False
+
     def material_files(self) -> list[dict]:
-        return [item for item in self.files if item["role"] != "excluded"]
+        return [item for item in self.files if item["role"] != "excluded" and not item["policy_denied"]]
 
     def included_files(self) -> list[dict]:
         return [item for item in self.files if item["role"] in ("document", "admin")]
