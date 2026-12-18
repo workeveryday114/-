@@ -173,4 +173,4 @@ scripts/
 
 GitHub：<https://github.com/workeveryday114/-/tree/main/research-file-ledger-autopilot>
 
-官方结果（当前）：attempt `156015`（1.0.0）**67.6667**；attempt `166908`（1.3.3）**63.6667**；attempt `168185`（1.5.0）待评分。本包为 v1.7.0 自动执行版，尚未提交官方。
+官方结果（当前）：attempt `156015`（1.0.0）**67.6667**；attempt `166908`（1.3.3）**63.6667**；attempt `168185`（1.5.0）待评分。本包为 v1.7.0 自动执行版，已提交官方 attempt `168475`（待评分）；1.5.0 的 `168185` 仍待评分。
